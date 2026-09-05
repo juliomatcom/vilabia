@@ -21,7 +21,7 @@ Goal: text in, viseme timeline out. Pure TypeScript under `src/lib/`. No React, 
 - Deliver `toVisemes(phonemes)` → viseme codes, and the phoneme→viseme table as inspectable data.
 - Acceptance: `pala` `bala` `mala` produce identical viseme sequences; `tala` differs at the first position only.
 
-### 1c. Timing — visemes → timeline
+### 1c. Timing — visemes → timeline — DONE
 
 - Deliver `toTimeline(visemes, { speed })` → `[{ viseme, startMs, endMs }]`.
 - Per-class base durations; stressed syllables longer; `speed` is a scalar on the time axis.

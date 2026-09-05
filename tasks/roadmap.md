@@ -28,11 +28,12 @@ Goal: text in, viseme timeline out. Pure TypeScript under `src/lib/`. No React, 
 - Acceptance: `speed: 2` halves total duration. Invariant: contiguous, no gaps, no overlaps.
 - Timing lives here, not in the player, so it stays testable without rendering.
 
-### 1d. Debug view — throwaway — DONE
+### 1d. Library tester at `/debug` — DONE
 
 - `/debug`: text input, dialect toggle, speed slider, IPA, timeline bars and a crude SVG mouth playing on `requestAnimationFrame`.
-- Purpose: watch `pala` vs `bala` before any GLB exists. Unblocks step 1 from the avatar licence decision.
-- Delete when 2b lands. Prohibit any game or pipeline code depending on it.
+- Purpose: inspect the pipeline directly, at any stage of the product. Kept, not thrown away.
+- Local-only: 404 in production unless the host is localhost.
+- Prohibit game or pipeline code depending on it. The dependency runs one way: the tester reads the library.
 
 ## Step 2 — timeline player
 
@@ -44,6 +45,7 @@ Goal: play a timeline on a photoreal 2D face, video-like. See `wiki-llm/avatar.m
 - Unblocked: the inventory is settled at fourteen codes.
 - Identical framing, lighting, head position across every frame.
 - Placeholder set is acceptable to unblock 2b — grey mouth shapes, right count, right alignment.
+- Shoot rounding and protrusion deliberately: `A` vs `O` differ by rounded lips, not by size.
 
 ### 2b. Player
 

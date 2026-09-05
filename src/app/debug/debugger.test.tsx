@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Debugger } from './debugger';
 
@@ -12,11 +12,30 @@ describe('Debugger', () => {
 
   it('follows the seseo toggle', async () => {
     render(<Debugger />);
-    await userEvent.clear(screen.getByLabelText('Text'));
-    await userEvent.type(screen.getByLabelText('Text'), 'caza');
+    await userEvent.clear(screen.getByLabelText('Texto'));
+    await userEvent.type(screen.getByLabelText('Texto'), 'caza');
     expect(screen.getByText('/ˈka.θa/')).toBeInTheDocument();
     await userEvent.click(screen.getByLabelText('seseo'));
     expect(screen.getByText('/ˈka.sa/')).toBeInTheDocument();
+  });
+
+  it('names the module and wiki page behind each stage', () => {
+    render(<Debugger />);
+    expect(screen.getByText(/src\/lib\/g2p/)).toBeInTheDocument();
+    expect(screen.getByText('wiki-llm/visemes.md')).toBeInTheDocument();
+    expect(screen.getByText(/toTimeline/)).toBeInTheDocument();
+  });
+
+  it('shows which sound produced which shape', () => {
+    render(<Debugger />);
+    const mapping = within(screen.getByRole('list', { name: 'Sonido a forma' }));
+    expect(mapping.getByText('/p/').parentElement).toHaveTextContent(/\/p\/\s*→\s*BILABIAL/);
+  });
+
+  it('marks letters and sounds apart in the copy', () => {
+    render(<Debugger />);
+    expect(screen.getAllByTitle('letra escrita')[0]).toHaveTextContent('así');
+    expect(screen.getAllByTitle('sonido pronunciado')[0]).toHaveTextContent('/aˈsi/');
   });
 
   it('rests the mouth before playback starts', () => {

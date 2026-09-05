@@ -39,7 +39,9 @@ Stages 2, 4 and 5 are implemented and tested in `src/lib/g2p/`, `src/lib/viseme/
 
 ## App shell
 
-- `/debug` — throwaway view over the library: text in, IPA, viseme timeline and a crude SVG mouth out. Delete when the real player lands.
+- `/debug` — the library tester: text in, IPA, viseme timeline and a schematic mouth out. Permanent. It inspects the pipeline independently of the product's rendering, so it stays useful after the real player lands.
+- `/debug` copy is in Spanish, hardcoded — it is reviewed with a speech therapist. Code, file and function names stay as written. No i18n framework; the product's own screens decide their own approach later.
+- `/debug` is local-only. In a production build it answers 404 unless the request host is localhost; in development any host serves, so phone-on-LAN testing still works. Gate lives in `src/app/debug/local-only.ts`.
 - `INICIO` — entry.
 - `JUEGOS` — game selection, then the selected game's rounds. Shows current `Nivel`.
 - `PROGRESO` — history and per-viseme accuracy, aggregated across games. OPEN: metrics.

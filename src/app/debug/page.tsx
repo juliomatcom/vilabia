@@ -1,10 +1,14 @@
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
+import { notFound } from 'next/navigation';
 import { Debugger } from './debugger';
+import { isReachable } from './local-only';
 
 export const metadata: Metadata = {
-  title: 'Vilabia — viseme debug',
+  title: 'Vilabia — depurador de visemas',
 };
 
-export default function DebugPage() {
+export default async function DebugPage() {
+  if (!isReachable((await headers()).get('host'), process.env.NODE_ENV)) notFound();
   return <Debugger />;
 }

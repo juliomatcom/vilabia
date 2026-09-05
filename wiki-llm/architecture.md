@@ -1,17 +1,52 @@
 # Architecture
 
-> **Maintenance Invariant:** Update in the SAME commit as any change to the pipeline, module boundaries, or route structure.
-> **Answers:** What does the app do end-to-end, what is the viseme pipeline, where does domain code live?
+> **Maintenance Invariant:** Update in the SAME commit as any change to the pipeline, module boundaries, or route structure. Terms are defined once, in [glossary.md](glossary.md).
+> **Answers:** What does the app do end-to-end, what is the pipeline, where does domain code live?
 
 ## What it does
 
-Text-to-viseme: given input text (or a phoneme sequence, or an audio+text pair — TBD as the pipeline lands), produce a timed sequence of visemes for lip-sync animation.
+Spanish lipreading trainer delivered as a set of games over one viseme pipeline. An avatar articulates a word; the learner reads the lips. Homophenous sets (`pala` / `bala` / `mala`) are the difficulty, generated on purpose.
+
+The MVP is a single forced-choice game — see [games.md](games.md). It exists to evaluate the model before more games are built: if the render is not legible, no game built on it is worth writing.
+
+## Hard product constraints
+
+- Audience is Spain. Peninsular pronunciation is the default everywhere, dialect settings included. See [g2p.md](g2p.md).
+
+- Browser only. Photoreal 3D avatar head, orbitable by the learner. See [avatar.md](avatar.md).
+- Text→viseme core runs fully offline: no network call, no server inference, no lexicon or model download. Affordable because Spanish G2P is rule-complete — see [g2p.md](g2p.md).
+- Audio may go online in the MVP: spoken word out, spoken answer in, both via Web Speech. Decided — see the audio section of [games.md](games.md).
+- Keep the offline core offline regardless. Audio going online is not a licence to move G2P, viseme mapping, or game rules off-device.
+
+## Pipeline
+
+1. Normalize — casing, punctuation, accents preserved. OPEN: numbers and abbreviations.
+2. G2P — text → IPA phonemes, syllabified and stressed. Specified in [g2p.md](g2p.md).
+3. Phrase pass — sinalefa and cross-word linking over the phoneme stream. OPEN.
+4. Viseme mapping — phonemes → viseme codes, many-to-one. OPEN.
+5. Timing — per-viseme durations, weighted by stress and syllable position. OPEN.
+6. Render — 3D head; viseme codes drive morph-target weights, overlapped for coarticulation. See [avatar.md](avatar.md).
+
+Two consumers hang off stage 4, not off the renderer: distractor generation groups words by viseme sequence, and `PROGRESO` scores accuracy per viseme class. See [games.md](games.md).
+
+Audio playback and speech input sit beside this pipeline, not inside it. They take the word, not the phoneme stream. OPEN.
+
+Only stage 2 is specified. Fill in each section here as its stage lands; do not let this page drift into an index of unrelated facts.
 
 ## Current state
 
-Bootstrap only. `src/app/page.tsx` renders a static "Hello world"; no pipeline exists yet. This page gets rewritten with real sections (input stage, phoneme/viseme mapping, timing/output) as each lands — do not let it drift into an index of unrelated facts.
+Stage 2 (G2P) is implemented and tested in `src/lib/g2p/`. Every other stage is unbuilt; `src/app/page.tsx` still renders a static "Hello world".
+
+## App shell
+
+- `INICIO` — entry.
+- `JUEGOS` — game selection, then the selected game's rounds. Shows current `Nivel`.
+- `PROGRESO` — history and per-viseme accuracy, aggregated across games. OPEN: metrics.
+- `MI PERFIL` — learner identity, persisted locally.
+- `AJUSTES` — dialect, avatar, accessibility.
 
 ## Module boundary
 
-- `src/app/` — routes and UI only. Calls into `src/lib/`, never contains pipeline logic itself.
-- `src/lib/<concern>/` — pure, framework-agnostic domain modules (e.g. a future `lib/viseme/` for phoneme→viseme mapping). See `src/lib/README.md` for the folder convention.
+- `src/app/` — routes and UI only. Calls into `src/lib/`, never holds pipeline logic.
+- `src/lib/<concern>/` — pure, framework-agnostic domain modules. Planned: `lib/g2p/`, then `lib/viseme/`. See `src/lib/README.md`.
+- Game rules are domain code, not UI: one `lib/games/<game>/` per game, with `src/app/` rendering it. Keeps a second game from forking the first game's screens.

@@ -15,6 +15,7 @@
 - `src/app/` — routes, layouts, colocated `*.test.tsx`.
 - `src/lib/` — framework-agnostic domain code, one subfolder per concern (e.g. `lib/viseme/`). See `src/lib/README.md`. No `next/*` or React imports inside `lib/`.
 - `wiki-llm/` — source of truth (this directory). Read `index.md` first, then the one page it names.
+- `tasks/` — roadmap and in-flight work notes. Not source of truth; `wiki-llm/` is.
 - `AGENTS.md` — operational rules for coding agents in this repo.
 
 ## Scripts

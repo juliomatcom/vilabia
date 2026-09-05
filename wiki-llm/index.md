@@ -3,16 +3,20 @@
 > **Maintenance Invariant:** Routing table only. One row per page. Prohibit orphan pages. Prohibit content here — content lives in the page. Update this row set in the SAME commit as any new/renamed page.
 > **Answers:** Which wiki page answers my question?
 
-Vilabia is a text-to-viseme application: input text (or phonemes) in, a timed sequence of visemes (mouth-shape codes) out, for driving lip-sync animation.
+Vilabia is a Spanish lipreading trainer: a set of games over one viseme pipeline. Text goes in, a timed sequence of visemes (mouth shapes) comes out, an avatar articulates it, and the learner reads the lips. First game is the MVP that evaluates the model.
 
-| Page                               | Answers                                                                                    |
-| :--------------------------------- | :----------------------------------------------------------------------------------------- |
-| [conventions.md](conventions.md)   | Repo layout, stack, scripts, hard rules, definition of done.                               |
-| [architecture.md](architecture.md) | What does the app do end-to-end, what is the viseme pipeline, where does domain code live? |
+| Page                               | Answers                                                                                          |
+| :--------------------------------- | :----------------------------------------------------------------------------------------------- |
+| [conventions.md](conventions.md)   | Repo layout, stack, scripts, hard rules, definition of done.                                     |
+| [architecture.md](architecture.md) | What does the app do end-to-end, what is the pipeline, where does domain code live?              |
+| [games.md](games.md)               | What games exist, which is the MVP, what does a game get from the pipeline and what does it own? |
+| [avatar.md](avatar.md)             | How is the face rendered, what must the rig provide, what drives the mouth, what can go wrong?   |
+| [g2p.md](g2p.md)                   | Why convert spelling to sound first, which Spanish rules apply, what is dialect-configurable?    |
+| [glossary.md](glossary.md)         | What does this domain term mean?                                                                 |
 
 ## Status
 
-Bootstrap only: Next.js app (App Router, TypeScript, Tailwind v4) with a "Hello world" home page. No text-to-viseme pipeline yet — `src/lib/` is empty pending the first domain module.
+Bootstrap only: Next.js app (App Router, TypeScript, Tailwind v4) with a "Hello world" home page. G2P is implemented in `src/lib/g2p/`; no other pipeline stage exists. Only the MVP game is specified. Audio is decided (Web Speech, online). The avatar is decided in principle (photoreal 3D, R3F) but no asset is picked and no 3D dependency is installed.
 
 ## Maintaining this wiki
 

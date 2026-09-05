@@ -221,7 +221,7 @@ export const Debugger = () => {
                 checked={face}
                 onChange={(event) => setFace(event.target.checked)}
               />
-              cara
+              2D cara
             </label>
             <label
               className="flex items-center gap-2"

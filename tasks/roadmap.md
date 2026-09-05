@@ -62,10 +62,17 @@ Goal: play a timeline as a moving mouth. See `wiki-llm/avatar.md`.
 - The mouth holds whatever position the playhead sits on, so a posture can be inspected still.
 - Acceptance, still to be judged with a face around the mouth: `pala` and `bala` indistinguishable, `tala` visibly different, `casa` and `caza` separated by a visible tongue.
 
-### 2e. The face
+### 2e. The face — DONE, quality unresolved
 
-- A drawn face around the mouth, reacting to the `jaw` value the geometry reports.
-- OPEN: geometric-flat in code, or illustrated by an artist.
+- `src/components/face.tsx`: vector face written in code, following `assets/models/woman-animated.jpeg`. Proportions measured off the model; see `wiki-llm/avatar.md`.
+- Chin drops with the `jaw` value the geometry reports; the eyes blink on a CSS keyframe.
+- `/debug` switches between the face and the bare mouth.
+- It does not look good enough, and iterating did not fix it. Parked as-is; a real redraw needs an illustrator, not another pass.
+
+### 2f. Photographic face — ABANDONED
+
+- Second attempt at stills, after 2a. The player worked; producing the thirteen mouth images was impractical. Player and base photo removed; recoverable from history.
+- Do not attempt a third time without new image tooling. See `wiki-llm/avatar.md`.
 
 ## Not in these steps
 

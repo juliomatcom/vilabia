@@ -5,7 +5,7 @@
 
 ## Decision
 
-A drawn 2D mouth, parametric. Fourteen viseme shapes are expressed as seven numbers each; the renderer interpolates between them. No photographs, no 3D, no asset pipeline.
+A drawn 2D mouth, parametric. Fourteen viseme shapes are expressed as nine numbers each; the renderer interpolates between them. No photographs, no 3D, no asset pipeline.
 
 ## Why parametric beats stills
 
@@ -48,12 +48,26 @@ Anyone reviewing the numbers has to be told four things, or the corrections come
 - Different visemes must be distinguishable head-on, looking only at the mouth.
 - Protrusion can only be suggested — width, lip thickness and shading — because the drawing has no depth.
 
-## Joining a face
+## The face
 
-- `toGeometry` returns paths in a 200×140 space of its own plus `jaw` (0..1).
-- A face is a separate drawing that nests the mouth with a transform and may react to `jaw` — chin drop, cheek shading, folds.
+- `src/components/face.tsx` — a vector face drawn in code, modelled on `assets/models/woman-animated.jpeg`. Head, hair, ears, brows, eyes, nose, neck and shirt, with gradient shading and a dark outline.
+- Proportions are measured off the model, not eyeballed. Landmarks as a fraction of hairline→chin height: brow 0.32, eye 0.46, nose base 0.66, mouth 0.79, widest 0.53, hair top −0.20, bun centre −0.30.
+- Face width is drawn at 0.82 × that height, not the measured 1.03. Twice the measured width read as a circle. Trust the eye over the tape here: the landmark _positions_ transfer from the model, the width does not. The outline also runs concave between cheekbone and jaw — one convex oval reads round however narrow it is.
+- The brow's inner end must not sit lower than its outer end. That single detail is what made earlier versions look angry.
+- `MOUTH_SCALE` shrinks the mouth to 0.76 inside the face. The shape table is sized for the clinical close-up; at face scale it reads oversized, `I` worst.
+- To re-measure: `sips -s format bmp` the model, decode the BMP in Python, scan rows for the silhouette and skin edges. Verify by overlaying the rendered SVG on the model at matched scale.
+- **Its quality is unresolved.** Matching the measured proportions did not make it look right; what is missing is drawing craft — varied line weight, hair built from overlapping locks rather than a filled blob. Proportions are measurable, craft is not. Treat a full redraw as needing an illustrator, not another pass.
+- `src/components/mouth-art.tsx` holds the mouth drawing as a bare `<g>`, so it nests inside the face with a transform. `parametric-mouth.tsx` is the same art wrapped in its own `<svg>` for the tuner and the legend.
+- The chin drops with `jaw`, and the mouth shifts down slightly with it. Everything else is static apart from a CSS blink.
+- Prohibit cheek highlights, blush, and creases at the mouth corners. The first two read as makeup; the third reads as wrinkles. Both were tried and rejected.
 - Prohibit drawing this mouth over a photographed face. The mismatch is uncanny and neither half fixes it.
-- OPEN: whether the face is geometric-flat (code) or illustrated (an artist).
+- `/debug` toggles between the face and the bare mouth. Tune shapes on the bare mouth, judge them on the face.
+
+## Photographic stills: tried twice, abandoned twice
+
+- Both attempts died producing the images, never on the code. 2a: whole-face generation drifted, and image models would not hold `/f/` apart from `/s/` and `/m/`. Second attempt: inpainting one fixed base removed head drift by construction, and producing thirteen usable mouth edits was still impractical.
+- A working crossfade player existed and was deleted with the base photo. `layersAt` still returns the two weighted layers such a player needs, so rebuilding it is small.
+- Do not start a third attempt without new image tooling. The obstacle is asset production, and it has not moved.
 
 ## Risks
 

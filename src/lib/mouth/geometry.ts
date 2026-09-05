@@ -63,7 +63,7 @@ const innerPath = (halfWidth: number, aperture: number) =>
   `M ${CX - halfWidth} ${CY} Q ${CX} ${CY - aperture * 2} ${CX + halfWidth} ${CY} Q ${CX} ${CY + aperture * 1.7} ${CX - halfWidth} ${CY} Z`;
 
 const seamPath = (halfWidth: number, press: number) =>
-  `M ${CX - halfWidth} ${CY + 1.5} Q ${CX} ${CY - 2 + press * 1.2} ${CX + halfWidth} ${CY + 1.5}`;
+  `M ${CX - halfWidth} ${CY - 2.5} Q ${CX} ${CY - 0.5 + press * 2} ${CX + halfWidth} ${CY - 2.5}`;
 
 export const toGeometry = (shape: MouthShape): MouthGeometry => {
   const spread = 26 + shape.width * 34;

@@ -51,6 +51,6 @@ Stages 2, 4, 5 and 6 are implemented and tested in `src/lib/g2p/`, `src/lib/vise
 ## Module boundary
 
 - `src/app/` — routes and route-specific UI. Calls into `src/lib/`, never holds pipeline logic.
-- `src/components/` — UI shared between routes, such as the mouth player. Takes data as props; does not reach into the pipeline itself.
+- `src/components/` — UI shared between routes: the mouth art, the mouth on its own, and the face that nests it. Takes data as props; does not reach into the pipeline itself.
 - `src/lib/<concern>/` — pure, framework-agnostic domain modules. Planned: `lib/g2p/`, then `lib/viseme/`. See `src/lib/README.md`.
 - Game rules are domain code, not UI: one `lib/games/<game>/` per game, with `src/app/` rendering it. Keeps a second game from forking the first game's screens.

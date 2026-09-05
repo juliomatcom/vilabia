@@ -8,6 +8,7 @@ import { INTER_WORD_MS, durationMs, toTimeline } from '@/lib/timing';
 import { toVisemes, type Viseme } from '@/lib/viseme';
 import { Legend } from './legend';
 import { Tuner } from './tuner';
+import { Face } from '@/components/face';
 import { ParametricMouth } from '@/components/parametric-mouth';
 import { NotationKey, Rich } from './rich-text';
 import { Stage } from './stage';
@@ -51,6 +52,7 @@ export const Debugger = () => {
   const [crossfade, setCrossfade] = useState(CROSSFADE_MS);
   const [exaggeration, setExaggeration] = useState(1);
   const [pause, setPause] = useState(INTER_WORD_MS);
+  const [face, setFace] = useState(true);
   const [shapes, setShapes] = useState<Readonly<Record<Viseme, MouthShape>>>(SHAPES);
   const [playing, setPlaying] = useState(false);
   const [elapsedMs, setElapsedMs] = useState(0);
@@ -130,15 +132,19 @@ export const Debugger = () => {
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <section className="flex flex-col items-center gap-3">
-          <ParametricMouth
-            className="w-full max-w-md"
-            label={layers[layers.length - 1]?.viseme ?? 'REST'}
-            shape={shapeAt(timeline, position, {
+          {(() => {
+            const drawn = shapeAt(timeline, position, {
               crossfadeMs: crossfade / speed,
               exaggeration,
               shapes,
-            })}
-          />
+            });
+            const label = layers[layers.length - 1]?.viseme ?? 'REST';
+            return face ? (
+              <Face shape={drawn} label={label} className="w-full max-w-sm" />
+            ) : (
+              <ParametricMouth shape={drawn} label={label} className="w-full max-w-md" />
+            );
+          })()}
           <div className="flex flex-wrap items-center gap-3 text-sm">
             <button
               type="button"
@@ -206,6 +212,17 @@ export const Debugger = () => {
           </label>
 
           <div className="flex flex-col gap-3 text-sm">
+            <label
+              className="flex items-center gap-2"
+              title="Dibujar la cara entera o solo la boca"
+            >
+              <input
+                type="checkbox"
+                checked={face}
+                onChange={(event) => setFace(event.target.checked)}
+              />
+              cara
+            </label>
             <label
               className="flex items-center gap-2"
               title="Pronunciación de América Latina: la z y la c suave suenan como s"

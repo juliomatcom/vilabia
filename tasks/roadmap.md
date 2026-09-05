@@ -56,10 +56,11 @@ Goal: play a timeline as a moving mouth. See `wiki-llm/avatar.md`.
 - Edits feed playback too, so a change can be judged inside a word rather than in isolation.
 - Exports the whole table as CSV to paste back into `src/lib/mouth/shape.ts`, which stays the only copy of the values.
 
-### 2d. Transport
+### 2d. Transport — DONE
 
-- Pause, resume, seek by clicking a timeline block.
-- Acceptance: `pala` and `bala` are indistinguishable; `tala` is visibly different; `casa` and `caza` differ by a visible tongue.
+- Play from the start, pause, resume where it stopped, and seek by clicking a timeline block.
+- The mouth holds whatever position the playhead sits on, so a posture can be inspected still.
+- Acceptance, still to be judged with a face around the mouth: `pala` and `bala` indistinguishable, `tala` visibly different, `casa` and `caza` separated by a visible tongue.
 
 ### 2e. The face
 

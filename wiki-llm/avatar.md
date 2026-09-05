@@ -35,6 +35,7 @@ A drawn 2D mouth, parametric. Fourteen viseme shapes are expressed as seven numb
 - `src/lib/mouth/geometry.ts` — parameters to SVG paths, teeth bands and tongue ellipses. Pure, no React.
 - The mouth is drawn as two lips with a seam between them, not one band. A closed mouth is otherwise indistinguishable from a pressed one: `/m/` differs from rest by compression, which shows as a thinner vermilion and a sharper mouth line, and that needs a seam to show at all.
 - `src/lib/mouth/index.ts` — `shapeAt(timeline, elapsedMs)` reuses the crossfade weights from `src/lib/render/` and blends parameters instead of opacities.
+- The blend straddles each boundary rather than following it: half the movement happens in the outgoing block, half in the incoming one, so a posture is whole in the middle of its own block. Starting the blend at the boundary makes the mouth lag the timeline by half a transition.
 - `src/components/parametric-mouth.tsx` — draws it. Lips, inner cavity, teeth clipped to the cavity, tongue inside or protruding.
 - Values have had one articulatory-phonetics review. They have not been checked by a speech therapist watching them move, which is a different test.
 

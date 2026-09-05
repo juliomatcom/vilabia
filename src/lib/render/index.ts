@@ -23,6 +23,19 @@ const entryAt = (
     : { entry, index: index === -1 ? timeline.length - 1 : index };
 };
 
+const spanBetween = (
+  entry: TimelineEntry,
+  neighbour: TimelineEntry | undefined,
+  crossfadeMs: number,
+): number =>
+  neighbour === undefined
+    ? 0
+    : Math.min(
+        crossfadeMs,
+        (entry.endMs - entry.startMs) / 2,
+        (neighbour.endMs - neighbour.startMs) / 2,
+      );
+
 export const layersAt = (
   timeline: readonly TimelineEntry[],
   elapsedMs: number,
@@ -33,13 +46,25 @@ export const layersAt = (
 
   const { entry, index } = found;
   const previous = timeline[index - 1];
-  const span = Math.min(crossfadeMs, (entry.endMs - entry.startMs) / 2);
-  const into = elapsedMs - entry.startMs;
+  const next = timeline[index + 1];
+  const entering = spanBetween(entry, previous, crossfadeMs);
+  const leaving = spanBetween(entry, next, crossfadeMs);
 
-  return previous === undefined || span <= 0 || into >= span || into < 0
-    ? [{ viseme: entry.viseme, opacity: 1 }]
-    : [
-        { viseme: previous.viseme, opacity: 1 - into / span },
-        { viseme: entry.viseme, opacity: into / span },
-      ];
+  if (previous !== undefined && entering > 0 && elapsedMs < entry.startMs + entering / 2) {
+    const weight = 0.5 + (elapsedMs - entry.startMs) / entering;
+    return [
+      { viseme: previous.viseme, opacity: 1 - weight },
+      { viseme: entry.viseme, opacity: weight },
+    ];
+  }
+
+  if (next !== undefined && leaving > 0 && elapsedMs > entry.endMs - leaving / 2) {
+    const weight = (elapsedMs - (entry.endMs - leaving / 2)) / leaving;
+    return [
+      { viseme: entry.viseme, opacity: 1 - weight },
+      { viseme: next.viseme, opacity: weight },
+    ];
+  }
+
+  return [{ viseme: entry.viseme, opacity: 1 }];
 };

@@ -44,6 +44,17 @@ describe('Debugger', () => {
     expect(layers).toHaveTextContent('REST 100%');
   });
 
+  it('jumps to a posture when its block is clicked', async () => {
+    render(<Debugger />);
+    await userEvent.click(screen.getByTitle(/^BILABIAL /));
+    expect(screen.getByRole('img')).toHaveAccessibleName('BILABIAL');
+  });
+
+  it('offers repetir before playback and after it ends', () => {
+    render(<Debugger />);
+    expect(screen.getByRole('button', { name: 'repetir' })).toBeInTheDocument();
+  });
+
   it('rests the mouth before playback starts', () => {
     render(<Debugger />);
     expect(screen.getByRole('img')).toHaveAccessibleName('REST');

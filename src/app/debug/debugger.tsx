@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { DISTINCION, SESEO, toIpa, toPhonemes } from '@/lib/g2p';
 import { SHAPES, shapeAt, type MouthShape } from '@/lib/mouth';
 import { CROSSFADE_MS, layersAt } from '@/lib/render';
@@ -54,6 +54,8 @@ export const Debugger = () => {
   const [shapes, setShapes] = useState<Readonly<Record<Viseme, MouthShape>>>(SHAPES);
   const [playing, setPlaying] = useState(false);
   const [elapsedMs, setElapsedMs] = useState(0);
+  const [run, setRun] = useState(0);
+  const origin = useRef(0);
 
   const { words, ipa, segments, timeline, totalMs } = useMemo(() => {
     const parsed = toPhonemes(text, seseo ? SESEO : DISTINCION);
@@ -70,26 +72,48 @@ export const Debugger = () => {
 
   useEffect(() => {
     if (!playing) return;
-    const startedAt = performance.now();
+    const startedAt = performance.now() - origin.current;
     const frame = { id: 0 };
     const tick = () => {
       const value = performance.now() - startedAt;
-      setElapsedMs(value);
       if (value >= totalMs) {
+        setElapsedMs(totalMs);
         setPlaying(false);
         return;
       }
+      setElapsedMs(value);
       frame.id = requestAnimationFrame(tick);
     };
     frame.id = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame.id);
-  }, [playing, totalMs]);
+  }, [playing, run, totalMs]);
 
-  const layers = layersAt(timeline, playing ? elapsedMs : 0, { crossfadeMs: crossfade / speed });
+  const position = Math.min(elapsedMs, totalMs);
+  const layers = layersAt(timeline, position, { crossfadeMs: crossfade / speed });
 
-  const play = () => {
+  const load = (next: string) => {
+    origin.current = 0;
+    setText(next);
     setElapsedMs(0);
+    setPlaying(false);
+  };
+
+  const startAt = (ms: number) => {
+    origin.current = ms;
+    setElapsedMs(ms);
+    setRun((value) => value + 1);
     setPlaying(true);
+  };
+
+  const play = () => startAt(0);
+
+  const resume = () =>
+    playing ? setPlaying(false) : startAt(elapsedMs >= totalMs ? 0 : elapsedMs);
+
+  const seekTo = (ms: number) => {
+    origin.current = ms;
+    setElapsedMs(ms);
+    setRun((value) => value + 1);
   };
 
   return (
@@ -109,13 +133,13 @@ export const Debugger = () => {
           <ParametricMouth
             className="w-full max-w-md"
             label={layers[layers.length - 1]?.viseme ?? 'REST'}
-            shape={shapeAt(timeline, playing ? elapsedMs : 0, {
+            shape={shapeAt(timeline, position, {
               crossfadeMs: crossfade / speed,
               exaggeration,
               shapes,
             })}
           />
-          <div className="flex items-center gap-3 text-sm">
+          <div className="flex flex-wrap items-center gap-3 text-sm">
             <button
               type="button"
               onClick={play}
@@ -128,30 +152,41 @@ export const Debugger = () => {
                 {playing ? 'Hablando…' : 'Hablar'}
               </span>
             </button>
-            <span className="opacity-70">{totalMs} ms</span>
+            <button
+              type="button"
+              onClick={resume}
+              className="rounded border border-current/20 px-3 py-1 hover:bg-current/10"
+            >
+              {playing ? 'pausa' : position > 0 && position < totalMs ? 'continuar' : 'repetir'}
+            </button>
+            <span className="font-mono opacity-70">
+              {Math.round(position)} / {totalMs} ms
+            </span>
           </div>
 
           <div className="flex h-12 w-full overflow-hidden rounded border border-current/20">
             {timeline.map((entry) => {
-              const active = playing && elapsedMs >= entry.startMs && elapsedMs < entry.endMs;
+              const active = position >= entry.startMs && position < entry.endMs;
               return (
-                <div
+                <button
                   key={entry.startMs}
+                  type="button"
+                  onClick={() => seekTo((entry.startMs + entry.endMs) / 2)}
                   style={{ width: `${((entry.endMs - entry.startMs) / totalMs) * 100}%` }}
-                  className={`flex items-center justify-center overflow-hidden border-r border-current/20 text-[10px] ${
+                  className={`flex items-center justify-center overflow-hidden border-r border-current/20 text-[10px] hover:bg-current/20 ${
                     active ? 'bg-current/30 font-semibold' : 'bg-current/5'
                   }`}
                   title={`${entry.viseme} ${entry.startMs}–${entry.endMs} ms`}
                 >
                   {entry.viseme}
-                </div>
+                </button>
               );
             })}
           </div>
           <p className="text-xs opacity-60">
             El ancho de cada bloque es el tiempo que se mantiene la forma: los bloques anchos son
-            sonidos lentos y los estrechos, rápidos. El dibujo es esquemático: sirve para comprobar
-            los datos, no el aspecto.
+            sonidos lentos y los estrechos, rápidos. Pulsa un bloque para saltar a esa postura y
+            verla quieta.
           </p>
         </section>
 
@@ -162,7 +197,7 @@ export const Debugger = () => {
             <span>Palabra</span>
             <input
               value={text}
-              onChange={(event) => setText(event.target.value)}
+              onChange={(event) => load(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key === 'Enter') play();
               }}
@@ -198,6 +233,18 @@ export const Debugger = () => {
               className="flex flex-col gap-1"
               title="Cuánto se solapan una forma y la siguiente"
             >
+              <span>pausa entre palabras {pause} ms</span>
+              <input
+                aria-label="Pausa entre palabras"
+                type="range"
+                min={0}
+                max={400}
+                step={10}
+                value={pause}
+                onChange={(event) => setPause(Number(event.target.value))}
+              />
+            </label>
+            <label className="flex flex-col gap-1">
               <span>exageración x{exaggeration.toFixed(2)}</span>
               <input
                 aria-label="Exageración"
@@ -323,7 +370,7 @@ export const Debugger = () => {
                   <button
                     key={word}
                     type="button"
-                    onClick={() => setText(word)}
+                    onClick={() => load(word)}
                     className="rounded border border-current/20 px-2 py-0.5 text-sm hover:bg-current/10"
                   >
                     {word}

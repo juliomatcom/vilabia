@@ -14,14 +14,31 @@ describe('layersAt', () => {
   });
 
   it('blends the two frames across a boundary', () => {
-    const layers = layersAt(timeline, bilabial!.startMs + CROSSFADE_MS / 2);
+    const layers = layersAt(timeline, bilabial!.startMs + 5);
     expect(layers.map((layer) => layer.viseme)).toEqual(['REST', 'BILABIAL']);
     expect(layers.reduce((total, layer) => total + layer.opacity, 0)).toBeCloseTo(1);
   });
 
+  it('straddles the boundary: half the movement happens before it', () => {
+    const before = layersAt(timeline, bilabial!.startMs - 5);
+    expect(before.map((layer) => layer.viseme)).toEqual(['REST', 'BILABIAL']);
+    expect(before[1]!.opacity).toBeLessThan(0.5);
+  });
+
+  it('is half way through the movement exactly on the boundary', () => {
+    const [outgoing, incoming] = layersAt(timeline, bilabial!.startMs);
+    expect(outgoing!.opacity).toBeCloseTo(0.5);
+    expect(incoming!.opacity).toBeCloseTo(0.5);
+  });
+
   it('paints the outgoing frame first, so the incoming one fades in over it', () => {
-    const [outgoing, incoming] = layersAt(timeline, bilabial!.startMs + 1);
+    const [outgoing, incoming] = layersAt(timeline, bilabial!.startMs - 5);
     expect(outgoing!.opacity).toBeGreaterThan(incoming!.opacity);
+  });
+
+  it('shows the shape whole in the middle of its own block', () => {
+    const middle = (bilabial!.startMs + bilabial!.endMs) / 2;
+    expect(layersAt(timeline, middle)).toEqual([{ viseme: 'BILABIAL', opacity: 1 }]);
   });
 
   it('never blends into the very first frame', () => {

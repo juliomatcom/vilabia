@@ -39,7 +39,7 @@ Stages 2, 4, 5 and 6 are implemented and tested in `src/lib/g2p/`, `src/lib/vise
 
 ## App shell
 
-- `/debug` — the library tester: text in, IPA, viseme timeline, the drawn mouth and the live blend weights out. Controls: dialect, speed, transition, exaggeration, inter-word pause. Carries the shape tuner, whose edits drive playback and export as CSV. Permanent. It inspects the pipeline independently of the product's rendering, so it stays useful after the real player lands.
+- `/debug` — the library tester: text in, IPA, viseme timeline, the drawn mouth and the live blend weights out. Controls: dialect, speed, transition, exaggeration, inter-word pause. Transport: play, pause, resume, and seek by clicking a block of the timeline. Carries the shape tuner, whose edits drive playback and export as CSV. Permanent. It inspects the pipeline independently of the product's rendering, so it stays useful after the real player lands.
 - `/debug` copy is in Spanish, hardcoded — it is reviewed with a speech therapist. Code, file and function names stay as written. No i18n framework; the product's own screens decide their own approach later.
 - `/debug` is local-only. In a production build it answers 404 unless the request host is localhost; in development any host serves, so phone-on-LAN testing still works. Gate lives in `src/app/debug/local-only.ts`.
 - `INICIO` — entry.

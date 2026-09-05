@@ -47,11 +47,12 @@ Goal: play a timeline on a photoreal 2D face, video-like. See `wiki-llm/avatar.m
 - Placeholder set is acceptable to unblock 2b — grey mouth shapes, right count, right alignment.
 - Shoot rounding and protrusion deliberately: `A` vs `O` differ by rounded lips, not by size.
 
-### 2b. Player
+### 2b. Player — DONE
 
-- Canvas or DOM in `src/app/`. No 3D dependency.
-- Consume the timeline; crossfade adjacent frames across each boundary.
-- Thin adapter maps viseme codes to frame ids. Prohibit frame ids leaking into `lib/viseme/`.
+- `src/lib/render/` computes which frames are visible and at what opacity. Pure.
+- `src/app/player/mouth-player.tsx` paints the layers. `renderFrame(viseme)` supplies the artwork, so the schematic and the photographs share one playback path.
+- Crossfade capped at half a frame so brief shapes still reach full opacity.
+- Wired into `/debug`, which is now the player's first host.
 
 ### 2c. Transport
 

@@ -30,9 +30,13 @@ Reversible by construction: the player consumes a timeline and nothing else. Swa
 
 ## Player
 
-- Canvas or plain DOM. No 3D dependency; nothing new in `package.json` beyond what a crossfade needs.
-- Input is the timeline from `lib/viseme/`: `{ viseme, startMs, endMs }`.
-- Crossfade adjacent frames across the boundary. That overlap is the coarticulation model at this fidelity.
+- Plain DOM, stacked layers, opacity. No 3D dependency, nothing new in `package.json`.
+- `src/lib/render/` owns the crossfade maths: `layersAt(timeline, elapsedMs)` → which frames are visible and at what opacity. Pure, tested without a DOM.
+- `src/app/player/mouth-player.tsx` paints those layers. The frame source is a prop — `renderFrame(viseme)` — so the schematic used by `/debug` and the photographed stills go through identical playback code.
+- Input is the timeline from `lib/timing/`: `{ viseme, startMs, endMs }`.
+- Crossfade is capped at half a frame, so even a 30 ms tap reaches full opacity instead of blending its whole life.
+- The blend scales with playback speed. It is an articulation transition, not a UI effect: slowing the clip slows the movement between shapes too. Callers pass `crossfadeMs / speed`.
+- That overlap is the coarticulation model at this fidelity.
 - Prohibit inventing lip movement for `VELAR`. /k/ /ɡ/ /x/ show no lip activity of their own; the stillness is the cue. Faking a gesture there teaches the learner something false. See [visemes.md](visemes.md).
 - A thin adapter maps Vilabia viseme codes to frame ids. Prohibit frame ids leaking into `lib/viseme/`.
 - Transport: play, pause, replay, seek, speed x0.5–x2.0.

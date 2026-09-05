@@ -12,8 +12,8 @@ describe('Debugger', () => {
 
   it('follows the seseo toggle', async () => {
     render(<Debugger />);
-    await userEvent.clear(screen.getByLabelText('Texto'));
-    await userEvent.type(screen.getByLabelText('Texto'), 'caza');
+    await userEvent.clear(screen.getByLabelText('Palabra'));
+    await userEvent.type(screen.getByLabelText('Palabra'), 'caza');
     expect(screen.getByText('/ˈka.θa/')).toBeInTheDocument();
     await userEvent.click(screen.getByLabelText('seseo'));
     expect(screen.getByText('/ˈka.sa/')).toBeInTheDocument();
@@ -36,6 +36,12 @@ describe('Debugger', () => {
     render(<Debugger />);
     expect(screen.getAllByTitle('letra escrita')[0]).toHaveTextContent('así');
     expect(screen.getAllByTitle('sonido pronunciado')[0]).toHaveTextContent('/aˈsi/');
+  });
+
+  it('reports the visible layers and their opacity', () => {
+    render(<Debugger />);
+    const layers = screen.getByRole('list', { name: 'Capas visibles' });
+    expect(layers).toHaveTextContent('REST 100%');
   });
 
   it('rests the mouth before playback starts', () => {

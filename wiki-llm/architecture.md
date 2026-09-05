@@ -25,7 +25,7 @@ The MVP is a single forced-choice game — see [games.md](games.md). It exists t
 3. Phrase pass — sinalefa and cross-word linking over the phoneme stream. OPEN.
 4. Viseme mapping — phonemes → viseme codes, many-to-one. Specified in [visemes.md](visemes.md), implemented in `src/lib/viseme/`.
 5. Timing — per-viseme durations, stress-weighted, merged and framed by rest. Specified in [timing.md](timing.md), implemented in `src/lib/timing/`.
-6. Render — 2D frames; viseme codes select mouth stills, crossfaded across boundaries for coarticulation. See [avatar.md](avatar.md).
+6. Render — 2D frames; viseme codes select mouth stills, crossfaded across boundaries for coarticulation. Crossfade maths in `src/lib/render/`, painting in `src/app/player/`. See [avatar.md](avatar.md).
 
 Two consumers hang off stage 4, not off the renderer: distractor generation groups words by viseme sequence, and `PROGRESO` scores accuracy per viseme class. See [games.md](games.md).
 
@@ -35,11 +35,11 @@ Stages 2, 4 and 5 are specified and built. Fill in each section here as its stag
 
 ## Current state
 
-Stages 2, 4 and 5 are implemented and tested in `src/lib/g2p/`, `src/lib/viseme/` and `src/lib/timing/` — text in, timed viseme clip out. Stages 1, 3 and 6 are unbuilt. `src/app/page.tsx` still renders a static "Hello world"; `/debug` renders the library end to end.
+Stages 2, 4, 5 and the maths of 6 are implemented and tested in `src/lib/g2p/`, `src/lib/viseme/`, `src/lib/timing/` and `src/lib/render/` — text in, timed viseme clip out, crossfaded on playback. Stages 1 and 3 are unbuilt, and stage 6 still renders a schematic rather than photographs. `src/app/page.tsx` still renders a static "Hello world"; `/debug` renders the library end to end.
 
 ## App shell
 
-- `/debug` — the library tester: text in, IPA, viseme timeline and a schematic mouth out. Permanent. It inspects the pipeline independently of the product's rendering, so it stays useful after the real player lands.
+- `/debug` — the library tester: text in, IPA, viseme timeline, a schematic mouth and the live layer opacities out. Controls: dialect, speed, crossfade. Permanent. It inspects the pipeline independently of the product's rendering, so it stays useful after the real player lands.
 - `/debug` copy is in Spanish, hardcoded — it is reviewed with a speech therapist. Code, file and function names stay as written. No i18n framework; the product's own screens decide their own approach later.
 - `/debug` is local-only. In a production build it answers 404 unless the request host is localhost; in development any host serves, so phone-on-LAN testing still works. Gate lives in `src/app/debug/local-only.ts`.
 - `INICIO` — entry.

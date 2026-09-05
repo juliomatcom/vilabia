@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { DISTINCION, SESEO, toIpa, toPhonemes } from '@/lib/g2p';
 import { SHAPES, shapeAt, type MouthShape } from '@/lib/mouth';
 import { CROSSFADE_MS, layersAt } from '@/lib/render';
-import { durationMs, toTimeline } from '@/lib/timing';
+import { INTER_WORD_MS, durationMs, toTimeline } from '@/lib/timing';
 import { toVisemes, type Viseme } from '@/lib/viseme';
 import { Legend } from './legend';
 import { Tuner } from './tuner';
@@ -50,6 +50,7 @@ export const Debugger = () => {
   const [speed, setSpeed] = useState(1);
   const [crossfade, setCrossfade] = useState(CROSSFADE_MS);
   const [exaggeration, setExaggeration] = useState(1);
+  const [pause, setPause] = useState(INTER_WORD_MS);
   const [shapes, setShapes] = useState<Readonly<Record<Viseme, MouthShape>>>(SHAPES);
   const [playing, setPlaying] = useState(false);
   const [elapsedMs, setElapsedMs] = useState(0);
@@ -57,7 +58,7 @@ export const Debugger = () => {
   const { words, ipa, segments, timeline, totalMs } = useMemo(() => {
     const parsed = toPhonemes(text, seseo ? SESEO : DISTINCION);
     const mapped = toVisemes(parsed);
-    const entries = toTimeline(mapped, { speed });
+    const entries = toTimeline(mapped, { speed, interWordMs: pause });
     return {
       words: parsed,
       ipa: toIpa(parsed),
@@ -65,7 +66,7 @@ export const Debugger = () => {
       timeline: entries,
       totalMs: durationMs(entries),
     };
-  }, [text, seseo, speed]);
+  }, [text, seseo, speed, pause]);
 
   useEffect(() => {
     if (!playing) return;
@@ -188,7 +189,7 @@ export const Debugger = () => {
                 type="range"
                 min={0.5}
                 max={2}
-                step={0.25}
+                step={0.05}
                 value={speed}
                 onChange={(event) => setSpeed(Number(event.target.value))}
               />

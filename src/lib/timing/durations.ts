@@ -1,35 +1,35 @@
 import type { Phoneme } from '@/lib/g2p';
 
 export const BASE_MS: Readonly<Record<Phoneme, number>> = {
-  a: 150,
-  e: 150,
-  i: 140,
-  o: 150,
-  u: 140,
-  j: 80,
-  w: 80,
-  p: 100,
-  b: 100,
-  t: 95,
-  d: 95,
-  k: 105,
-  ɡ: 105,
-  f: 140,
-  θ: 140,
-  s: 145,
-  x: 140,
-  tʃ: 150,
-  ʝ: 110,
-  ʎ: 110,
-  m: 110,
-  n: 95,
-  ɲ: 115,
-  l: 95,
-  ɾ: 50,
-  r: 145,
+  a: 130,
+  e: 130,
+  i: 120,
+  o: 130,
+  u: 120,
+  j: 70,
+  w: 70,
+  p: 85,
+  b: 85,
+  t: 80,
+  d: 80,
+  k: 90,
+  ɡ: 90,
+  f: 120,
+  θ: 120,
+  s: 125,
+  x: 120,
+  tʃ: 130,
+  ʝ: 95,
+  ʎ: 95,
+  m: 95,
+  n: 80,
+  ɲ: 100,
+  l: 80,
+  ɾ: 40,
+  r: 125,
 };
 
 export const STRESS_FACTOR = 1.3;
-export const LEAD_IN_MS = 200;
-export const TAIL_MS = 300;
-export const INTER_WORD_MS = 250;
+export const LEAD_IN_MS = 150;
+export const TAIL_MS = 250;
+export const INTER_WORD_MS = 120;

@@ -12,7 +12,7 @@
 | G2P            | Grapheme-to-phoneme. Spelling → sound sequence. Pipeline stage 1. See [g2p.md](g2p.md).                                                                       |
 | IPA            | International Phonetic Alphabet. One symbol per sound. The notation G2P outputs.                                                                              |
 | Viseme         | Visual counterpart of a phoneme — the mouth shape. Many phonemes map to one viseme.                                                                           |
-| Homophenous    | Words that look identical on the lips though they sound different. `pan` / `ban`.                                                                             |
+| Homophenous    | Words or sounds that look identical on the lips though they sound different. `pan` / `ban`. Spanish clinical term: homofenemas.                               |
 | Coarticulation | The mouth forming the next sound before finishing the current one. Lips already round during the `p` of `puro`.                                               |
 | Sinalefa       | Two vowels across a word boundary merging into one gesture. `la abeja` = one vowel movement, not two.                                                         |
 | Diphthong      | Two vowels in one syllable nucleus. `bien`.                                                                                                                   |

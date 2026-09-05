@@ -38,7 +38,7 @@
 
 - The four cards are a viseme-confusable set, not random words. `MALA` `TALA` `PALA` `BALA`.
 - `/m/ /p/ /b/` share one bilabial viseme — indistinguishable on the lips by construction. `/t/` is coronal and visibly different, so `TALA` is the easier out.
-- Selection is a consumer of the viseme mapping: group the word bank by viseme sequence, pick same-class words for hard rounds, cross-class for easy ones.
+- Selection is a consumer of the viseme mapping: group the word bank by viseme sequence, pick same-class words for hard rounds, cross-class for easy ones. Difficulty is therefore viseme distance, and the floor at maximum difficulty is chance.
 - Word bank needs an icon per word. Icon coverage caps the vocabulary before phonetics does.
 
 ### Settings
@@ -46,6 +46,9 @@
 - `GÉNERO` — avatar identity. Must not change the viseme sequence, only its rendering.
 - `VELOCIDAD` — x0.5 to x2.0. Scales the timing stage; does not re-run G2P.
 - `DIFICULTAD` — Fácil / Media / Difícil. Drives viseme distance between distractors. OPEN: whether audio is available as a hint at low difficulty.
+- Fácil pairs visually antagonistic groups: `BILABIAL` against `VELAR`, `bala` / `cala`. Extreme visual difference, suitable for children.
+- Difícil pairs inside one viseme row: `mata` / `pata` / `bata`. Anatomically impossible to separate on the lips without context — that is the point of the level, and the ceiling of lipreading itself.
+- Prohibit pure homophenes as wrong answers at Fácil. A learner who cannot possibly see the difference reads the round as broken, not as hard.
 
 ## Audio
 

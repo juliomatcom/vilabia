@@ -22,6 +22,8 @@ Reversible by construction: the player consumes a timeline and nothing else. Swa
 - One base image: head and shoulders, frontal, neutral.
 - One mouth image per viseme code — fourteen, listed in [visemes.md](visemes.md) — plus intermediates on closure transitions if the dissolve reads wrong.
 - Every frame identical in framing, lighting, and head position. Any drift shows as jitter when the mouth changes.
+- Capture rounding and protrusion, not just aperture. `A` and `O` are both open; the lips distinguish them. A frontal-only shoot flattens protrusion — angle the light, or accept a shallow three-quarter base, so `O` `U` and `ch` do not collapse into their unrounded neighbours. See [visemes.md](visemes.md).
+- Check the shot list against the schematic in `/debug` before striking the set. Two shapes that look alike there will look alike in photographs.
 - Photograph a real speaker of peninsular Spanish. Generating the set with an image model risks identity drift across frames — treat as the fallback, not the plan.
 - Optional blink overlay so a still face does not read as frozen.
 - `GÉNERO` is a second complete set. A three-quarter view, if ever wanted, is a third — an asset, not a renderer feature.
@@ -31,6 +33,7 @@ Reversible by construction: the player consumes a timeline and nothing else. Swa
 - Canvas or plain DOM. No 3D dependency; nothing new in `package.json` beyond what a crossfade needs.
 - Input is the timeline from `lib/viseme/`: `{ viseme, startMs, endMs }`.
 - Crossfade adjacent frames across the boundary. That overlap is the coarticulation model at this fidelity.
+- Prohibit inventing lip movement for `VELAR`. /k/ /ɡ/ /x/ show no lip activity of their own; the stillness is the cue. Faking a gesture there teaches the learner something false. See [visemes.md](visemes.md).
 - A thin adapter maps Vilabia viseme codes to frame ids. Prohibit frame ids leaking into `lib/viseme/`.
 - Transport: play, pause, replay, seek, speed x0.5–x2.0.
 

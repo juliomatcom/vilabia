@@ -3,9 +3,13 @@
 > **Maintenance Invariant:** The inventory table is canonical — `src/lib/viseme/inventory.ts` follows it, not the reverse. Update in the SAME commit as any code added, removed, or re-assigned.
 > **Answers:** What are Vilabia's viseme codes, which phonemes map to each, what does the mapping deliberately lose?
 
+## Design principle
+
+Group by what is externally visible, not by how the sound is produced. Two phonemes with different places or manners of articulation share a code whenever the face shows the same thing.
+
 ## Inventory
 
-Fourteen codes. Peninsular Spanish. Reviewed by a native speaker.
+Fourteen codes. Peninsular Spanish. Reviewed by a native speaker, and checked against clinical articulatory phonetics (Quilis) — the table was confirmed, no entries changed.
 
 | Code           | Phonemes       | What the mouth does                     |
 | :------------- | :------------- | :-------------------------------------- |
@@ -32,6 +36,25 @@ Fourteen codes. Peninsular Spanish. Reviewed by a native speaker.
 - `REST` exists in the inventory but is never emitted here. Silence is a timing decision.
 - Each code is one photographed mouth still per avatar set. Adding a code costs a photo in every set — see [avatar.md](avatar.md).
 
+## Why the contentious groupings hold
+
+- `BILABIAL` (/p/ /b/ /m/) is the standard grouping in auditory rehabilitation. Voicing and nasal resonance are internal mechanics; the eye cannot see either. These are homophenes.
+- `DENTAL` merges dental /t/ /d/ with alveolar /n/ /l/ /ɾ/ /r/. The articulation differs; the external view does not — minimal aperture, tongue active behind the upper incisors.
+- `POSTALVEOLAR` (/tʃ/) stays separate from `PALATAL` because the affricate requires lip protrusion. The pure palatals /ʝ/ /ʎ/ /ɲ/ keep the corners relaxed or spread. This is anatomy, not convention.
+- `INTERDENTAL` is mandatory for the peninsular standard and collapses into `SIBILANT` wherever seseo applies.
+
+## The velar blank canvas
+
+- /k/ /ɡ/ /x/ produce no lip activity of their own. The mouth takes the shape of the adjacent vowel.
+- The absence of movement is the cue. Prohibit inventing a lip gesture for velars in any renderer — a fake movement destroys the only real signal a lipreader has here.
+- Strongest candidate for a context variant, since `VELAR` has no shape of its own. See Open below.
+
+## Rounding is the vowel cue, not aperture
+
+- `A` and `O` are both open. What separates them on the lips is rounding and protrusion, not how wide the mouth is.
+- Drawing or shooting them as a large circle and a smaller circle makes them the same gesture. Vilabia's own schematic had this bug.
+- Same trap for `U` and `O` against `VELAR`, and for `POSTALVEOLAR` (`ch`) which protrudes where `PALATAL` does not.
+
 ## What the mapping deliberately loses
 
 - `p` `b` `m` collapse. This is the game's premise, not a defect: `pala` `bala` `mala` are identical on the lips.
@@ -43,4 +66,4 @@ Fourteen codes. Peninsular Spanish. Reviewed by a native speaker.
 ## Open
 
 - Coarticulation is not modelled here. A consonant's real shape is pulled toward its neighbouring vowels; at this fidelity the player's crossfade approximates it.
-- No context variants: one still per code regardless of the vowel around it. Revisit only if the evaluation shows it matters.
+- No context variants: one still per code regardless of the vowel around it. `VELAR` is the first place this will hurt, because its real appearance is whatever vowel surrounds it. Revisit there first.

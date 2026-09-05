@@ -2,12 +2,12 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { DISTINCION, SESEO, toIpa, toPhonemes } from '@/lib/g2p';
+import { shapeAt } from '@/lib/mouth';
 import { CROSSFADE_MS, layersAt } from '@/lib/render';
 import { durationMs, toTimeline } from '@/lib/timing';
 import { toVisemes } from '@/lib/viseme';
 import { Legend } from './legend';
-import { MouthPlayer } from '../player/mouth-player';
-import { Mouth } from './mouth';
+import { ParametricMouth } from '@/components/parametric-mouth';
 import { NotationKey, Rich } from './rich-text';
 import { Stage } from './stage';
 
@@ -48,6 +48,7 @@ export const Debugger = () => {
   const [seseo, setSeseo] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [crossfade, setCrossfade] = useState(CROSSFADE_MS);
+  const [exaggeration, setExaggeration] = useState(1);
   const [playing, setPlaying] = useState(false);
   const [elapsedMs, setElapsedMs] = useState(0);
 
@@ -81,6 +82,8 @@ export const Debugger = () => {
     return () => cancelAnimationFrame(frame.id);
   }, [playing, totalMs]);
 
+  const layers = layersAt(timeline, playing ? elapsedMs : 0, { crossfadeMs: crossfade / speed });
+
   const play = () => {
     setElapsedMs(0);
     setPlaying(true);
@@ -100,11 +103,13 @@ export const Debugger = () => {
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <section className="flex flex-col items-center gap-3">
-          <MouthPlayer
-            timeline={timeline}
-            elapsedMs={playing ? elapsedMs : 0}
-            crossfadeMs={crossfade / speed}
-            renderFrame={(viseme) => <Mouth viseme={viseme} decorative />}
+          <ParametricMouth
+            className="w-full max-w-md"
+            label={layers[layers.length - 1]?.viseme ?? 'REST'}
+            shape={shapeAt(timeline, playing ? elapsedMs : 0, {
+              crossfadeMs: crossfade / speed,
+              exaggeration,
+            })}
           />
           <div className="flex items-center gap-3 text-sm">
             <button
@@ -189,6 +194,21 @@ export const Debugger = () => {
               className="flex flex-col gap-1"
               title="Cuánto se solapan una forma y la siguiente"
             >
+              <span>exageración x{exaggeration.toFixed(2)}</span>
+              <input
+                aria-label="Exageración"
+                type="range"
+                min={0.5}
+                max={1.6}
+                step={0.1}
+                value={exaggeration}
+                onChange={(event) => setExaggeration(Number(event.target.value))}
+              />
+            </label>
+            <label
+              className="flex flex-col gap-1"
+              title="Cuánto se solapan una forma y la siguiente"
+            >
               <span>transición {Math.round(crossfade)} ms</span>
               <input
                 aria-label="Transición"
@@ -205,13 +225,11 @@ export const Debugger = () => {
           <div className="flex flex-col gap-1 border-t border-current/15 pt-3">
             <h3 className="text-sm font-semibold">Capas visibles</h3>
             <ul aria-label="Capas visibles" className="flex gap-3 font-mono text-xs">
-              {layersAt(timeline, playing ? elapsedMs : 0, { crossfadeMs: crossfade / speed }).map(
-                (layer) => (
-                  <li key={layer.viseme} style={{ opacity: 0.35 + layer.opacity * 0.65 }}>
-                    {layer.viseme} {Math.round(layer.opacity * 100)}%
-                  </li>
-                ),
-              )}
+              {layers.map((layer) => (
+                <li key={layer.viseme} style={{ opacity: 0.35 + layer.opacity * 0.65 }}>
+                  {layer.viseme} {Math.round(layer.opacity * 100)}%
+                </li>
+              ))}
             </ul>
             <p className="text-xs opacity-60">
               Forma que se está dibujando y cuánto se ve. Durante una transición aparecen dos formas

@@ -1,6 +1,7 @@
 import { PHONEMES } from '@/lib/g2p';
 import { VISEMES, VISEME_OF, type Viseme } from '@/lib/viseme';
-import { Mouth } from './mouth';
+import { SHAPES } from '@/lib/mouth';
+import { ParametricMouth } from '@/components/parametric-mouth';
 import { Rich } from './rich-text';
 
 const LETTERS: Readonly<Record<Viseme, string>> = {
@@ -59,7 +60,7 @@ export const Legend = () => (
         {VISEMES.map((viseme) => (
           <tr key={viseme} className="border-t border-current/10 align-top">
             <td className="w-14 py-1 pr-3">
-              <Mouth viseme={viseme} decorative />
+              <ParametricMouth shape={SHAPES[viseme]} />
             </td>
             <td className="py-1 pr-3 font-mono">{viseme}</td>
             <td className="py-1 pr-3">

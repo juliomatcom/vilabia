@@ -25,7 +25,7 @@ The MVP is a single forced-choice game — see [games.md](games.md). It exists t
 3. Phrase pass — sinalefa and cross-word linking over the phoneme stream. OPEN.
 4. Viseme mapping — phonemes → viseme codes, many-to-one. Specified in [visemes.md](visemes.md), implemented in `src/lib/viseme/`.
 5. Timing — per-viseme durations, stress-weighted, merged and framed by rest. Specified in [timing.md](timing.md), implemented in `src/lib/timing/`.
-6. Render — 2D frames; viseme codes select mouth stills, crossfaded across boundaries for coarticulation. Crossfade maths in `src/lib/render/`, painting in `src/app/player/`. See [avatar.md](avatar.md).
+6. Render — 2D frames; viseme codes select mouth stills, crossfaded across boundaries for coarticulation. Shape model and geometry in `src/lib/mouth/`, blend weights in `src/lib/render/`, painting in `src/components/`. See [avatar.md](avatar.md).
 
 Two consumers hang off stage 4, not off the renderer: distractor generation groups words by viseme sequence, and `PROGRESO` scores accuracy per viseme class. See [games.md](games.md).
 
@@ -50,6 +50,7 @@ Stages 2, 4, 5 and the maths of 6 are implemented and tested in `src/lib/g2p/`, 
 
 ## Module boundary
 
-- `src/app/` — routes and UI only. Calls into `src/lib/`, never holds pipeline logic.
+- `src/app/` — routes and route-specific UI. Calls into `src/lib/`, never holds pipeline logic.
+- `src/components/` — UI shared between routes, such as the mouth player. Takes data as props; does not reach into the pipeline itself.
 - `src/lib/<concern>/` — pure, framework-agnostic domain modules. Planned: `lib/g2p/`, then `lib/viseme/`. See `src/lib/README.md`.
 - Game rules are domain code, not UI: one `lib/games/<game>/` per game, with `src/app/` rendering it. Keeps a second game from forking the first game's screens.

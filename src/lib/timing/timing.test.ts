@@ -31,6 +31,35 @@ describe('shape of the timeline', () => {
   });
 });
 
+describe('word boundaries', () => {
+  it('rests between words so the learner can group syllables', () => {
+    expect(codes('gato negro')).toEqual([
+      'REST',
+      'VELAR',
+      'A',
+      'DENTAL',
+      'O',
+      'REST',
+      'DENTAL',
+      'E',
+      'VELAR',
+      'DENTAL',
+      'O',
+      'REST',
+    ]);
+  });
+
+  it('never merges a viseme across a word boundary', () => {
+    const entries = timeline('casa alta');
+    expect(entries.filter((entry) => entry.viseme === 'REST')).toHaveLength(3);
+  });
+
+  it('can be switched off, leaving only the rest that frames the clip', () => {
+    const entries = timeline('gato negro', { interWordMs: 0 });
+    expect(entries.filter((entry) => entry.viseme === 'REST')).toHaveLength(2);
+  });
+});
+
 describe('stress', () => {
   it('holds the stressed vowel longer than the same unstressed vowel', () => {
     const [, , stressed, , unstressed] = timeline('pala');

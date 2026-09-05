@@ -16,8 +16,12 @@ export type Band = {
 
 export type MouthGeometry = {
   readonly viewBox: string;
-  readonly lips: string;
+  readonly upperLip: string;
+  readonly lowerLip: string;
   readonly inner: string;
+  readonly seam?: string;
+  readonly seamWeight: number;
+  readonly seamOpacity: number;
   readonly upperTeeth?: Band;
   readonly lowerTeeth?: Band;
   readonly tuckedTeeth?: Band;
@@ -31,33 +35,61 @@ export type MouthGeometry = {
 const CX = 100;
 const CY = 70;
 
-const arc = (halfWidth: number, up: number, down: number): string =>
-  `M ${CX - halfWidth} ${CY} Q ${CX} ${CY - up * 2} ${CX + halfWidth} ${CY} Q ${CX} ${CY + down * 2} ${CX - halfWidth} ${CY} Z`;
+const upperLipPath = (halfWidth: number, aperture: number, thickness: number, press: number) => {
+  const peak = CY - aperture - thickness;
+  const bow = CY - aperture - thickness * (0.55 + press * 0.3);
+  const shoulder = Math.min(halfWidth * 0.28, 16);
+  return [
+    `M ${CX - halfWidth} ${CY - aperture * 0.15}`,
+    `C ${CX - halfWidth * 0.62} ${peak} ${CX - shoulder * 1.5} ${peak} ${CX - shoulder} ${peak + thickness * 0.12}`,
+    `Q ${CX} ${bow} ${CX + shoulder} ${peak + thickness * 0.12}`,
+    `C ${CX + shoulder * 1.5} ${peak} ${CX + halfWidth * 0.62} ${peak} ${CX + halfWidth} ${CY - aperture * 0.15}`,
+    `Q ${CX} ${CY - aperture * 2} ${CX - halfWidth} ${CY - aperture * 0.15}`,
+    'Z',
+  ].join(' ');
+};
+
+const lowerLipPath = (halfWidth: number, aperture: number, thickness: number) => {
+  const drop = CY + aperture * 0.85 + thickness;
+  return [
+    `M ${CX - halfWidth} ${CY + aperture * 0.1}`,
+    `Q ${CX} ${drop + thickness * 0.9} ${CX + halfWidth} ${CY + aperture * 0.1}`,
+    `Q ${CX} ${CY + aperture * 1.7} ${CX - halfWidth} ${CY + aperture * 0.1}`,
+    'Z',
+  ].join(' ');
+};
+
+const innerPath = (halfWidth: number, aperture: number) =>
+  `M ${CX - halfWidth} ${CY} Q ${CX} ${CY - aperture * 2} ${CX + halfWidth} ${CY} Q ${CX} ${CY + aperture * 1.7} ${CX - halfWidth} ${CY} Z`;
+
+const seamPath = (halfWidth: number, press: number) =>
+  `M ${CX - halfWidth} ${CY + 1.5} Q ${CX} ${CY - 2 + press * 1.2} ${CX + halfWidth} ${CY + 1.5}`;
 
 export const toGeometry = (shape: MouthShape): MouthGeometry => {
-  const spread = 30 + shape.width * 34;
-  const halfWidth = spread * (1 - shape.round * 0.55);
-  const half = shape.open * 26;
-  const lip = 5 + shape.lipThickness * 11;
-
-  const inner = arc(halfWidth, half, half * 0.85);
-  const lips = arc(halfWidth + lip * 0.4, half + lip, half * 0.85 + lip * 0.9);
+  const spread = 26 + shape.width * 34;
+  const halfWidth = spread * (1 - shape.round * 0.55) * (1 + shape.press * 0.1);
+  const aperture = shape.open * 26;
+  const band = (8 + shape.lipThickness * 12) * (1 - shape.press * 0.4);
 
   const teethWidth = halfWidth * 1.6;
-  const upperHeight = shape.upperTeeth * Math.min(half, 13);
-  const lowerHeight = shape.lowerTeeth * Math.min(half, 10);
-  const tongueVisible = shape.tongue > 0.25 && shape.tongue < 0.8;
-  const tongueOut = shape.tongue >= 0.8;
+  const upperHeight = shape.upperTeeth * Math.min(aperture, 13);
+  const lowerHeight = shape.lowerTeeth * Math.min(aperture, 10);
+
+  const contact = Math.max(0, 1 - shape.open / 0.14);
 
   return {
     viewBox: '0 0 200 140',
-    lips,
-    inner,
+    upperLip: upperLipPath(halfWidth, aperture, band, shape.press),
+    lowerLip: lowerLipPath(halfWidth, aperture, band * 1.3),
+    inner: innerPath(halfWidth, aperture),
+    ...(contact > 0.02 ? { seam: seamPath(halfWidth, shape.press) } : {}),
+    seamWeight: 0.9 + shape.press * 2.9,
+    seamOpacity: contact * (0.32 + shape.press * 0.62),
     ...(upperHeight > 0.5
       ? {
           upperTeeth: {
             x: CX - teethWidth / 2,
-            y: CY - half,
+            y: CY - aperture,
             width: teethWidth,
             height: upperHeight,
           },
@@ -67,7 +99,7 @@ export const toGeometry = (shape: MouthShape): MouthGeometry => {
       ? {
           lowerTeeth: {
             x: CX - teethWidth / 2,
-            y: CY + half * 0.85 - lowerHeight,
+            y: CY + aperture * 0.85 - lowerHeight,
             width: teethWidth,
             height: lowerHeight,
           },
@@ -76,35 +108,35 @@ export const toGeometry = (shape: MouthShape): MouthGeometry => {
     ...(shape.lipTuck > 0.5
       ? {
           tuckedTeeth: {
-            x: CX - halfWidth * 0.75,
-            y: CY - 3 - shape.lipTuck * 2,
-            width: halfWidth * 1.5,
+            x: CX - halfWidth * 0.72,
+            y: CY - 4 - shape.lipTuck * 2,
+            width: halfWidth * 1.44,
             height: 3 + shape.lipTuck * 3,
           },
         }
       : {}),
-    ...(tongueVisible
+    ...(shape.tongue > 0.25 && shape.tongue < 0.8
       ? {
           tongueInside: {
             cx: CX,
-            cy: CY + half * 0.4,
+            cy: CY + aperture * 0.4,
             rx: halfWidth * 0.62,
-            ry: Math.max(3, half * 0.5),
+            ry: Math.max(3, aperture * 0.5),
           },
         }
       : {}),
-    ...(tongueOut
+    ...(shape.tongue >= 0.8
       ? {
           tongueOut: {
             cx: CX,
-            cy: CY + half * 0.1,
+            cy: CY + aperture * 0.1,
             rx: halfWidth * 0.5,
-            ry: Math.max(6, half * 0.55 + 5),
+            ry: Math.max(6, aperture * 0.55 + 5),
           },
         }
       : {}),
     protrusion: shape.round,
-    lipBand: lip,
+    lipBand: band,
     jaw: shape.open,
   };
 };

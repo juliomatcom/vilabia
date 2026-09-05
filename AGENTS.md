@@ -26,7 +26,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 `wiki-llm/` is the authoritative model of how Vilabia works and the map an agent reads before touching code.
 
-- **Wiki First:** To answer any architectural or operational question, read `wiki-llm/index.md`, then open ONLY the page it names. Do this BEFORE open-ended grep. Drop to source only when no page covers the question or the page is demonstrably stale (then fix the page).
+- **Wiki First:** To answer any architectural or operational question, read `wiki-llm/index.md`, then open ONLY the page it names. `tasks/` holds the roadmap and nothing else — never record facts or rationale there. Do this BEFORE open-ended grep. Drop to source only when no page covers the question or the page is demonstrably stale (then fix the page).
 - **Update-On-Change:** Update the affected `wiki-llm/` page in the SAME commit as any change to the pipeline, module boundaries, route structure, stack, or scripts. New page → add its `index.md` row. Prohibit orphan pages.
 - **Authoring Standard:** Telegraphic, imperative, one fact per line. No narrative prose, no rule repeated across pages, no multi-line mock examples.
 

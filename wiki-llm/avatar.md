@@ -18,12 +18,34 @@ A drawn 2D mouth, parametric. Fourteen viseme shapes are expressed as seven numb
 
 ## The model
 
-- `src/lib/mouth/shape.ts` — eight parameters, all 0..1: `open` `width` `round` `upperTeeth` `lowerTeeth` `tongue` `lipTuck` `lipThickness`. `SHAPES` holds one set per viseme code from [visemes.md](visemes.md).
+- `src/lib/mouth/shape.ts` — nine parameters and one set per viseme code from [visemes.md](visemes.md), in `SHAPES`. That constant is the only copy of the values; the tuner in `/debug` exports the whole table as CSV to paste back into it.
+
+| Parameter      | 0                                         | 1                                                            |
+| :------------- | :---------------------------------------- | :----------------------------------------------------------- |
+| `open`         | Lips touching, mouth closed               | Jaw dropped as far as speech requires                        |
+| `width`        | Lips pursed, corners drawn in and forward | Corners pulled wide towards the ears                         |
+| `round`        | No rounding, lips flat against the teeth  | Lips fully rounded and pushed forward                        |
+| `upperTeeth`   | Upper teeth hidden by the lip             | Upper teeth fully exposed                                    |
+| `lowerTeeth`   | Lower teeth hidden                        | Lower teeth fully exposed                                    |
+| `tongue`       | Tongue not visible                        | Tongue tip protruding between the teeth; ≈0.5 is behind them |
+| `lipTuck`      | Lower lip in its normal position          | Lower lip rolled in under the upper teeth                    |
+| `lipThickness` | Thin, stretched lips                      | Everted, protruded lips — the frontal stand-in for depth     |
+| `press`        | Lips resting against each other           | Lips actively pressed, vermilion thinned, seam sharpened     |
+
 - `src/lib/mouth/geometry.ts` — parameters to SVG paths, teeth bands and tongue ellipses. Pure, no React.
+- The mouth is drawn as two lips with a seam between them, not one band. A closed mouth is otherwise indistinguishable from a pressed one: `/m/` differs from rest by compression, which shows as a thinner vermilion and a sharper mouth line, and that needs a seam to show at all.
 - `src/lib/mouth/index.ts` — `shapeAt(timeline, elapsedMs)` reuses the crossfade weights from `src/lib/render/` and blends parameters instead of opacities.
 - `src/components/parametric-mouth.tsx` — draws it. Lips, inner cavity, teeth clipped to the cavity, tongue inside or protruding.
-- `tasks/mouth-parameters.md` carries the table in CSV plus the prompt used to review it. Regenerate it from the code after changing values; never edit the numbers there by hand.
 - Values have had one articulatory-phonetics review. They have not been checked by a speech therapist watching them move, which is a different test.
+
+## Reviewing the shapes
+
+Anyone reviewing the numbers has to be told four things, or the corrections come back wrong:
+
+- The target is a speech therapist demonstrating, not conversational speech. Clear beats natural.
+- Phonemes sharing a viseme are meant to look identical. That is the inventory, not a defect to fix.
+- Different visemes must be distinguishable head-on, looking only at the mouth.
+- Protrusion can only be suggested — width, lip thickness and shading — because the drawing has no depth.
 
 ## Joining a face
 

@@ -16,7 +16,7 @@
 - `src/components/` — UI shared across routes. Anything more than one screen renders lives here, never under a route folder.
 - `src/lib/` — framework-agnostic domain code, one subfolder per concern (e.g. `lib/viseme/`). See `src/lib/README.md`. No `next/*` or React imports inside `lib/`.
 - `wiki-llm/` — source of truth (this directory). Read `index.md` first, then the one page it names.
-- `tasks/` — roadmap and in-flight work notes. Not source of truth; `wiki-llm/` is.
+- `tasks/` — the roadmap: what to build next, in order. Never source of truth. Prohibit recording facts, tables, parameter values or rationale here; those belong in `wiki-llm/`, and values that live in code are documented by pointing at the code.
 - `AGENTS.md` — operational rules for coding agents in this repo.
 
 ## Scripts

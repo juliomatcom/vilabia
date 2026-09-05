@@ -8,19 +8,22 @@ export type VisemeSegment = {
   readonly phoneme: Phoneme;
   readonly viseme: Viseme;
   readonly stressed: boolean;
+  readonly startsWord: boolean;
 };
 
 export const visemeOf = (phoneme: Phoneme): Viseme => VISEME_OF[phoneme];
 
 export const toVisemes = (words: readonly Word[]): readonly VisemeSegment[] =>
   words.flatMap((word) =>
-    word.syllables.flatMap((syllable) =>
-      syllable.phonemes.map((phoneme) => ({
-        phoneme,
-        viseme: visemeOf(phoneme),
-        stressed: syllable.stressed,
-      })),
-    ),
+    word.syllables
+      .flatMap((syllable) =>
+        syllable.phonemes.map((phoneme) => ({
+          phoneme,
+          viseme: visemeOf(phoneme),
+          stressed: syllable.stressed,
+        })),
+      )
+      .map((segment, index) => ({ ...segment, startsWord: index === 0 })),
   );
 
 export const toVisemeCodes = (words: readonly Word[]): readonly Viseme[] =>

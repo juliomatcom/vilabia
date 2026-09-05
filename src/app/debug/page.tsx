@@ -5,7 +5,7 @@ import { Debugger } from './debugger';
 import { isReachable } from './local-only';
 
 export const metadata: Metadata = {
-  title: 'Vilabia — Debugger de visemas',
+  title: 'Vilabia — Debugger visemas',
 };
 
 export default async function DebugPage() {

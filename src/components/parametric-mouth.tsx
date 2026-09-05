@@ -29,24 +29,36 @@ export const ParametricMouth = ({
 
       {geometry.protrusion > 0.25 && (
         <path
-          d={geometry.lips}
+          d={geometry.upperLip}
           fill="none"
-          stroke="#c98b8b"
-          strokeWidth={3 + geometry.protrusion * 7}
-          opacity={0.3}
+          stroke="#b96b6e"
+          strokeWidth={2 + geometry.protrusion * 5}
+          opacity={0.25}
         />
       )}
 
-      <path d={geometry.lips} fill="#c2787a" />
-      <path d={geometry.inner} fill="#40191b" />
+      <path d={geometry.inner} fill="#3b1416" />
 
       <g clipPath={`url(#${clipId})`}>
-        {geometry.upperTeeth && <rect {...geometry.upperTeeth} rx={2} fill="#f6f5f2" />}
+        {geometry.upperTeeth && <rect {...geometry.upperTeeth} rx={2} fill="#f7f6f3" />}
         {geometry.lowerTeeth && <rect {...geometry.lowerTeeth} rx={2} fill="#eceae4" />}
         {geometry.tongueInside && <ellipse {...geometry.tongueInside} fill="#c96f72" />}
       </g>
 
-      {geometry.tuckedTeeth && <rect {...geometry.tuckedTeeth} rx={1} fill="#f6f5f2" />}
+      <path d={geometry.lowerLip} fill="#c9797c" />
+      <path d={geometry.upperLip} fill="#b96b6e" />
+      {geometry.seam && (
+        <path
+          d={geometry.seam}
+          fill="none"
+          stroke="#7d3f42"
+          strokeWidth={geometry.seamWeight}
+          strokeLinecap="round"
+          opacity={geometry.seamOpacity}
+        />
+      )}
+
+      {geometry.tuckedTeeth && <rect {...geometry.tuckedTeeth} rx={1} fill="#f7f6f3" />}
       {geometry.tongueOut && (
         <ellipse {...geometry.tongueOut} fill="#d98c8c" stroke="#b96b6e" strokeWidth={1.5} />
       )}

@@ -2,11 +2,12 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { DISTINCION, SESEO, toIpa, toPhonemes } from '@/lib/g2p';
-import { shapeAt } from '@/lib/mouth';
+import { SHAPES, shapeAt, type MouthShape } from '@/lib/mouth';
 import { CROSSFADE_MS, layersAt } from '@/lib/render';
 import { durationMs, toTimeline } from '@/lib/timing';
-import { toVisemes } from '@/lib/viseme';
+import { toVisemes, type Viseme } from '@/lib/viseme';
 import { Legend } from './legend';
+import { Tuner } from './tuner';
 import { ParametricMouth } from '@/components/parametric-mouth';
 import { NotationKey, Rich } from './rich-text';
 import { Stage } from './stage';
@@ -49,6 +50,7 @@ export const Debugger = () => {
   const [speed, setSpeed] = useState(1);
   const [crossfade, setCrossfade] = useState(CROSSFADE_MS);
   const [exaggeration, setExaggeration] = useState(1);
+  const [shapes, setShapes] = useState<Readonly<Record<Viseme, MouthShape>>>(SHAPES);
   const [playing, setPlaying] = useState(false);
   const [elapsedMs, setElapsedMs] = useState(0);
 
@@ -92,7 +94,7 @@ export const Debugger = () => {
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-6">
       <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold">Debugger de visemas</h1>
+        <h1 className="text-2xl font-semibold">Debugger visemas</h1>
         <NotationKey />
         <p className="max-w-3xl text-sm opacity-80">
           Escribe una palabra y pulsa Enter para reproducirla. Esta es la herramienta de pruebas de
@@ -109,6 +111,7 @@ export const Debugger = () => {
             shape={shapeAt(timeline, playing ? elapsedMs : 0, {
               crossfadeMs: crossfade / speed,
               exaggeration,
+              shapes,
             })}
           />
           <div className="flex items-center gap-3 text-sm">
@@ -334,6 +337,12 @@ export const Debugger = () => {
           ))}
         </div>
       </section>
+
+      <Tuner
+        shapes={shapes}
+        onChange={(viseme, shape) => setShapes({ ...shapes, [viseme]: shape })}
+        onReset={() => setShapes(SHAPES)}
+      />
 
       <Legend />
     </main>

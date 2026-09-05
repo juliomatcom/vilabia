@@ -1,6 +1,6 @@
 # Roadmap
 
-> Tracks planned work in order. `wiki-llm/` stays the source of truth for how things work — this file only says what to build next.
+> Tracks planned work in order and nothing else. `wiki-llm/` is the source of truth for how anything works; prohibit recording facts, tables or rationale here.
 > Every step ships under the Definition of Done in `AGENTS.md` §1.
 
 ## Step 1 — text-to-viseme library
@@ -30,7 +30,7 @@ Goal: text in, viseme timeline out. Pure TypeScript under `src/lib/`. No React, 
 
 ### 1d. Library tester at `/debug` — DONE
 
-- `/debug`: text input, dialect toggle, speed slider, IPA, timeline bars and a crude SVG mouth playing on `requestAnimationFrame`.
+- `/debug`: text input, dialect toggle, speed and transition controls, IPA, timeline bars and the drawn mouth.
 - Purpose: inspect the pipeline directly, at any stage of the product. Kept, not thrown away.
 - Local-only: 404 in production unless the host is localhost.
 - Prohibit game or pipeline code depending on it. The dependency runs one way: the tester reads the library.
@@ -46,14 +46,15 @@ Goal: play a timeline as a moving mouth. See `wiki-llm/avatar.md`.
 
 ### 2b. Parametric mouth — DONE
 
-- `src/lib/mouth/` — seven parameters per viseme, geometry to SVG paths, `shapeAt(timeline, elapsedMs)` blending parameters on the crossfade weights from `src/lib/render/`.
+- `src/lib/mouth/` — parameters per viseme, geometry to SVG paths, `shapeAt(timeline, elapsedMs)` blending them on the crossfade weights from `src/lib/render/`. See `wiki-llm/avatar.md`.
 - `src/components/parametric-mouth.tsx` draws it; `/debug` hosts it.
 - `exaggerate(shape, factor)` gives clinical-versus-natural articulation as one number.
 
-### 2c. Tuning panel
+### 2c. Tuning panel — DONE
 
-- Pick a viseme, drag its seven parameters, watch the mouth live, copy the values back into `SHAPES`.
-- Purpose: let the speech therapist correct the fourteen shapes directly. The current values are first guesses.
+- `/debug` carries a tuner: pick a viseme, drag its parameters, watch the shape live.
+- Edits feed playback too, so a change can be judged inside a word rather than in isolation.
+- Exports the whole table as CSV to paste back into `src/lib/mouth/shape.ts`, which stays the only copy of the values.
 
 ### 2d. Transport
 

@@ -1,7 +1,16 @@
 import { toPhonemes } from '@/lib/g2p';
 import { toTimeline } from '@/lib/timing';
 import { toVisemes } from '@/lib/viseme';
-import { REST_SHAPE, SHAPES, SHAPE_KEYS, blend, exaggerate, shapeAt, toGeometry } from './index';
+import {
+  REST_SHAPE,
+  SHAPES,
+  SHAPE_KEYS,
+  blend,
+  exaggerate,
+  shapeAt,
+  toCsv,
+  toGeometry,
+} from './index';
 
 const timeline = toTimeline(toVisemes(toPhonemes('pala')));
 
@@ -86,7 +95,8 @@ describe('toGeometry', () => {
   it('draws a wider mouth for /i/ than for /u/', () => {
     const wide = toGeometry(SHAPES.I);
     const narrow = toGeometry(SHAPES.U);
-    expect(wide.lips.length).toBeGreaterThan(0);
+    expect(wide.upperLip.length).toBeGreaterThan(0);
+    expect(wide.lowerLip.length).toBeGreaterThan(0);
     expect(narrow.protrusion).toBeGreaterThan(wide.protrusion);
   });
 
@@ -108,8 +118,40 @@ describe('toGeometry', () => {
     expect(toGeometry(SHAPES.A).lowerTeeth).toBeDefined();
   });
 
+  it('presses the lips for the bilabials, thinning the band and sharpening the seam', () => {
+    expect(toGeometry(SHAPES.BILABIAL).seamWeight).toBeGreaterThan(
+      toGeometry(SHAPES.REST).seamWeight,
+    );
+    expect(toGeometry(SHAPES.BILABIAL).lipBand).toBeLessThan(toGeometry(SHAPES.REST).lipBand);
+  });
+
+  it('draws the seam only while the lips are in contact', () => {
+    expect(toGeometry(SHAPES.REST).seam).toBeDefined();
+    expect(toGeometry(SHAPES.BILABIAL).seamOpacity).toBeGreaterThan(
+      toGeometry(SHAPES.REST).seamOpacity,
+    );
+    expect(toGeometry(SHAPES.A).seam).toBeUndefined();
+    expect(toGeometry(SHAPES.A).seamOpacity).toBe(0);
+  });
+
   it('reports jaw opening so a face can react to it', () => {
     expect(toGeometry(SHAPES.A).jaw).toBe(1);
     expect(toGeometry(SHAPES.REST).jaw).toBe(0);
+  });
+});
+
+describe('toCsv', () => {
+  it('exports one row per viseme with every parameter', () => {
+    const rows = toCsv(SHAPES).split('\n');
+    expect(rows).toHaveLength(15);
+    expect(rows[0]).toBe(['viseme', ...SHAPE_KEYS].join(','));
+    expect(rows[1]).toMatch(/^REST(,\d\.\d\d){9}$/);
+  });
+});
+
+describe('shapeAt with an override table', () => {
+  it('uses the table it is given instead of the shipped one', () => {
+    const table = { ...SHAPES, REST: { ...SHAPES.REST, open: 0.5 } };
+    expect(shapeAt(timeline, 0, { shapes: table }).open).toBe(0.5);
   });
 });

@@ -9,6 +9,7 @@ export type MouthShape = {
   readonly tongue: number;
   readonly lipTuck: number;
   readonly lipThickness: number;
+  readonly press: number;
 };
 
 export const SHAPE_KEYS = [
@@ -20,6 +21,7 @@ export const SHAPE_KEYS = [
   'tongue',
   'lipTuck',
   'lipThickness',
+  'press',
 ] as const satisfies readonly (keyof MouthShape)[];
 
 export const REST_SHAPE: MouthShape = {
@@ -31,12 +33,13 @@ export const REST_SHAPE: MouthShape = {
   tongue: 0,
   lipTuck: 0,
   lipThickness: 0.2,
+  press: 0,
 };
 
 export const SHAPES: Readonly<Record<Viseme, MouthShape>> = {
   REST: REST_SHAPE,
-  BILABIAL: { ...REST_SHAPE, width: 0.3, lipThickness: 0.3 },
-  LABIODENTAL: { ...REST_SHAPE, open: 0.06, upperTeeth: 0.5, lipTuck: 0.9 },
+  BILABIAL: { ...REST_SHAPE, width: 0.3, lipThickness: 0.3, press: 1 },
+  LABIODENTAL: { ...REST_SHAPE, open: 0.06, upperTeeth: 0.5, lipTuck: 0.9, press: 0.4 },
   INTERDENTAL: { ...REST_SHAPE, open: 0.22, width: 0.45, upperTeeth: 0.5, tongue: 1 },
   DENTAL: { ...REST_SHAPE, open: 0.2, width: 0.45, upperTeeth: 0.55, tongue: 0.55 },
   SIBILANT: {

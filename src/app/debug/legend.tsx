@@ -1,4 +1,5 @@
 import { VISEMES, type Viseme } from '@/lib/viseme';
+import { Mouth } from './mouth';
 
 const NOTES: Readonly<Record<Viseme, { readonly letters: string; readonly mouth: string }>> = {
   REST: { letters: 'silence', mouth: 'Closed, neutral. Before and after the word.' },
@@ -25,6 +26,7 @@ export const Legend = () => (
     <table className="mt-3 w-full text-left text-xs">
       <thead className="opacity-60">
         <tr>
+          <th className="py-1 pr-3 font-medium" />
           <th className="py-1 pr-3 font-medium">Shape</th>
           <th className="py-1 pr-3 font-medium">Letters</th>
           <th className="py-1 font-medium">What the mouth does</th>
@@ -33,6 +35,9 @@ export const Legend = () => (
       <tbody className="font-mono">
         {VISEMES.map((viseme) => (
           <tr key={viseme} className="border-t border-current/10">
+            <td className="w-14 py-1 pr-3">
+              <Mouth viseme={viseme} decorative />
+            </td>
             <td className="py-1 pr-3">{viseme}</td>
             <td className="py-1 pr-3 opacity-70">{NOTES[viseme].letters}</td>
             <td className="py-1 font-sans opacity-70">{NOTES[viseme].mouth}</td>

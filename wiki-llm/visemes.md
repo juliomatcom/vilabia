@@ -40,6 +40,7 @@ Fourteen codes. Peninsular Spanish. Reviewed by a native speaker, and checked ag
 
 - `BILABIAL` (/p/ /b/ /m/) is the standard grouping in auditory rehabilitation. Voicing and nasal resonance are internal mechanics; the eye cannot see either. These are homophenes.
 - `DENTAL` merges dental /t/ /d/ with alveolar /n/ /l/ /ɾ/ /r/. The articulation differs; the external view does not — minimal aperture, tongue active behind the upper incisors.
+- `LABIODENTAL` (/f/) sits between /s/ and /m/ and is easy to get wrong in either direction. Two rows of teeth with a dark gap is /s/; evenly pressed lips showing nothing is /m/. Correct is the lower lip rolled in under a thin edge of upper teeth, jaw closed, no gap behind.
 - `POSTALVEOLAR` (/tʃ/) stays separate from `PALATAL` because the affricate requires lip protrusion. The pure palatals /ʝ/ /ʎ/ /ɲ/ keep the corners relaxed or spread. This is anatomy, not convention.
 - `INTERDENTAL` is mandatory for the peninsular standard and collapses into `SIBILANT` wherever seseo applies.
 

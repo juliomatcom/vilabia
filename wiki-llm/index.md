@@ -10,7 +10,7 @@ Vilabia is a Spanish lipreading trainer: a set of games over one viseme pipeline
 | [conventions.md](conventions.md)   | Repo layout, stack, scripts, hard rules, definition of done.                                     |
 | [architecture.md](architecture.md) | What does the app do end-to-end, what is the pipeline, where does domain code live?              |
 | [games.md](games.md)               | What games exist, which is the MVP, what does a game get from the pipeline and what does it own? |
-| [avatar.md](avatar.md)             | How is the face rendered, what must the rig provide, what drives the mouth, what can go wrong?   |
+| [avatar.md](avatar.md)             | How is the face rendered, what drives the mouth, how does it join a face, what can go wrong?     |
 | [visemes.md](visemes.md)           | What are the viseme codes, which phonemes map to each, what does the mapping lose?               |
 | [timing.md](timing.md)             | How do viseme codes become a timed clip, what are the durations, what does speed change?         |
 | [g2p.md](g2p.md)(g2p.md)(g2p.md)   | Why convert spelling to sound first, which Spanish rules apply, what is dialect-configurable?    |

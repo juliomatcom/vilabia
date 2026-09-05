@@ -35,30 +35,35 @@ Goal: text in, viseme timeline out. Pure TypeScript under `src/lib/`. No React, 
 - Local-only: 404 in production unless the host is localhost.
 - Prohibit game or pipeline code depending on it. The dependency runs one way: the tester reads the library.
 
-## Step 2 — timeline player
+## Step 2 — the player
 
-Goal: play a timeline on a photoreal 2D face, video-like. See `wiki-llm/avatar.md`.
+Goal: play a timeline as a moving mouth. See `wiki-llm/avatar.md`.
 
-### 2a. Viseme frames
+### 2a. Frames — ABANDONED
 
-- Shoot or source one base image plus fourteen mouth stills, one per viseme code. Peninsular speaker.
-- Unblocked: the inventory is settled at fourteen codes.
-- Identical framing, lighting, head position across every frame.
-- Placeholder set is acceptable to unblock 2b — grey mouth shapes, right count, right alignment.
-- Shoot rounding and protrusion deliberately: `A` vs `O` differ by rounded lips, not by size.
+- Photographed and generated stills were tried and dropped. Image models would not hold /f/ apart from /s/ and /m/ across attempts, and stills can only crossfade.
+- Replaced by the parametric mouth in 2b.
 
-### 2b. Player — DONE
+### 2b. Parametric mouth — DONE
 
-- `src/lib/render/` computes which frames are visible and at what opacity. Pure.
-- `src/app/player/mouth-player.tsx` paints the layers. `renderFrame(viseme)` supplies the artwork, so the schematic and the photographs share one playback path.
-- Crossfade capped at half a frame so brief shapes still reach full opacity.
-- Wired into `/debug`, which is now the player's first host.
+- `src/lib/mouth/` — seven parameters per viseme, geometry to SVG paths, `shapeAt(timeline, elapsedMs)` blending parameters on the crossfade weights from `src/lib/render/`.
+- `src/components/parametric-mouth.tsx` draws it; `/debug` hosts it.
+- `exaggerate(shape, factor)` gives clinical-versus-natural articulation as one number.
 
-### 2c. Transport
+### 2c. Tuning panel
 
-- Play, pause, replay, seek. Speed slider x0.5–x2.0 driving `toTimeline`.
-- Acceptance: `pala` and `bala` are indistinguishable on the lips; `tala` is visibly different. That result is the point of the MVP.
-- Acceptance: `casa` and `caza` are distinguishable — the tongue is visible on /θ/. This is why the face is a photo.
+- Pick a viseme, drag its seven parameters, watch the mouth live, copy the values back into `SHAPES`.
+- Purpose: let the speech therapist correct the fourteen shapes directly. The current values are first guesses.
+
+### 2d. Transport
+
+- Pause, resume, seek by clicking a timeline block.
+- Acceptance: `pala` and `bala` are indistinguishable; `tala` is visibly different; `casa` and `caza` differ by a visible tongue.
+
+### 2e. The face
+
+- A drawn face around the mouth, reacting to the `jaw` value the geometry reports.
+- OPEN: geometric-flat in code, or illustrated by an artist.
 
 ## Not in these steps
 

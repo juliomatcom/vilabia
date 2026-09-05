@@ -25,7 +25,7 @@ The MVP is a single forced-choice game — see [games.md](games.md). It exists t
 3. Phrase pass — sinalefa and cross-word linking over the phoneme stream. OPEN.
 4. Viseme mapping — phonemes → viseme codes, many-to-one. Specified in [visemes.md](visemes.md), implemented in `src/lib/viseme/`.
 5. Timing — per-viseme durations, stress-weighted, merged and framed by rest. Specified in [timing.md](timing.md), implemented in `src/lib/timing/`.
-6. Render — 2D frames; viseme codes select mouth stills, crossfaded across boundaries for coarticulation. Shape model and geometry in `src/lib/mouth/`, blend weights in `src/lib/render/`, painting in `src/components/`. See [avatar.md](avatar.md).
+6. Render — viseme codes select parameter sets, blended across boundaries for coarticulation. Shape model and geometry in `src/lib/mouth/`, blend weights in `src/lib/render/`, painting in `src/components/`. See [avatar.md](avatar.md).
 
 Two consumers hang off stage 4, not off the renderer: distractor generation groups words by viseme sequence, and `PROGRESO` scores accuracy per viseme class. See [games.md](games.md).
 
@@ -35,7 +35,7 @@ Stages 2, 4 and 5 are specified and built. Fill in each section here as its stag
 
 ## Current state
 
-Stages 2, 4, 5 and the maths of 6 are implemented and tested in `src/lib/g2p/`, `src/lib/viseme/`, `src/lib/timing/` and `src/lib/render/` — text in, timed viseme clip out, crossfaded on playback. Stages 1 and 3 are unbuilt, and stage 6 still renders a schematic rather than photographs. `src/app/page.tsx` still renders a static "Hello world"; `/debug` renders the library end to end.
+Stages 2, 4, 5 and 6 are implemented and tested in `src/lib/g2p/`, `src/lib/viseme/`, `src/lib/timing/`, `src/lib/render/` and `src/lib/mouth/` — text in, timed viseme clip out, drawn as an interpolated mouth. Stages 1 and 3 are unbuilt, the parameter values are untuned, and no face surrounds the mouth yet. `src/app/page.tsx` still renders a static "Hello world"; `/debug` renders the library end to end.
 
 ## App shell
 

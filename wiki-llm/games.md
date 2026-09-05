@@ -46,6 +46,7 @@
 - `GÉNERO` — avatar identity. Must not change the viseme sequence, only its rendering.
 - `VELOCIDAD` — x0.5 to x2.0. Scales the timing stage; does not re-run G2P.
 - `DIFICULTAD` — Fácil / Media / Difícil. Drives viseme distance between distractors. OPEN: whether audio is available as a hint at low difficulty.
+- A second difficulty axis, free with the parametric mouth: lower the exaggeration factor. The same words and distractors become harder to read as the articulation moves from clinical demonstration towards natural speech. See [avatar.md](avatar.md).
 - Fácil pairs visually antagonistic groups: `BILABIAL` against `VELAR`, `bala` / `cala`. Extreme visual difference, suitable for children.
 - Difícil pairs inside one viseme row: `mata` / `pata` / `bata`. Anatomically impossible to separate on the lips without context — that is the point of the level, and the ceiling of lipreading itself.
 - Prohibit pure homophenes as wrong answers at Fácil. A learner who cannot possibly see the difference reads the round as broken, not as hard.

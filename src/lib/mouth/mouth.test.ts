@@ -20,6 +20,16 @@ describe('the shape table', () => {
     expect(SHAPES.A.open).toBe(1);
   });
 
+  it('tucks the lip only for the labiodental — a tucked bilabial would read as /f/', () => {
+    expect(SHAPES.BILABIAL.lipTuck).toBe(0);
+    expect(SHAPES.LABIODENTAL.lipTuck).toBeGreaterThan(0.5);
+  });
+
+  it('separates the two protruded shapes by their teeth', () => {
+    expect(SHAPES.POSTALVEOLAR.upperTeeth).toBeGreaterThan(0);
+    expect(SHAPES.U.upperTeeth).toBe(0);
+  });
+
   it('separates rounding from aperture, so /a/ and /o/ are not the same gesture', () => {
     expect(SHAPES.A.round).toBeLessThan(SHAPES.O.round);
     expect(SHAPES.A.width).toBeGreaterThan(SHAPES.O.width);
@@ -84,6 +94,18 @@ describe('toGeometry', () => {
     expect(toGeometry(SHAPES.INTERDENTAL).tongueOut).toBeDefined();
     expect(toGeometry(SHAPES.DENTAL).tongueOut).toBeUndefined();
     expect(toGeometry(SHAPES.DENTAL).tongueInside).toBeDefined();
+  });
+
+  it('thickens the lip band for the protruded shapes, since depth cannot be drawn head-on', () => {
+    expect(toGeometry(SHAPES.U).lipBand).toBeGreaterThan(toGeometry(SHAPES.I).lipBand);
+    expect(toGeometry(SHAPES.POSTALVEOLAR).lipBand).toBeGreaterThan(
+      toGeometry(SHAPES.PALATAL).lipBand,
+    );
+  });
+
+  it('shows teeth once the jaw is dropped, which the lips cannot cover', () => {
+    expect(toGeometry(SHAPES.A).upperTeeth).toBeDefined();
+    expect(toGeometry(SHAPES.A).lowerTeeth).toBeDefined();
   });
 
   it('reports jaw opening so a face can react to it', () => {

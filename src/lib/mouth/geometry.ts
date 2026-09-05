@@ -24,6 +24,7 @@ export type MouthGeometry = {
   readonly tongueInside?: Ellipse;
   readonly tongueOut?: Ellipse;
   readonly protrusion: number;
+  readonly lipBand: number;
   readonly jaw: number;
 };
 
@@ -37,7 +38,7 @@ export const toGeometry = (shape: MouthShape): MouthGeometry => {
   const spread = 30 + shape.width * 34;
   const halfWidth = spread * (1 - shape.round * 0.55);
   const half = shape.open * 26;
-  const lip = 9 + shape.round * 5;
+  const lip = 5 + shape.lipThickness * 11;
 
   const inner = arc(halfWidth, half, half * 0.85);
   const lips = arc(halfWidth + lip * 0.4, half + lip, half * 0.85 + lip * 0.9);
@@ -103,6 +104,7 @@ export const toGeometry = (shape: MouthShape): MouthGeometry => {
         }
       : {}),
     protrusion: shape.round,
+    lipBand: lip,
     jaw: shape.open,
   };
 };

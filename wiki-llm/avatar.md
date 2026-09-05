@@ -18,11 +18,12 @@ A drawn 2D mouth, parametric. Fourteen viseme shapes are expressed as seven numb
 
 ## The model
 
-- `src/lib/mouth/shape.ts` — seven parameters, all 0..1: `open` `width` `round` `upperTeeth` `lowerTeeth` `tongue` `lipTuck`. `SHAPES` holds one set per viseme code from [visemes.md](visemes.md).
+- `src/lib/mouth/shape.ts` — eight parameters, all 0..1: `open` `width` `round` `upperTeeth` `lowerTeeth` `tongue` `lipTuck` `lipThickness`. `SHAPES` holds one set per viseme code from [visemes.md](visemes.md).
 - `src/lib/mouth/geometry.ts` — parameters to SVG paths, teeth bands and tongue ellipses. Pure, no React.
 - `src/lib/mouth/index.ts` — `shapeAt(timeline, elapsedMs)` reuses the crossfade weights from `src/lib/render/` and blends parameters instead of opacities.
 - `src/components/parametric-mouth.tsx` — draws it. Lips, inner cavity, teeth clipped to the cavity, tongue inside or protruding.
-- The parameter values are first guesses. Tune them against a clinician, not in the abstract.
+- `tasks/mouth-parameters.md` carries the table in CSV plus the prompt used to review it. Regenerate it from the code after changing values; never edit the numbers there by hand.
+- Values have had one articulatory-phonetics review. They have not been checked by a speech therapist watching them move, which is a different test.
 
 ## Joining a face
 
@@ -33,7 +34,7 @@ A drawn 2D mouth, parametric. Fourteen viseme shapes are expressed as seven numb
 
 ## Risks
 
-1. **Protrusion is a depth cue and this is a head-on 2D drawing.** `O` `U` and `ch` push the lips forward, which the drawing can only suggest through width, lip thickness and shading. The most likely place for a false merge.
+1. **Protrusion is a depth cue and this is a head-on 2D drawing.** `O` `U` and `ch` push the lips forward, which the drawing can only suggest. `lipThickness` is the stand-in — everted lips read as protruded from the front — alongside narrower width. Still the most likely place for a false merge.
 2. **Transfer to real faces is unproven.** A stylized mouth may teach cues that do not carry to a real speaker. A question for the speech therapist, and the strongest argument for eventually offering a photographed or 3D mode as well.
 3. **Fourteen shapes must stay mutually distinguishable** as they are tuned. Changing one parameter set to fix one word can collapse it into a neighbour; check the whole legend after edits.
 4. **Velars must stay still.** /k/ /ɡ/ /x/ show no lip activity; the parameter set for `VELAR` is deliberately close to `REST`. Do not "improve" it. See [visemes.md](visemes.md).

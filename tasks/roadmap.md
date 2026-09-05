@@ -15,9 +15,9 @@ Goal: text in, viseme timeline out. Pure TypeScript under `src/lib/`. No React, 
 - Acceptance words, at minimum: `queso` `hola` `carro` `pero` `cielo` `casa` `zapato` `guerra` `pingüino` `día` `rey` `México` `chico` `llave`.
 - Acceptance: `cielo` and `zapato` differ between seseo and distinción; the other twelve are identical.
 
-### 1b. `lib/viseme/` — phonemes → visemes
+### 1b. `lib/viseme/` — phonemes → visemes — DONE
 
-- Define the Spanish viseme inventory from articulation. Do not copy the Oculus 15 — see risk 2 in `wiki-llm/avatar.md`.
+- Fourteen codes, native-speaker reviewed, canonical in `wiki-llm/visemes.md`.
 - Deliver `toVisemes(phonemes)` → viseme codes, and the phoneme→viseme table as inspectable data.
 - Acceptance: `pala` `bala` `mala` produce identical viseme sequences; `tala` differs at the first position only.
 
@@ -32,33 +32,30 @@ Goal: text in, viseme timeline out. Pure TypeScript under `src/lib/`. No React, 
 
 - Render a timeline as labelled bars in `src/app/`, plus a crude canvas or SVG mouth.
 - Purpose: watch `pala` vs `bala` before any GLB exists. Unblocks step 1 from the avatar licence decision.
-- Delete when 2d lands. Prohibit any game or pipeline code depending on it.
+- Delete when 2b lands. Prohibit any game or pipeline code depending on it.
 
 ## Step 2 — timeline player
 
-Goal: play a timeline on the 3D head, video-like. See `wiki-llm/avatar.md`.
+Goal: play a timeline on a photoreal 2D face, video-like. See `wiki-llm/avatar.md`.
 
-### 2a. Avatar asset — blocker
+### 2a. Viseme frames
 
-- Pick a source and clear the licence for shipping the GLB inside the app. Ready Player Me is gone.
-- Verify the rig's morph-target names and, specifically, what it can do with the tongue.
-- Everything else in step 2 waits on this. Step 1 does not.
+- Shoot or source one base image plus fourteen mouth stills, one per viseme code. Peninsular speaker.
+- Unblocked: the inventory is settled at fourteen codes.
+- Identical framing, lighting, head position across every frame.
+- Placeholder set is acceptable to unblock 2b — grey mouth shapes, right count, right alignment.
 
-### 2b. Scene
+### 2b. Player
 
-- React Three Fiber scene in `src/app/`. Loader, lighting, skin material with subsurface scattering.
-- `OrbitControls` with clamped azimuth and polar angles, target on the mouth, reset-to-front.
-- `WebGPURenderer` with WebGL2 fallback.
+- Canvas or DOM in `src/app/`. No 3D dependency.
+- Consume the timeline; crossfade adjacent frames across each boundary.
+- Thin adapter maps viseme codes to frame ids. Prohibit frame ids leaking into `lib/viseme/`.
 
-### 2c. Playback
-
-- Map Vilabia viseme codes to the rig's morph-target names in a thin adapter. Prohibit rig names leaking into `lib/viseme/`.
-- Drive `morphTargetInfluences` per frame from the timeline. Overlap adjacent weights for coarticulation.
-
-### 2d. Transport
+### 2c. Transport
 
 - Play, pause, replay, seek. Speed slider x0.5–x2.0 driving `toTimeline`.
 - Acceptance: `pala` and `bala` are indistinguishable on the lips; `tala` is visibly different. That result is the point of the MVP.
+- Acceptance: `casa` and `caza` are distinguishable — the tongue is visible on /θ/. This is why the face is a photo.
 
 ## Not in these steps
 

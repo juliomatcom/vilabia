@@ -11,12 +11,13 @@ Vilabia is a Spanish lipreading trainer: a set of games over one viseme pipeline
 | [architecture.md](architecture.md) | What does the app do end-to-end, what is the pipeline, where does domain code live?              |
 | [games.md](games.md)               | What games exist, which is the MVP, what does a game get from the pipeline and what does it own? |
 | [avatar.md](avatar.md)             | How is the face rendered, what must the rig provide, what drives the mouth, what can go wrong?   |
-| [g2p.md](g2p.md)                   | Why convert spelling to sound first, which Spanish rules apply, what is dialect-configurable?    |
+| [visemes.md](visemes.md)           | What are the viseme codes, which phonemes map to each, what does the mapping lose?               |
+| [g2p.md](g2p.md)(g2p.md)           | Why convert spelling to sound first, which Spanish rules apply, what is dialect-configurable?    |
 | [glossary.md](glossary.md)         | What does this domain term mean?                                                                 |
 
 ## Status
 
-Bootstrap only: Next.js app (App Router, TypeScript, Tailwind v4) with a "Hello world" home page. G2P is implemented in `src/lib/g2p/`; no other pipeline stage exists. Only the MVP game is specified. Audio is decided (Web Speech, online). The avatar is decided in principle (photoreal 3D, R3F) but no asset is picked and no 3D dependency is installed.
+Bootstrap only: Next.js app (App Router, TypeScript, Tailwind v4) with a "Hello world" home page. G2P and viseme mapping are implemented in `src/lib/g2p/` and `src/lib/viseme/`. Timing, player, games and audio are unbuilt. Only the MVP game is specified. Audio is decided (Web Speech, online). The avatar is decided in principle (photoreal 3D, R3F) but no asset is picked and no 3D dependency is installed.
 
 ## Maintaining this wiki
 

@@ -1,0 +1,46 @@
+# Visemes
+
+> **Maintenance Invariant:** The inventory table is canonical — `src/lib/viseme/inventory.ts` follows it, not the reverse. Update in the SAME commit as any code added, removed, or re-assigned.
+> **Answers:** What are Vilabia's viseme codes, which phonemes map to each, what does the mapping deliberately lose?
+
+## Inventory
+
+Fourteen codes. Peninsular Spanish. Reviewed by a native speaker.
+
+| Code           | Phonemes       | What the mouth does                     |
+| :------------- | :------------- | :-------------------------------------- |
+| `REST`         | silence, pause | Closed, neutral                         |
+| `BILABIAL`     | p b m          | Lips meet and close                     |
+| `LABIODENTAL`  | f              | Lower lip to upper teeth                |
+| `INTERDENTAL`  | θ              | Tongue tip between the teeth            |
+| `DENTAL`       | t d n l r ɾ    | Tongue behind the teeth, small aperture |
+| `SIBILANT`     | s              | Teeth close together, narrow slit       |
+| `POSTALVEOLAR` | tʃ             | Lips protruded and rounded, teeth close |
+| `PALATAL`      | ʝ ʎ ɲ          | Tongue body up, lips neutral or spread  |
+| `VELAR`        | k ɡ x          | Back of tongue; almost nothing visible  |
+| `A`            | a              | Open, jaw down                          |
+| `E`            | e              | Mid, spread                             |
+| `I`            | i j            | Narrow, spread                          |
+| `O`            | o              | Mid, rounded                            |
+| `U`            | u w            | Closed, rounded                         |
+
+## Stage contract
+
+- Input: `Word[]` from [g2p.md](g2p.md). Output: one segment per phoneme — `{ phoneme, viseme, stressed }`.
+- `toVisemeCodes(words)` drops to bare codes for tests and comparisons.
+- Pure lookup. No timing, no durations, no merging of repeats — that is the timing stage.
+- `REST` exists in the inventory but is never emitted here. Silence is a timing decision.
+- Each code is one photographed mouth still per avatar set. Adding a code costs a photo in every set — see [avatar.md](avatar.md).
+
+## What the mapping deliberately loses
+
+- `p` `b` `m` collapse. This is the game's premise, not a defect: `pala` `bala` `mala` are identical on the lips.
+- `r` and `ɾ` collapse: `pero` and `perro` are homophenous.
+- `k` `ɡ` `x` are near-invisible; the surrounding vowels carry those words.
+- Glides fold into their vowels — `j` reads as `i`, `w` as `u`. They differ in duration, which the timing stage owns.
+- Under seseo, `θ` never appears, so `casa` and `caza` become identical. Under distinción — the default — they are `SIBILANT` vs `INTERDENTAL` and must be visibly different on screen.
+
+## Open
+
+- Coarticulation is not modelled here. A consonant's real shape is pulled toward its neighbouring vowels; at this fidelity the player's crossfade approximates it.
+- No context variants: one still per code regardless of the vowel around it. Revisit only if the evaluation shows it matters.

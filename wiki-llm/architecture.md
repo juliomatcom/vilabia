@@ -13,7 +13,7 @@ The MVP is a single forced-choice game — see [games.md](games.md). It exists t
 
 - Audience is Spain. Peninsular pronunciation is the default everywhere, dialect settings included. See [g2p.md](g2p.md).
 
-- Browser only. Photoreal 3D avatar head, orbitable by the learner. See [avatar.md](avatar.md).
+- Browser only. Photoreal 2D face: still frames swapped and crossfaded per viseme. No 3D. See [avatar.md](avatar.md).
 - Text→viseme core runs fully offline: no network call, no server inference, no lexicon or model download. Affordable because Spanish G2P is rule-complete — see [g2p.md](g2p.md).
 - Audio may go online in the MVP: spoken word out, spoken answer in, both via Web Speech. Decided — see the audio section of [games.md](games.md).
 - Keep the offline core offline regardless. Audio going online is not a licence to move G2P, viseme mapping, or game rules off-device.
@@ -23,19 +23,19 @@ The MVP is a single forced-choice game — see [games.md](games.md). It exists t
 1. Normalize — casing, punctuation, accents preserved. OPEN: numbers and abbreviations.
 2. G2P — text → IPA phonemes, syllabified and stressed. Specified in [g2p.md](g2p.md).
 3. Phrase pass — sinalefa and cross-word linking over the phoneme stream. OPEN.
-4. Viseme mapping — phonemes → viseme codes, many-to-one. OPEN.
+4. Viseme mapping — phonemes → viseme codes, many-to-one. Specified in [visemes.md](visemes.md), implemented in `src/lib/viseme/`.
 5. Timing — per-viseme durations, weighted by stress and syllable position. OPEN.
-6. Render — 3D head; viseme codes drive morph-target weights, overlapped for coarticulation. See [avatar.md](avatar.md).
+6. Render — 2D frames; viseme codes select mouth stills, crossfaded across boundaries for coarticulation. See [avatar.md](avatar.md).
 
 Two consumers hang off stage 4, not off the renderer: distractor generation groups words by viseme sequence, and `PROGRESO` scores accuracy per viseme class. See [games.md](games.md).
 
 Audio playback and speech input sit beside this pipeline, not inside it. They take the word, not the phoneme stream. OPEN.
 
-Only stage 2 is specified. Fill in each section here as its stage lands; do not let this page drift into an index of unrelated facts.
+Stages 2 and 4 are specified and built. Fill in each section here as its stage lands; do not let this page drift into an index of unrelated facts.
 
 ## Current state
 
-Stage 2 (G2P) is implemented and tested in `src/lib/g2p/`. Every other stage is unbuilt; `src/app/page.tsx` still renders a static "Hello world".
+Stages 2 (G2P) and 4 (viseme mapping) are implemented and tested in `src/lib/g2p/` and `src/lib/viseme/`. Every other stage is unbuilt; `src/app/page.tsx` still renders a static "Hello world".
 
 ## App shell
 

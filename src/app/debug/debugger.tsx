@@ -137,7 +137,7 @@ export const Debugger = () => {
             });
             const label = layers[layers.length - 1]?.viseme ?? 'REST';
             return face ? (
-              <Face shape={drawn} label={label} className="w-full max-w-sm" />
+              <Face shape={drawn} speaking={playing} label={label} className="w-full max-w-sm" />
             ) : (
               <ParametricMouth shape={drawn} label={label} className="w-full max-w-md" />
             );

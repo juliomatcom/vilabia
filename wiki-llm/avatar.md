@@ -59,6 +59,8 @@ Anyone reviewing the numbers has to be told four things, or the corrections come
 - **Its quality is unresolved.** Matching the measured proportions did not make it look right; what is missing is drawing craft — varied line weight, hair built from overlapping locks rather than a filled blob. Proportions are measurable, craft is not. Treat a full redraw as needing an illustrator, not another pass.
 - `src/components/mouth-art.tsx` holds the mouth drawing as a bare `<g>`, so it nests inside the face with a transform. `parametric-mouth.tsx` is the same art wrapped in its own `<svg>` for the tuner and the legend.
 - The chin drops with `jaw`, and the mouth shifts down slightly with it. Everything else is static apart from a CSS blink.
+- The eyes follow the pointer while idle, each computing its own angle so the gaze converges. `speaking` centres them and detaches the listener: during playback the face looks straight ahead, and nothing but the mouth moves while the learner is reading it.
+- Gaze deflection is capped at ±6 horizontally and ±3 vertically, and reaches full travel 130 units from the eye. Push it further and the iris leaves the lid.
 - Prohibit cheek highlights, blush, and creases at the mouth corners. The first two read as makeup; the third reads as wrinkles. Both were tried and rejected.
 - Prohibit drawing this mouth over a photographed face. The mismatch is uncanny and neither half fixes it.
 - `/debug` toggles between the face and the bare mouth. Tune shapes on the bare mouth, judge them on the face.

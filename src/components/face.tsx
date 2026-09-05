@@ -1,6 +1,6 @@
 'use client';
 
-import { useId } from 'react';
+import { useEffect, useId, useRef, useState, type RefObject } from 'react';
 import type { MouthShape } from '@/lib/mouth';
 import { MouthArt } from './mouth-art';
 
@@ -16,11 +16,65 @@ const SHIRT = '#a9cfdd';
 const SHIRT_DARK = '#8bbacf';
 
 const EYE_Y = 223;
+const VIEW_W = 400;
+const VIEW_H = 440;
+const GAZE_X = 6;
+const GAZE_Y = 3;
+const GAZE_REACH = 130;
 const MOUTH_X = 200;
 const MOUTH_Y = 300;
 const MOUTH_SCALE = 0.76;
 
-const Eye = ({ cx, look }: { cx: number; look: number }) => {
+type Point = { readonly x: number; readonly y: number };
+
+const CENTRED: Point = { x: 0, y: 0 };
+
+const gazeFrom = (pointer: Point | undefined, cx: number): Point => {
+  if (pointer === undefined) return CENTRED;
+  const dx = pointer.x - cx;
+  const dy = pointer.y - EYE_Y;
+  const distance = Math.hypot(dx, dy);
+  if (distance < 1) return CENTRED;
+  const reach = Math.min(1, distance / GAZE_REACH);
+  return { x: (dx / distance) * GAZE_X * reach, y: (dy / distance) * GAZE_Y * reach };
+};
+
+const usePointer = (ref: RefObject<SVGSVGElement | null>, enabled: boolean): Point | undefined => {
+  const [pointer, setPointer] = useState<Point | undefined>(undefined);
+
+  useEffect(() => {
+    if (!enabled) return;
+    const pending: { id: number; event?: PointerEvent } = { id: 0 };
+
+    const apply = () => {
+      pending.id = 0;
+      const svg = ref.current;
+      const event = pending.event;
+      if (svg === null || event === undefined) return;
+      const rect = svg.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      setPointer({
+        x: ((event.clientX - rect.left) / rect.width) * VIEW_W,
+        y: ((event.clientY - rect.top) / rect.height) * VIEW_H,
+      });
+    };
+
+    const onMove = (event: PointerEvent) => {
+      pending.event = event;
+      if (pending.id === 0) pending.id = requestAnimationFrame(apply);
+    };
+
+    window.addEventListener('pointermove', onMove);
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      if (pending.id !== 0) cancelAnimationFrame(pending.id);
+    };
+  }, [ref, enabled]);
+
+  return pointer;
+};
+
+const Eye = ({ cx, look }: { cx: number; look: Point }) => {
   const clipId = useId();
   const half = 21;
   const lid = `M${cx - half} ${EYE_Y} Q${cx} ${EYE_Y - 16} ${cx + half} ${EYE_Y} Q${cx} ${EYE_Y + 13} ${cx - half} ${EYE_Y} Z`;
@@ -34,9 +88,9 @@ const Eye = ({ cx, look }: { cx: number; look: number }) => {
       </defs>
       <path d={lid} fill="#fdfdfc" />
       <g clipPath={`url(#${clipId})`}>
-        <circle cx={cx + look} cy={EYE_Y + 1} r={10.5} fill="#6b4a2e" />
-        <circle cx={cx + look} cy={EYE_Y + 1} r={4.3} fill="#241408" />
-        <circle cx={cx + look + 3.4} cy={EYE_Y - 3} r={2.4} fill="#ffffff" />
+        <circle cx={cx + look.x} cy={EYE_Y + 1 + look.y} r={10.5} fill="#6b4a2e" />
+        <circle cx={cx + look.x} cy={EYE_Y + 1 + look.y} r={4.3} fill="#241408" />
+        <circle cx={cx + look.x + 3.4} cy={EYE_Y - 3 + look.y} r={2.4} fill="#ffffff" />
       </g>
       <path
         d={`M${cx - half} ${EYE_Y} Q${cx} ${EYE_Y - 16} ${cx + half} ${EYE_Y}`}
@@ -65,14 +119,19 @@ const Eye = ({ cx, look }: { cx: number; look: number }) => {
 
 export const Face = ({
   shape,
+  speaking = false,
   label,
   className,
 }: {
   shape: MouthShape;
+  speaking?: boolean;
   label?: string;
   className?: string;
 }) => {
   const id = useId();
+  const svgRef = useRef<SVGSVGElement>(null);
+  const pointer = usePointer(svgRef, !speaking);
+  const gaze = speaking ? undefined : pointer;
   const skinId = `${id}-skin`;
   const hairId = `${id}-hair`;
   const cheekId = `${id}-cheek`;
@@ -81,6 +140,7 @@ export const Face = ({
 
   return (
     <svg
+      ref={svgRef}
       viewBox="0 0 400 440"
       className={className ?? 'h-full w-full'}
       {...(label === undefined ? { 'aria-hidden': true } : { role: 'img', 'aria-label': label })}
@@ -263,8 +323,8 @@ export const Face = ({
       <path d="M191 189 C177 176 158 176 142 189 C158 183 177 184 191 195 Z" fill={BROW} />
       <path d="M209 189 C223 176 242 176 258 189 C242 183 223 184 209 195 Z" fill={BROW} />
 
-      <Eye cx={167} look={2} />
-      <Eye cx={233} look={-2} />
+      <Eye cx={167} look={gazeFrom(gaze, 167)} />
+      <Eye cx={233} look={gazeFrom(gaze, 233)} />
 
       <path
         d="M194 230 C191 244 190 256 193 264"

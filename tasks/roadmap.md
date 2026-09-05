@@ -28,9 +28,9 @@ Goal: text in, viseme timeline out. Pure TypeScript under `src/lib/`. No React, 
 - Acceptance: `speed: 2` halves total duration. Invariant: contiguous, no gaps, no overlaps.
 - Timing lives here, not in the player, so it stays testable without rendering.
 
-### 1d. Debug view — throwaway
+### 1d. Debug view — throwaway — DONE
 
-- Render a timeline as labelled bars in `src/app/`, plus a crude canvas or SVG mouth.
+- `/debug`: text input, dialect toggle, speed slider, IPA, timeline bars and a crude SVG mouth playing on `requestAnimationFrame`.
 - Purpose: watch `pala` vs `bala` before any GLB exists. Unblocks step 1 from the avatar licence decision.
 - Delete when 2b lands. Prohibit any game or pipeline code depending on it.
 

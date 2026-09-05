@@ -35,10 +35,11 @@ Stages 2, 4 and 5 are specified and built. Fill in each section here as its stag
 
 ## Current state
 
-Stages 2, 4 and 5 are implemented and tested in `src/lib/g2p/`, `src/lib/viseme/` and `src/lib/timing/` — text in, timed viseme clip out. Stages 1, 3 and 6 are unbuilt; `src/app/page.tsx` still renders a static "Hello world".
+Stages 2, 4 and 5 are implemented and tested in `src/lib/g2p/`, `src/lib/viseme/` and `src/lib/timing/` — text in, timed viseme clip out. Stages 1, 3 and 6 are unbuilt. `src/app/page.tsx` still renders a static "Hello world"; `/debug` renders the library end to end.
 
 ## App shell
 
+- `/debug` — throwaway view over the library: text in, IPA, viseme timeline and a crude SVG mouth out. Delete when the real player lands.
 - `INICIO` — entry.
 - `JUEGOS` — game selection, then the selected game's rounds. Shows current `Nivel`.
 - `PROGRESO` — history and per-viseme accuracy, aggregated across games. OPEN: metrics.

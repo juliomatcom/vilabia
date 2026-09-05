@@ -107,10 +107,7 @@ export const Debugger = () => {
     setPlaying(true);
   };
 
-  const play = () => startAt(0);
-
-  const resume = () =>
-    playing ? setPlaying(false) : startAt(elapsedMs >= totalMs ? 0 : elapsedMs);
+  const play = () => startAt(elapsedMs >= totalMs ? 0 : elapsedMs);
 
   const seekTo = (ms: number) => {
     origin.current = ms;
@@ -148,22 +145,15 @@ export const Debugger = () => {
           <div className="flex flex-wrap items-center gap-3 text-sm">
             <button
               type="button"
-              onClick={play}
+              onClick={playing ? () => setPlaying(false) : play}
               className="rounded-md border border-zinc-300 bg-white px-5 py-2 font-medium text-zinc-900 shadow-sm transition-colors hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-zinc-200 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
             >
               <span className="flex items-center gap-2">
                 <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true">
-                  <path d="M8 5v14l11-7z" />
+                  <path d={playing ? 'M7 5h4v14H7zM13 5h4v14h-4z' : 'M8 5v14l11-7z'} />
                 </svg>
-                {playing ? 'Hablando…' : 'Hablar'}
+                {playing ? 'Pausa' : 'Hablar'}
               </span>
-            </button>
-            <button
-              type="button"
-              onClick={resume}
-              className="rounded border border-current/20 px-3 py-1 hover:bg-current/10"
-            >
-              {playing ? 'pausa' : position > 0 && position < totalMs ? 'continuar' : 'repetir'}
             </button>
             <span className="font-mono opacity-70">
               {Math.round(position)} / {totalMs} ms

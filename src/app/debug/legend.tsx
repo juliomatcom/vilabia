@@ -59,8 +59,10 @@ export const Legend = () => (
       <tbody>
         {VISEMES.map((viseme) => (
           <tr key={viseme} className="border-t border-current/10 align-top">
-            <td className="w-14 py-1 pr-3">
-              <ParametricMouth shape={SHAPES[viseme]} />
+            <td className="w-20 py-1 pr-3">
+              <div className="h-10 overflow-hidden">
+                <ParametricMouth shape={SHAPES[viseme]} className="-mt-2 h-14 w-20" />
+              </div>
             </td>
             <td className="py-1 pr-3 font-mono">{viseme}</td>
             <td className="py-1 pr-3">

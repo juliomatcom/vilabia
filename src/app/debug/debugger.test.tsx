@@ -50,9 +50,10 @@ describe('Debugger', () => {
     expect(screen.getByRole('img')).toHaveAccessibleName('BILABIAL');
   });
 
-  it('offers repetir before playback and after it ends', () => {
+  it('offers Hablar before playback and Pausa while speaking', async () => {
     render(<Debugger />);
-    expect(screen.getByRole('button', { name: 'repetir' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Hablar' }));
+    expect(screen.getByRole('button', { name: 'Pausa' })).toBeInTheDocument();
   });
 
   it('rests the mouth before playback starts', () => {

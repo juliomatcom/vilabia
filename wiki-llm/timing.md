@@ -8,6 +8,7 @@
 - Input: `VisemeSegment[]` from [visemes.md](visemes.md). Output: `{ viseme, startMs, endMs }[]`.
 - Contiguous by construction: every entry starts where the previous ended. No gaps, no overlaps.
 - `durationMs(timeline)` gives the clip length. Empty input yields an empty timeline, not a lone rest.
+- `speechSpan(timeline)` gives the part that is actually spoken — the clip minus the rest frames at either end. It is what the voice has to fill; see [voice.md](voice.md).
 - This is the library's final output and the player's only input. The player knows nothing about phonemes.
 
 ## Rules
@@ -28,6 +29,11 @@
 | caza       | /ˈka.θa/         |         2 |  536 ms |    936 ms |    3.7 |
 | pingüino   | /pin.ˈɡwi.no/    |         3 |  859 ms |   1259 ms |    3.5 |
 | gato negro | /ˈɡa.to ˈne.ɡɾo/ |         4 | 1149 ms |   1549 ms |    3.5 |
+
+## Distribution, not just duration
+
+- The clip spends its time more evenly than speech does: unstressed syllables are not reduced as far, and nothing is lengthened phrase-finally. Inside one long word the voice can therefore run ahead even when the durations agree, and no API exposes phoneme timing to correct it.
+- OPEN, and a speech-therapist question rather than a tuning knob: whether the clip should model phrase-final lengthening and a stronger unstressed reduction at all. It is a change to what the learner is taught to read, not a sync fix.
 
 ## Notes
 

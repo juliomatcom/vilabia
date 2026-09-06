@@ -1,9 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { SHAPE_KEYS, toCsv, type MouthShape } from '@/lib/mouth';
 import { VISEMES, type Viseme } from '@/lib/viseme';
 import { ParametricMouth } from '@/components/parametric-mouth';
+import { CopyButton } from './copy-button';
+import { SHAPES_PROMPT } from './prompts';
 
 const LABELS: Readonly<Record<(typeof SHAPE_KEYS)[number], string>> = {
   open: 'apertura',
@@ -17,7 +19,7 @@ const LABELS: Readonly<Record<(typeof SHAPE_KEYS)[number], string>> = {
   press: 'presión de los labios',
 };
 
-export const Tuner = ({
+const TunerPanel = ({
   shapes,
   onChange,
   onReset,
@@ -31,13 +33,21 @@ export const Tuner = ({
 
   return (
     <section className="flex flex-col gap-4 rounded border border-current/15 p-4">
-      <header className="flex flex-col gap-1">
-        <h2 className="text-base font-semibold">Ajuste de formas</h2>
-        <p className="text-sm opacity-70">
-          Elige un visema, mueve los parámetros y mira cómo queda. Los cambios se aplican también a
-          la reproducción de arriba, así que se pueden probar dentro de una palabra. Al final hay
-          una tabla lista para copiar en el código.
-        </p>
+      <header className="flex items-start justify-between gap-2">
+        <div className="flex flex-col gap-1">
+          <h2 className="text-base font-semibold">Ajuste de formas</h2>
+          <p className="text-sm opacity-70">
+            Elige un visema, mueve los parámetros y mira cómo queda. Los cambios se aplican también
+            a la reproducción de arriba, así que se pueden probar dentro de una palabra. El botón
+            copia la tabla entera, con los valores de este momento, lista para pegar en{' '}
+            <code>src/lib/mouth/shape.ts</code>.
+          </p>
+        </div>
+        <CopyButton
+          label="Copiar tabla de formas"
+          title="Copiar la tabla CSV para pegar en src/lib/mouth/shape.ts"
+          text={() => `${SHAPES_PROMPT}\n\n${toCsv(shapes)}`}
+        />
       </header>
 
       <div className="flex flex-wrap gap-1">
@@ -88,15 +98,8 @@ export const Tuner = ({
           </button>
         </div>
       </div>
-
-      <details>
-        <summary className="cursor-pointer text-sm font-medium">
-          Tabla para copiar en src/lib/mouth/shape.ts
-        </summary>
-        <pre className="mt-2 overflow-x-auto rounded bg-current/5 p-3 font-mono text-[11px]">
-          {toCsv(shapes)}
-        </pre>
-      </details>
     </section>
   );
 };
+
+export const Tuner = memo(TunerPanel);

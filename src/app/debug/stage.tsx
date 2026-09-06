@@ -1,6 +1,7 @@
+import { memo } from 'react';
 import { Rich } from './rich-text';
 
-export const Stage = ({
+const StagePanel = ({
   index,
   title,
   module: moduleName,
@@ -35,3 +36,5 @@ export const Stage = ({
     {children}
   </section>
 );
+
+export const Stage = memo(StagePanel);

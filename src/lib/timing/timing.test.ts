@@ -1,9 +1,12 @@
 import { toPhonemes } from '@/lib/g2p';
 import { toVisemes } from '@/lib/viseme';
 import {
+  INTER_WORD_MS,
   LEAD_IN_MS,
   TAIL_MS,
   durationMs,
+  speechSpan,
+  spokenMs,
   toTimeline,
   toWordSpans,
   type TimingOptions,
@@ -115,6 +118,54 @@ describe('word spans', () => {
     const base = wordSpans('gato negro');
     const fast = wordSpans('gato negro', { speed: 2 });
     expect(fast[1]!.endMs).toBeCloseTo(base[1]!.endMs / 2, -0.5);
+  });
+});
+
+describe('speech span', () => {
+  it('excludes the rest frames the clip is wrapped in', () => {
+    const entries = timeline('pala');
+    expect(speechSpan(entries)).toEqual({
+      startMs: LEAD_IN_MS,
+      endMs: durationMs(entries) - TAIL_MS,
+    });
+  });
+
+  it('keeps the inter-word pause inside the span', () => {
+    const span = speechSpan(timeline('gato negro'));
+    const spans = wordSpans('gato negro');
+    expect(span.startMs).toBe(spans[0]!.startMs);
+    expect(span.endMs).toBe(spans[1]!.endMs);
+  });
+
+  it('scales with speed', () => {
+    const span = speechSpan(timeline('pala', { speed: 2 }));
+    const base = speechSpan(timeline('pala'));
+    expect(span.endMs - span.startMs).toBeCloseTo((base.endMs - base.startMs) / 2, -0.5);
+  });
+
+  it('is empty for empty input', () => {
+    expect(speechSpan(timeline(''))).toEqual({ startMs: 0, endMs: 0 });
+  });
+
+  it('covers the whole clip when it is not framed by rest', () => {
+    const entries = timeline('pala', { leadInMs: 0, tailMs: 0 });
+    expect(speechSpan(entries)).toEqual({ startMs: 0, endMs: durationMs(entries) });
+  });
+});
+
+describe('spoken time', () => {
+  it('is the speech span for a single word', () => {
+    const span = speechSpan(timeline('pala'));
+    expect(spokenMs(wordSpans('pala'))).toBe(span.endMs - span.startMs);
+  });
+
+  it('drops the pause between words, which no voice reproduces', () => {
+    const span = speechSpan(timeline('gato negro'));
+    expect(spokenMs(wordSpans('gato negro'))).toBe(span.endMs - span.startMs - INTER_WORD_MS);
+  });
+
+  it('is zero for empty input', () => {
+    expect(spokenMs(wordSpans(''))).toBe(0);
   });
 });
 

@@ -75,6 +75,20 @@ export const toTimeline = (
 export const durationMs = (timeline: readonly TimelineEntry[]): number =>
   timeline[timeline.length - 1]?.endMs ?? 0;
 
+export type Span = {
+  readonly startMs: number;
+  readonly endMs: number;
+};
+
+export const speechSpan = (timeline: readonly TimelineEntry[]): Span => {
+  const first = timeline[0];
+  const last = timeline[timeline.length - 1];
+  if (first === undefined || last === undefined) return { startMs: 0, endMs: 0 };
+  const startMs = first.viseme === 'REST' ? first.endMs : first.startMs;
+  const endMs = last.viseme === 'REST' ? last.startMs : last.endMs;
+  return { startMs, endMs: Math.max(startMs, endMs) };
+};
+
 export type WordSpan = {
   readonly wordIndex: number;
   readonly startMs: number;
@@ -85,6 +99,9 @@ type WordAccumulator = {
   readonly spans: readonly WordSpan[];
   readonly elapsedMs: number;
 };
+
+export const spokenMs = (spans: readonly WordSpan[]): number =>
+  spans.reduce((total, span) => total + (span.endMs - span.startMs), 0);
 
 export const toWordSpans = (
   segments: readonly VisemeSegment[],

@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { PHONEMES } from '@/lib/g2p';
 import { VISEMES, VISEME_OF, type Viseme } from '@/lib/viseme';
 import { SHAPES } from '@/lib/mouth';
@@ -41,7 +42,7 @@ const MOUTH: Readonly<Record<Viseme, string>> = {
 const soundsFor = (viseme: Viseme): readonly string[] =>
   PHONEMES.filter((phoneme) => VISEME_OF[phoneme] === viseme).map((phoneme) => `/${phoneme}/`);
 
-export const Legend = () => (
+const LegendPanel = () => (
   <details className="rounded border border-current/20 p-3">
     <summary className="cursor-pointer text-sm font-medium">
       Las catorce formas de la boca, con sus letras y sus sonidos
@@ -78,3 +79,5 @@ export const Legend = () => (
     </table>
   </details>
 );
+
+export const Legend = memo(LegendPanel);

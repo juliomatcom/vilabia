@@ -6,6 +6,7 @@ export type Playback = {
   readonly elapsedMs: number;
   readonly playing: boolean;
   readonly play: () => void;
+  readonly playFrom: (ms: number) => void;
   readonly pause: () => void;
   readonly seekTo: (ms: number) => void;
   readonly reset: () => void;
@@ -35,12 +36,17 @@ export const usePlayback = (totalMs: number): Playback => {
     return () => cancelAnimationFrame(frame.id);
   }, [playing, run, totalMs]);
 
-  const play = useCallback(() => {
-    origin.current = elapsedMs >= totalMs ? 0 : elapsedMs;
-    setElapsedMs(origin.current);
-    setRun((value) => value + 1);
-    setPlaying(true);
-  }, [elapsedMs, totalMs]);
+  const playFrom = useCallback(
+    (ms: number) => {
+      origin.current = ms >= totalMs ? 0 : ms;
+      setElapsedMs(origin.current);
+      setRun((value) => value + 1);
+      setPlaying(true);
+    },
+    [totalMs],
+  );
+
+  const play = useCallback(() => playFrom(elapsedMs), [playFrom, elapsedMs]);
 
   const pause = useCallback(() => setPlaying(false), []);
 
@@ -56,5 +62,5 @@ export const usePlayback = (totalMs: number): Playback => {
     setPlaying(false);
   }, []);
 
-  return { elapsedMs, playing, play, pause, seekTo, reset };
+  return { elapsedMs, playing, play, playFrom, pause, seekTo, reset };
 };

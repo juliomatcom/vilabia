@@ -18,7 +18,7 @@ A drawn 2D mouth, parametric. Fourteen viseme shapes are expressed as nine numbe
 
 ## The model
 
-- `src/lib/mouth/shape.ts` — nine parameters and one set per viseme code from [visemes.md](visemes.md), in `SHAPES`. That constant is the only copy of the values; the tuner in `/debug` exports the whole table as CSV to paste back into it.
+- `src/lib/mouth/shape.ts` — nine parameters and one set per viseme code from [visemes.md](visemes.md), in `SHAPES`. That constant is the only copy of the values; the tuner in `/debug` copies the whole table to the clipboard as CSV, live, to paste back into it. The table is never printed on the page.
 - The same file exports `SMILE_SHAPE`, a closed, wide-corners idle look. It is not a viseme and never appears in `SHAPES` — `REST` stays "closed, neutral" because it also plays mid-utterance, between words. `useArticulation`'s `idleShape` option shows `SMILE_SHAPE` only while the player isn't playing; see [ui.md](ui.md)'s Player section.
 
 | Parameter      | 0                                         | 1                                                            |

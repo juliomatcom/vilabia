@@ -56,6 +56,20 @@ describe('Debugger', () => {
     expect(screen.getByRole('button', { name: 'Pausa' })).toBeInTheDocument();
   });
 
+  it('copies every adjustment to the clipboard in one click', async () => {
+    const user = userEvent.setup();
+    render(<Debugger />);
+
+    await user.click(screen.getByRole('button', { name: 'Copiar ajustes' }));
+
+    const copied = await navigator.clipboard.readText();
+    expect(copied).toContain('palabra: pala');
+    expect(copied).toContain('velocidad: x1.00');
+    expect(copied).toContain('género preferido: mujer');
+    expect(copied).not.toContain('síl/s del sintetizador');
+    expect(screen.getByRole('button', { name: 'Copiar ajustes' })).toHaveTextContent('copiado');
+  });
+
   it('rests the mouth before playback starts', () => {
     render(<Debugger />);
     expect(screen.getByRole('img')).toHaveAccessibleName('REST');

@@ -115,3 +115,27 @@ export const RefreshIcon = ({ className }: IconProps) => (
     />
   </svg>
 );
+
+export const CopyIcon = ({ className }: IconProps) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className ?? base} aria-hidden="true">
+    <path
+      d="M9 9h10v12H9zM5 15V3h10v2"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+export const MuteIcon = ({ className }: IconProps) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className ?? base} aria-hidden="true">
+    <path
+      d="M4 9h3l4-3.5v13L7 15H4zM16 9.5l4 5M20 9.5l-4 5"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);

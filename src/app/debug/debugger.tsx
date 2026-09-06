@@ -1,13 +1,16 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useArticulation } from '@/components/articulation';
+import { useVoices, type VoiceMeasurement } from '@/components/voice';
 import { PauseIcon, PlayIcon } from '@/components/icons';
 import { Player } from '@/components/player';
 import { DISTINCION, SESEO, toIpa } from '@/lib/g2p';
+import { DRIFT_TOLERANCE_MS, genderOf, langFor, spanishVoices, type Gender } from '@/lib/speech';
+import { CopyButton } from './copy-button';
+import { DEFAULT_SETTINGS, formatSettings, type DebugSettings } from './settings';
 import { SHAPES, type MouthShape } from '@/lib/mouth';
-import { CROSSFADE_MS, layersAt } from '@/lib/render';
-import { INTER_WORD_MS } from '@/lib/timing';
+import { layersAt } from '@/lib/render';
 import { type Viseme } from '@/lib/viseme';
 import { Legend } from './legend';
 import { Tuner } from './tuner';
@@ -49,14 +52,36 @@ const PRESETS: readonly {
 ];
 
 export const Debugger = () => {
-  const [text, setText] = useState('pala');
-  const [seseo, setSeseo] = useState(false);
-  const [speed, setSpeed] = useState(1);
-  const [crossfade, setCrossfade] = useState(CROSSFADE_MS);
-  const [exaggeration, setExaggeration] = useState(1);
-  const [interWordMs, setInterWordMs] = useState(INTER_WORD_MS);
-  const [face, setFace] = useState(true);
+  const [settings, setSettings] = useState<DebugSettings>(DEFAULT_SETTINGS);
   const [shapes, setShapes] = useState<Readonly<Record<Viseme, MouthShape>>>(SHAPES);
+  const [measurement, setMeasurement] = useState<VoiceMeasurement | undefined>(undefined);
+
+  const set = <K extends keyof DebugSettings>(key: K, value: DebugSettings[K]) =>
+    setSettings((current) => ({ ...current, [key]: value }));
+
+  const tuneShape = useCallback(
+    (viseme: Viseme, shape: MouthShape) =>
+      setShapes((current) => ({ ...current, [viseme]: shape })),
+    [],
+  );
+  const resetShapes = useCallback(() => setShapes(SHAPES), []);
+
+  const {
+    text,
+    seseo,
+    face,
+    speed,
+    interWordMs,
+    exaggeration,
+    crossfadeMs: crossfade,
+    voz,
+    gender,
+    voiceName,
+    volume,
+  } = settings;
+
+  const dialect = seseo ? SESEO : DISTINCION;
+  const available = spanishVoices(useVoices());
 
   const {
     words,
@@ -71,19 +96,33 @@ export const Debugger = () => {
     pause: pausePlayback,
     seekTo,
     reset,
+    speech,
+    spokenMs,
+    voice,
+    silenced,
   } = useArticulation(text, {
-    dialect: seseo ? SESEO : DISTINCION,
+    dialect,
     speed,
     interWordMs,
     crossfadeMs: crossfade,
     exaggeration,
     shapes,
+    voice: voz ? { name: voiceName, gender, volume, onMeasure: setMeasurement } : undefined,
   });
   const ipa = toIpa(words);
   const layers = layersAt(timeline, position, { crossfadeMs: crossfade / speed });
+  const drift = measurement?.driftMs ?? 0;
+
+  const copy = () =>
+    formatSettings(settings, {
+      voice: voice.selected,
+      rate: measurement?.rate ?? 1,
+      targetMs: spokenMs,
+      measurement,
+    });
 
   const load = (next: string) => {
-    setText(next);
+    set('text', next);
     reset();
   };
 
@@ -101,7 +140,18 @@ export const Debugger = () => {
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <section className="flex flex-col items-center gap-3">
-          <Player playing={playing} onToggle={playing ? pausePlayback : play}>
+          <Player
+            playing={playing}
+            onToggle={playing ? pausePlayback : play}
+            silenced={silenced}
+            silencedLabel={
+              voice.selected === undefined
+                ? 'Sin voz en español en este navegador'
+                : voice.measuring || voice.pace === undefined
+                  ? 'Midiendo la voz: esta vez suena en silencio'
+                  : 'Sin voz: a esta velocidad el sintetizador no puede seguir a los labios'
+            }
+          >
             {face ? (
               <Face
                 shape={shape}
@@ -153,10 +203,87 @@ export const Debugger = () => {
             sonidos lentos y los estrechos, rápidos. Pulsa un bloque para saltar a esa postura y
             verla quieta.
           </p>
+
+          <div className="mt-3 grid w-full gap-4">
+            <Stage
+              index={1}
+              title="Sonidos"
+              module="src/lib/g2p"
+              fn="toPhonemes(text, dialect)"
+              page="wiki-llm/g2p.md"
+              blurb="La ortografía se convierte en los sonidos que de verdad se pronuncian: la ⟨h⟩ no suena, ⟨qu⟩ es un solo sonido /k/, ⟨rr⟩ es un solo sonido /r/. El signo ˈ va delante de la sílaba tónica y los puntos separan sílabas. El dialecto se aplica aquí: es la única etapa que cambia con el seseo."
+            >
+              <p className="font-mono text-lg">/{ipa}/</p>
+              <div className="flex flex-wrap gap-2">
+                {words.flatMap((word) =>
+                  word.syllables.map((syllable, index) => (
+                    <span
+                      key={`${word.text}-${index}`}
+                      className={`rounded px-2 py-1 font-mono text-sm ${
+                        syllable.stressed ? 'bg-current/20 font-semibold' : 'bg-current/5'
+                      }`}
+                      title={syllable.stressed ? 'sílaba tónica' : 'sílaba átona'}
+                    >
+                      {syllable.phonemes.join('')}
+                    </span>
+                  )),
+                )}
+              </div>
+            </Stage>
+
+            <Stage
+              index={2}
+              title="Formas de la boca"
+              module="src/lib/viseme"
+              fn="toVisemes(words)"
+              page="wiki-llm/visemes.md"
+              blurb="Cada sonido recibe una de las catorce formas. Varios sonidos comparten forma — /p/, /b/ y /m/ son la misma — y esa coincidencia es justo lo que hace difícil la lectura labial y lo que el juego pone a prueba. Aquí todavía no interviene el tiempo."
+            >
+              <ul aria-label="Sonido a forma" className="flex flex-wrap gap-2">
+                {segments.map((segment, index) => (
+                  <li
+                    key={`${segment.phoneme}-${index}`}
+                    className="flex items-center gap-2 rounded border border-current/15 px-2 py-1 text-xs"
+                  >
+                    <span className="font-mono text-sm italic">/{segment.phoneme}/</span>
+                    <span className="opacity-40">→</span>
+                    <span className="font-mono opacity-80">{segment.viseme}</span>
+                  </li>
+                ))}
+              </ul>
+            </Stage>
+
+            <Stage
+              index={3}
+              title="Tiempos"
+              module="src/lib/timing"
+              fn="toTimeline(segments, { speed })"
+              page="wiki-llm/timing.md"
+              blurb="Cada forma recibe una duración en milisegundos. La transición solapa cada forma con la siguiente y se escala con la velocidad, igual que las duraciones. Las sílabas tónicas se mantienen más tiempo, una forma repetida se mantiene una sola vez y el reposo enmarca la palabra por delante y por detrás."
+            >
+              <ol className="grid grid-cols-2 gap-x-6 font-mono text-xs">
+                {timeline.map((entry) => (
+                  <li key={entry.startMs} className="flex justify-between gap-2">
+                    <span>{entry.viseme}</span>
+                    <span className="opacity-60">
+                      {entry.startMs}–{entry.endMs}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </Stage>
+          </div>
         </section>
 
         <aside className="flex flex-col gap-4 rounded border border-current/15 p-4">
-          <h2 className="text-sm font-semibold">Ajustes</h2>
+          <div className="flex items-start justify-between gap-2">
+            <h2 className="text-sm font-semibold">Ajustes</h2>
+            <CopyButton
+              label="Copiar ajustes"
+              title="Copiar todos los ajustes al portapapeles"
+              text={copy}
+            />
+          </div>
 
           <label className="flex flex-col gap-1 text-sm">
             <span>Palabra</span>
@@ -178,7 +305,7 @@ export const Debugger = () => {
               <input
                 type="checkbox"
                 checked={face}
-                onChange={(event) => setFace(event.target.checked)}
+                onChange={(event) => set('face', event.target.checked)}
               />
               2D cara
             </label>
@@ -189,7 +316,7 @@ export const Debugger = () => {
               <input
                 type="checkbox"
                 checked={seseo}
-                onChange={(event) => setSeseo(event.target.checked)}
+                onChange={(event) => set('seseo', event.target.checked)}
               />
               seseo
             </label>
@@ -202,7 +329,7 @@ export const Debugger = () => {
                 max={2}
                 step={0.05}
                 value={speed}
-                onChange={(event) => setSpeed(Number(event.target.value))}
+                onChange={(event) => set('speed', Number(event.target.value))}
               />
             </label>
             <label
@@ -217,7 +344,7 @@ export const Debugger = () => {
                 max={400}
                 step={10}
                 value={interWordMs}
-                onChange={(event) => setInterWordMs(Number(event.target.value))}
+                onChange={(event) => set('interWordMs', Number(event.target.value))}
               />
             </label>
             <label className="flex flex-col gap-1">
@@ -229,7 +356,7 @@ export const Debugger = () => {
                 max={1.6}
                 step={0.1}
                 value={exaggeration}
-                onChange={(event) => setExaggeration(Number(event.target.value))}
+                onChange={(event) => set('exaggeration', Number(event.target.value))}
               />
             </label>
             <label
@@ -244,9 +371,122 @@ export const Debugger = () => {
                 max={250}
                 step={10}
                 value={crossfade}
-                onChange={(event) => setCrossfade(Number(event.target.value))}
+                onChange={(event) => set('crossfadeMs', Number(event.target.value))}
               />
             </label>
+          </div>
+
+          <div className="flex flex-col gap-2 border-t border-current/15 pt-3 text-sm">
+            <h3 className="text-sm font-semibold">Voz</h3>
+            <label
+              className="flex items-center gap-2"
+              title="Hablar la palabra con speechSynthesis"
+            >
+              <input
+                type="checkbox"
+                checked={voz}
+                onChange={(event) => set('voz', event.target.checked)}
+              />
+              voz
+            </label>
+            {voice.supported ? (
+              <>
+                <label className="flex flex-col gap-1">
+                  <span>género preferido</span>
+                  <select
+                    aria-label="Género de la voz"
+                    value={gender}
+                    onChange={(event) =>
+                      setSettings((current) => ({
+                        ...current,
+                        gender: event.target.value as Gender,
+                        voiceName: undefined,
+                      }))
+                    }
+                    className="rounded border border-current/20 px-2 py-1 text-xs"
+                  >
+                    <option value="mujer">mujer</option>
+                    <option value="hombre">hombre</option>
+                  </select>
+                </label>
+                <label className="flex flex-col gap-1">
+                  <span>voz del navegador</span>
+                  <select
+                    aria-label="Voz del navegador"
+                    value={voice.selected?.name ?? ''}
+                    onChange={(event) => set('voiceName', event.target.value)}
+                    className="rounded border border-current/20 px-2 py-1 text-xs"
+                  >
+                    {available.length === 0 && <option value="">sin voces en español</option>}
+                    {available.map((candidate) => (
+                      <option key={candidate.name} value={candidate.name}>
+                        {candidate.name} · {candidate.lang} ·{' '}
+                        {candidate.localService ? 'local' : 'red'} · {genderOf(candidate) ?? '?'}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="flex flex-col gap-1">
+                  <span>volumen {Math.round(volume * 100)}%</span>
+                  <input
+                    aria-label="Volumen"
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.05}
+                    value={volume}
+                    onChange={(event) => set('volume', Number(event.target.value))}
+                  />
+                </label>
+                <dl className="grid grid-cols-[auto_1fr] gap-x-3 font-mono text-xs">
+                  <dt className="opacity-60">rate</dt>
+                  <dd>{measurement === undefined ? '—' : `x${measurement.rate.toFixed(2)}`}</dd>
+                  <dt className="opacity-60">objetivo</dt>
+                  <dd>
+                    {Math.round(spokenMs)} ms
+                    {speech.endMs - speech.startMs > spokenMs
+                      ? ` (+${Math.round(speech.endMs - speech.startMs - spokenMs)} de pausas)`
+                      : ''}
+                  </dd>
+                  <dt className="opacity-60">medido</dt>
+                  <dd>
+                    {measurement === undefined
+                      ? '—'
+                      : `${Math.round(measurement.measuredMs)} ms (${Math.round(measurement.spokenMs)} hablando)`}
+                  </dd>
+                  <dt className="opacity-60">desfase</dt>
+                  <dd
+                    className={
+                      measurement !== undefined && Math.abs(drift) > DRIFT_TOLERANCE_MS
+                        ? 'font-semibold text-red-600'
+                        : ''
+                    }
+                  >
+                    {measurement === undefined
+                      ? '—'
+                      : `${drift > 0 ? '+' : ''}${Math.round(drift)} ms`}
+                  </dd>
+                  <dt className="opacity-60">margen de la voz</dt>
+                  <dd>
+                    {voice.pace === undefined ? '—' : `${Math.round(voice.pace.overheadMs)} ms`}
+                  </dd>
+                  <dt className="opacity-60">arranque</dt>
+                  <dd>{Math.round(voice.latencyMs)} ms</dd>
+                  <dt className="opacity-60">síl/s de la voz</dt>
+                  <dd>{voice.pace?.syllablesPerSecond.toFixed(2) ?? '—'}</dd>
+                </dl>
+                <p className="text-xs opacity-60">
+                  La voz se estira con <code>rate</code> hasta durar lo mismo que la parte hablada
+                  de la línea de tiempo, y el reloj de la animación arranca cuando la voz suena, no
+                  al pulsar. Desfase positivo: la voz dura más que los labios. Idioma:{' '}
+                  <code>{langFor(dialect)}</code>.
+                </p>
+              </>
+            ) : (
+              <p className="text-xs opacity-60">
+                Este navegador no expone speechSynthesis. La boca se anima igual, sin voz.
+              </p>
+            )}
           </div>
 
           <div className="flex flex-col gap-1 border-t border-current/15 pt-3">
@@ -264,76 +504,6 @@ export const Debugger = () => {
             </p>
           </div>
         </aside>
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Stage
-          index={1}
-          title="Sonidos"
-          module="src/lib/g2p"
-          fn="toPhonemes(text, dialect)"
-          page="wiki-llm/g2p.md"
-          blurb="La ortografía se convierte en los sonidos que de verdad se pronuncian: la ⟨h⟩ no suena, ⟨qu⟩ es un solo sonido /k/, ⟨rr⟩ es un solo sonido /r/. El signo ˈ va delante de la sílaba tónica y los puntos separan sílabas. El dialecto se aplica aquí: es la única etapa que cambia con el seseo."
-        >
-          <p className="font-mono text-lg">/{ipa}/</p>
-          <div className="flex flex-wrap gap-2">
-            {words.flatMap((word) =>
-              word.syllables.map((syllable, index) => (
-                <span
-                  key={`${word.text}-${index}`}
-                  className={`rounded px-2 py-1 font-mono text-sm ${
-                    syllable.stressed ? 'bg-current/20 font-semibold' : 'bg-current/5'
-                  }`}
-                  title={syllable.stressed ? 'sílaba tónica' : 'sílaba átona'}
-                >
-                  {syllable.phonemes.join('')}
-                </span>
-              )),
-            )}
-          </div>
-        </Stage>
-
-        <Stage
-          index={2}
-          title="Formas de la boca"
-          module="src/lib/viseme"
-          fn="toVisemes(words)"
-          page="wiki-llm/visemes.md"
-          blurb="Cada sonido recibe una de las catorce formas. Varios sonidos comparten forma — /p/, /b/ y /m/ son la misma — y esa coincidencia es justo lo que hace difícil la lectura labial y lo que el juego pone a prueba. Aquí todavía no interviene el tiempo."
-        >
-          <ul aria-label="Sonido a forma" className="flex flex-wrap gap-2">
-            {segments.map((segment, index) => (
-              <li
-                key={`${segment.phoneme}-${index}`}
-                className="flex items-center gap-2 rounded border border-current/15 px-2 py-1 text-xs"
-              >
-                <span className="font-mono text-sm italic">/{segment.phoneme}/</span>
-                <span className="opacity-40">→</span>
-                <span className="font-mono opacity-80">{segment.viseme}</span>
-              </li>
-            ))}
-          </ul>
-        </Stage>
-
-        <Stage
-          index={3}
-          title="Tiempos"
-          module="src/lib/timing"
-          fn="toTimeline(segments, { speed })"
-          page="wiki-llm/timing.md"
-          blurb="Cada forma recibe una duración en milisegundos. La transición solapa cada forma con la siguiente y se escala con la velocidad, igual que las duraciones. Las sílabas tónicas se mantienen más tiempo, una forma repetida se mantiene una sola vez y el reposo enmarca la palabra por delante y por detrás."
-        >
-          <ol className="grid grid-cols-2 gap-x-6 font-mono text-xs">
-            {timeline.map((entry) => (
-              <li key={entry.startMs} className="flex justify-between gap-2">
-                <span>{entry.viseme}</span>
-                <span className="opacity-60">
-                  {entry.startMs}–{entry.endMs}
-                </span>
-              </li>
-            ))}
-          </ol>
-        </Stage>
       </div>
 
       <section className="flex flex-col gap-3">
@@ -362,11 +532,7 @@ export const Debugger = () => {
         </div>
       </section>
 
-      <Tuner
-        shapes={shapes}
-        onChange={(viseme, shape) => setShapes({ ...shapes, [viseme]: shape })}
-        onReset={() => setShapes(SHAPES)}
-      />
+      <Tuner shapes={shapes} onChange={tuneShape} onReset={resetShapes} />
 
       <Legend />
     </main>

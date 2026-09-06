@@ -6,10 +6,13 @@
 
 ## Catalogue
 
-| Game                 | Status            | Shape                                                                |
-| :------------------- | :---------------- | :------------------------------------------------------------------- |
-| ¡Adivina la palabra! | MVP, design only  | Forced choice: avatar articulates a word, learner picks one of four. |
-| —                    | Not yet specified | More games planned. Add a row before adding a section.               |
+| Game                 | Slug                 | Status            | Shape                                                                |
+| :------------------- | :------------------- | :---------------- | :------------------------------------------------------------------- |
+| ¡Adivina la palabra! | `adivina-la-palabra` | MVP, built        | Forced choice: avatar articulates a word, learner picks one of four. |
+| —                    | —                    | Not yet specified | More games planned. Add a row before adding a section.               |
+
+- `src/lib/games/index.ts` — `GAMES`, the single source for each game's slug, display name, card tagline and SEO title/description. `gameBySlug` resolves one. Never hardcode a game's metadata in a route; read it from here.
+- `/juegos` is a portal listing `GAMES`; each game plays at `/juegos/<slug>`. Only built games are listed. See [ui.md](ui.md).
 
 ## Shared contract
 

@@ -37,7 +37,7 @@ Stages 2, 4 and 5 are specified and built. Fill in each section here as its stag
 
 Stages 2, 4, 5 and 6 are implemented and tested in `src/lib/g2p/`, `src/lib/viseme/`, `src/lib/timing/`, `src/lib/render/` and `src/lib/mouth/` — text in, timed viseme clip out, drawn as an interpolated mouth inside a vector face. Stages 1 and 3 are unbuilt and the parameter values are untuned. `/debug` renders the library end to end.
 
-The product shell and all four screens are built — see [ui.md](ui.md). `JUEGOS` hosts the MVP game, ¡Adivina la palabra!, playable end to end on a real (agent-drafted, not yet native-speaker-reviewed) word bank — see [games.md](games.md). `INICIO` is a marketing/intro screen with a captioned avatar demo (see SEO below); `PROGRESO` and `MI PERFIL` are still blank placeholders. Audio (`speechSynthesis`, `SpeechRecognition`) is decided and unbuilt; the mic pill is inert.
+The product shell and all four screens are built — see [ui.md](ui.md). `JUEGOS` is a catalogue portal; its one built game, ¡Adivina la palabra!, plays at `/juegos/adivina-la-palabra`, end to end on a real (agent-drafted, not yet native-speaker-reviewed) word bank — see [games.md](games.md). `INICIO` is a marketing/intro screen with a captioned avatar demo (see SEO below); `PROGRESO` and `MI PERFIL` are still blank placeholders. Audio (`speechSynthesis`, `SpeechRecognition`) is decided and unbuilt; the mic pill is inert.
 
 ## App shell
 
@@ -46,7 +46,7 @@ The product shell and all four screens are built — see [ui.md](ui.md). `JUEGOS
 - `/debug` is local-only. In a production build it answers 404 unless the request host is localhost; in development any host serves, so phone-on-LAN testing still works. Gate lives in `src/app/debug/local-only.ts`.
 - Product screens live under the `src/app/(product)/` route group, wrapped by `src/app/(product)/layout.tsx` (sidebar plus the `AJUSTES` pill). The group is URL-transparent; `/debug` sits outside it and never inherits the shell. Anatomy, routes and theme in [ui.md](ui.md).
 - `INICIO` (`/`) — marketing entry point: headline, benefits, a captioned autoplay demo of the avatar (`src/app/(product)/welcome-player.tsx`), and a link into `JUEGOS`. Carries the site's SEO copy and JSON-LD.
-- `JUEGOS` (`/juegos`) — the selected game's rounds. Shows current `Nivel`. See [games.md](games.md).
+- `JUEGOS` (`/juegos`) — catalogue portal over `GAMES`; each game plays at `/juegos/<slug>` (`[slug]` route, `dynamicParams = false`, statically generated per game). Game metadata is data, not per-route code — see [games.md](games.md).
 - `PROGRESO` (`/progreso`) — history and per-viseme accuracy, aggregated across games. Blank placeholder. OPEN: metrics.
 - `MI PERFIL` (`/perfil`) — learner identity, persisted locally. Blank placeholder. OPEN: what is stored.
 - `AJUSTES` — dialect, avatar, accessibility. Global settings only; per-round settings belong to the game. Inert pill, opens nothing yet.
@@ -56,8 +56,8 @@ The product shell and all four screens are built — see [ui.md](ui.md). `JUEGOS
 - Target queries: "logopeda online", "ejercicios de logopedia" / "ejercicios logopeda", "logopeda infantil", plus the lipreading/hearing-loss cluster (lectura labial, pérdida auditiva, hipoacusia).
 - `src/app/layout.tsx` — site-wide `metadata` (title template, description, keywords, OpenGraph, Twitter card) and `viewport`. `<html lang="es">` — the product is Spanish-only, fix this if that ever changes.
 - `metadataBase` and the URLs in `robots.ts`/`sitemap.ts` read `NEXT_PUBLIC_SITE_URL`, falling back to a placeholder (`https://vilabia.app`). Set the real env var before launch or every canonical/OG/sitemap URL is wrong.
-- `src/app/robots.ts`, `src/app/sitemap.ts` — Next.js file-convention routes. Sitemap lists only `/` and `/juegos`; `/progreso` and `/perfil` are blank placeholders and carry `robots: { index: false }` in their own page metadata instead. `/debug` is disallowed in `robots.ts` and also `noindex, nofollow` in its own metadata, on top of the existing local-only 404 gate.
-- `/` and `/juegos` each set their own `metadata` (title, description, canonical) in their `page.tsx`. `/` also emits a `WebApplication` JSON-LD block.
+- `src/app/robots.ts`, `src/app/sitemap.ts` — Next.js file-convention routes. Sitemap lists `/`, `/juegos` and every `/juegos/<slug>` derived from `GAMES`; `/progreso` and `/perfil` are blank placeholders and carry `robots: { index: false }` in their own page metadata instead. `/debug` is disallowed in `robots.ts` and also `noindex, nofollow` in its own metadata, on top of the existing local-only 404 gate.
+- `/` and `/juegos` set their own static `metadata` in `page.tsx`. Each `/juegos/<slug>` builds its `metadata` in `generateMetadata` from that game's `seo` block in `GAMES` — title, description and canonical are never hardcoded per route. `/` also emits a `WebApplication` JSON-LD block.
 
 ## Module boundary
 

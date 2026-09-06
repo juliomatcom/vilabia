@@ -1,13 +1,25 @@
 import type { Metadata } from 'next';
-import { AdivinaScreen } from './adivina-screen';
+import { GAMES } from '@/lib/games';
+import { GameCard } from './game-card';
 
 export const metadata: Metadata = {
-  title: '¡Adivina la palabra! — Ejercicio de lectura labial',
+  title: 'Juegos de lectura labial',
   description:
-    'Juega a ¡Adivina la palabra!: un ejercicio de logopedia online para practicar lectura labial. Elige la palabra que articula el avatar entre cuatro tarjetas, con dificultad progresiva.',
+    'Elige un ejercicio de lectura labial de Vilabia. Cada juego entrena el reconocimiento de palabras leyendo los labios de un avatar animado, con dificultad progresiva.',
   alternates: { canonical: '/juegos' },
 };
 
 export default function Juegos() {
-  return <AdivinaScreen />;
+  return (
+    <div className="flex flex-1 flex-col gap-8">
+      <h1 className="text-center text-2xl font-bold tracking-wide text-ink uppercase">
+        Selección de juegos Vilabia
+      </h1>
+      <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+        {GAMES.map((game) => (
+          <GameCard key={game.slug} game={game} />
+        ))}
+      </div>
+    </div>
+  );
 }

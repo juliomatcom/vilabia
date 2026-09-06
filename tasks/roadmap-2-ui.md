@@ -75,6 +75,15 @@ Goal: real vocabulary, and four cards that are genuinely as hard as the level cl
 - Levels 1–9 filter out distance-0 distractors; level 10 allows them — covered in `src/lib/games/adivina/round.test.ts`.
 - Repeats are damped by excluding the immediately preceding target (`avoidTarget`), not by tracking a full session history.
 
+## Step 6 — JUEGOS catalogue portal — DONE
+
+Goal: `/juegos` is a portal, not the game. Games play at their own SEO-friendly routes, metadata driven by data.
+
+- `src/lib/games/index.ts` — `GAMES` holds each game's slug, name, tagline and SEO title/description; `gameBySlug` resolves one.
+- `/juegos` renders a card grid over `GAMES`, only built games. `/juegos/<slug>` renders the game via the `[slug]` route and a slug→component map; `dynamicParams = false`.
+- `generateMetadata` and `sitemap.ts` read `GAMES` — no per-route hardcoded title/description/canonical.
+- Adivina's screen moved to `src/app/(product)/juegos/adivina-la-palabra/`.
+
 ## Not in this roadmap
 
-Card illustrations — cards stay text-only. Audio in either direction — the mic pill stays inert and `speechSynthesis` stays unbuilt. Persistence of level or profile. `PROGRESO` metrics. `AJUSTES` contents. A second game and the `JUEGOS` catalogue. Phone layout.
+Card illustrations — cards stay text-only. Audio in either direction — the mic pill stays inert and `speechSynthesis` stays unbuilt. Persistence of level or profile. `PROGRESO` metrics. `AJUSTES` contents. Per-game level/star stats on the catalogue card. A second game. Phone layout.

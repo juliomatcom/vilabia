@@ -2,7 +2,7 @@
 
 > **Maintenance Invariant:** One fact per line. Shell, theme and screen anatomy only — no game rules (those live in [games.md](games.md)), no pipeline (that lives in [architecture.md](architecture.md)). Update in the SAME commit as any change to the shell, the theme tokens or a screen's anatomy.
 > **Answers:** What does the product look like, what are the theme tokens, what does each screen contain?
-> **Design reference:** `.local/vilabia-design.jpeg` (the `JUEGOS` screen) and `.local/Inicio.jpeg` (the `INICIO` screen), both untracked, `.local` is gitignored. The screenshots are the spec; this page is its readable form.
+> **Design reference:** `.local/vilabia-design.jpeg` (a game screen), `.local/juegos.jpeg` (the `JUEGOS` catalogue portal) and `.local/Inicio.jpeg` (the `INICIO` screen), all untracked, `.local` is gitignored. The screenshots are the spec; this page is its readable form.
 
 ## Target
 
@@ -53,16 +53,17 @@ Sampled from the design reference. Values are decisions, not approximations of a
 
 ## Screens
 
-| Route       | Nav item    | State                                                                                     |
-| :---------- | :---------- | :---------------------------------------------------------------------------------------- |
-| `/`         | `INICIO`    | Marketing entry point: headline, hero player demo, three benefit cards, link to `JUEGOS`. |
-| `/juegos`   | `JUEGOS`    | One game, `¡Adivina la palabra!`. See [games.md](games.md).                               |
-| `/progreso` | `PROGRESO`  | Blank placeholder. Metrics unspecified.                                                   |
-| `/perfil`   | `MI PERFIL` | Blank placeholder. Identity unspecified.                                                  |
-| `/debug`    | —           | Library tester, local-only, outside the shell.                                            |
+| Route            | Nav item    | State                                                                                                    |
+| :--------------- | :---------- | :------------------------------------------------------------------------------------------------------- |
+| `/`              | `INICIO`    | Marketing entry point: headline, hero player demo, three benefit cards, link to `JUEGOS`.                |
+| `/juegos`        | `JUEGOS`    | Catalogue portal: one card per game in `GAMES`, each linking to its own route.                           |
+| `/juegos/<slug>` | `JUEGOS`    | One game's screen, keyed by slug. `adivina-la-palabra` is the only built game. See [games.md](games.md). |
+| `/progreso`      | `PROGRESO`  | Blank placeholder. Metrics unspecified.                                                                  |
+| `/perfil`        | `MI PERFIL` | Blank placeholder. Identity unspecified.                                                                 |
+| `/debug`         | —           | Library tester, local-only, outside the shell.                                                           |
 
 - A blank placeholder renders the shell, the screen title and nothing else. It is not a "coming soon" screen.
-- `JUEGOS` shows the game directly while only one game exists. A catalogue screen arrives with the second game.
+- `JUEGOS` is the portal, active for `/juegos` and every `/juegos/<slug>`.
 
 ## Player
 
@@ -86,6 +87,14 @@ Top to bottom inside the main column:
 6. Three benefit cards below, `--color-surface`, each with a small icon pair, a bold uppercase title and one line of body copy.
 
 The hero player autoplays once, `AUTOPLAY_DELAY_MS` (1000ms) after mount, saying "Hola, bienvenido" — a first, hands-off demonstration of the product before the learner touches anything.
+
+## JUEGOS portal anatomy
+
+- Title `SELECCIÓN DE JUEGOS VILABIA`, centered, uppercase, `--color-ink`.
+- A responsive grid of game cards, one per entry in `GAMES` (`src/lib/games/index.ts`). Only built games appear — no "próximamente" placeholders.
+- Card: `--color-surface`, rounded, drop shadow; game name centered uppercase, a `--color-tile` preview panel holding the resting `Face`, one line of tagline, a `--color-brand` `JUGAR` pill bottom-right. The whole card links to `/juegos/<slug>`.
+- No level or star stats on the card — no progress store exists.
+- Each game's screen renders under `/juegos/<slug>` via the `[slug]` route; the slug→component map is `src/app/(product)/juegos/[slug]/screens.ts`, `dynamicParams = false` so an unknown slug 404s.
 
 ## ¡Adivina la palabra! anatomy
 

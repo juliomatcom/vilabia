@@ -1,12 +1,22 @@
 import { toPhonemes } from '@/lib/g2p';
 import { toVisemes } from '@/lib/viseme';
-import { durationMs, toTimeline, type TimingOptions } from './index';
+import {
+  LEAD_IN_MS,
+  TAIL_MS,
+  durationMs,
+  toTimeline,
+  toWordSpans,
+  type TimingOptions,
+} from './index';
 
 const timeline = (text: string, options?: TimingOptions) =>
   toTimeline(toVisemes(toPhonemes(text)), options);
 
 const codes = (text: string, options?: TimingOptions) =>
   timeline(text, options).map((entry) => entry.viseme);
+
+const wordSpans = (text: string, options?: TimingOptions) =>
+  toWordSpans(toVisemes(toPhonemes(text)), options);
 
 describe('shape of the timeline', () => {
   it('frames the word in rest', () => {
@@ -89,6 +99,22 @@ describe('speed', () => {
 
   it('rejects a speed of zero or less', () => {
     expect(() => timeline('pala', { speed: 0 })).toThrow(RangeError);
+  });
+});
+
+describe('word spans', () => {
+  it('gives one span per word, in order, spanning the whole clip', () => {
+    const spans = wordSpans('gato negro');
+    expect(spans.map((span) => span.wordIndex)).toEqual([0, 1]);
+    expect(spans[0]!.startMs).toBe(LEAD_IN_MS);
+    expect(spans[1]!.startMs).toBeGreaterThan(spans[0]!.endMs);
+    expect(spans[1]!.endMs).toBe(durationMs(timeline('gato negro')) - TAIL_MS);
+  });
+
+  it('scales with speed like the timeline it comes from', () => {
+    const base = wordSpans('gato negro');
+    const fast = wordSpans('gato negro', { speed: 2 });
+    expect(fast[1]!.endMs).toBeCloseTo(base[1]!.endMs / 2, -0.5);
   });
 });
 

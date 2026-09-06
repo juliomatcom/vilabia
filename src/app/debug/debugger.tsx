@@ -1,11 +1,14 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { DISTINCION, SESEO, toIpa, toPhonemes } from '@/lib/g2p';
-import { SHAPES, shapeAt, type MouthShape } from '@/lib/mouth';
+import { useState } from 'react';
+import { useArticulation } from '@/components/articulation';
+import { PauseIcon, PlayIcon } from '@/components/icons';
+import { Player } from '@/components/player';
+import { DISTINCION, SESEO, toIpa } from '@/lib/g2p';
+import { SHAPES, type MouthShape } from '@/lib/mouth';
 import { CROSSFADE_MS, layersAt } from '@/lib/render';
-import { INTER_WORD_MS, durationMs, toTimeline } from '@/lib/timing';
-import { toVisemes, type Viseme } from '@/lib/viseme';
+import { INTER_WORD_MS } from '@/lib/timing';
+import { type Viseme } from '@/lib/viseme';
 import { Legend } from './legend';
 import { Tuner } from './tuner';
 import { Face } from '@/components/face';
@@ -51,68 +54,37 @@ export const Debugger = () => {
   const [speed, setSpeed] = useState(1);
   const [crossfade, setCrossfade] = useState(CROSSFADE_MS);
   const [exaggeration, setExaggeration] = useState(1);
-  const [pause, setPause] = useState(INTER_WORD_MS);
+  const [interWordMs, setInterWordMs] = useState(INTER_WORD_MS);
   const [face, setFace] = useState(true);
   const [shapes, setShapes] = useState<Readonly<Record<Viseme, MouthShape>>>(SHAPES);
-  const [playing, setPlaying] = useState(false);
-  const [elapsedMs, setElapsedMs] = useState(0);
-  const [run, setRun] = useState(0);
-  const origin = useRef(0);
 
-  const { words, ipa, segments, timeline, totalMs } = useMemo(() => {
-    const parsed = toPhonemes(text, seseo ? SESEO : DISTINCION);
-    const mapped = toVisemes(parsed);
-    const entries = toTimeline(mapped, { speed, interWordMs: pause });
-    return {
-      words: parsed,
-      ipa: toIpa(parsed),
-      segments: mapped,
-      timeline: entries,
-      totalMs: durationMs(entries),
-    };
-  }, [text, seseo, speed, pause]);
-
-  useEffect(() => {
-    if (!playing) return;
-    const startedAt = performance.now() - origin.current;
-    const frame = { id: 0 };
-    const tick = () => {
-      const value = performance.now() - startedAt;
-      if (value >= totalMs) {
-        setElapsedMs(totalMs);
-        setPlaying(false);
-        return;
-      }
-      setElapsedMs(value);
-      frame.id = requestAnimationFrame(tick);
-    };
-    frame.id = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame.id);
-  }, [playing, run, totalMs]);
-
-  const position = Math.min(elapsedMs, totalMs);
+  const {
+    words,
+    segments,
+    timeline,
+    totalMs,
+    position,
+    shape,
+    label,
+    playing,
+    play,
+    pause: pausePlayback,
+    seekTo,
+    reset,
+  } = useArticulation(text, {
+    dialect: seseo ? SESEO : DISTINCION,
+    speed,
+    interWordMs,
+    crossfadeMs: crossfade,
+    exaggeration,
+    shapes,
+  });
+  const ipa = toIpa(words);
   const layers = layersAt(timeline, position, { crossfadeMs: crossfade / speed });
 
   const load = (next: string) => {
-    origin.current = 0;
     setText(next);
-    setElapsedMs(0);
-    setPlaying(false);
-  };
-
-  const startAt = (ms: number) => {
-    origin.current = ms;
-    setElapsedMs(ms);
-    setRun((value) => value + 1);
-    setPlaying(true);
-  };
-
-  const play = () => startAt(elapsedMs >= totalMs ? 0 : elapsedMs);
-
-  const seekTo = (ms: number) => {
-    origin.current = ms;
-    setElapsedMs(ms);
-    setRun((value) => value + 1);
+    reset();
   };
 
   return (
@@ -129,29 +101,26 @@ export const Debugger = () => {
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <section className="flex flex-col items-center gap-3">
-          {(() => {
-            const drawn = shapeAt(timeline, position, {
-              crossfadeMs: crossfade / speed,
-              exaggeration,
-              shapes,
-            });
-            const label = layers[layers.length - 1]?.viseme ?? 'REST';
-            return face ? (
-              <Face shape={drawn} speaking={playing} label={label} className="w-full max-w-sm" />
+          <Player playing={playing} onToggle={playing ? pausePlayback : play}>
+            {face ? (
+              <Face
+                shape={shape}
+                speaking={playing}
+                label={label}
+                className="mx-auto w-full max-w-sm"
+              />
             ) : (
-              <ParametricMouth shape={drawn} label={label} className="w-full max-w-md" />
-            );
-          })()}
+              <ParametricMouth shape={shape} label={label} className="mx-auto w-full max-w-md" />
+            )}
+          </Player>
           <div className="flex flex-wrap items-center gap-3 text-sm">
             <button
               type="button"
-              onClick={playing ? () => setPlaying(false) : play}
+              onClick={playing ? pausePlayback : play}
               className="rounded-md border border-zinc-300 bg-white px-5 py-2 font-medium text-zinc-900 shadow-sm transition-colors hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 focus-visible:outline-none dark:border-zinc-200 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
             >
               <span className="flex items-center gap-2">
-                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true">
-                  <path d={playing ? 'M7 5h4v14H7zM13 5h4v14h-4z' : 'M8 5v14l11-7z'} />
-                </svg>
+                {playing ? <PauseIcon className="h-4 w-4" /> : <PlayIcon className="h-4 w-4" />}
                 {playing ? 'Pausa' : 'Hablar'}
               </span>
             </button>
@@ -240,15 +209,15 @@ export const Debugger = () => {
               className="flex flex-col gap-1"
               title="Cuánto se solapan una forma y la siguiente"
             >
-              <span>pausa entre palabras {pause} ms</span>
+              <span>pausa entre palabras {interWordMs} ms</span>
               <input
                 aria-label="Pausa entre palabras"
                 type="range"
                 min={0}
                 max={400}
                 step={10}
-                value={pause}
-                onChange={(event) => setPause(Number(event.target.value))}
+                value={interWordMs}
+                onChange={(event) => setInterWordMs(Number(event.target.value))}
               />
             </label>
             <label className="flex flex-col gap-1">

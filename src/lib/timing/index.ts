@@ -74,3 +74,43 @@ export const toTimeline = (
 
 export const durationMs = (timeline: readonly TimelineEntry[]): number =>
   timeline[timeline.length - 1]?.endMs ?? 0;
+
+export type WordSpan = {
+  readonly wordIndex: number;
+  readonly startMs: number;
+  readonly endMs: number;
+};
+
+type WordAccumulator = {
+  readonly spans: readonly WordSpan[];
+  readonly elapsedMs: number;
+};
+
+export const toWordSpans = (
+  segments: readonly VisemeSegment[],
+  { speed = 1, leadInMs = LEAD_IN_MS, interWordMs = INTER_WORD_MS }: TimingOptions = {},
+): readonly WordSpan[] => {
+  if (speed <= 0) throw new RangeError('speed must be greater than 0');
+  const { spans } = segments.reduce<WordAccumulator>(
+    ({ spans, elapsedMs }, segment, index) => {
+      const boundary = segment.startsWord && index > 0 && interWordMs > 0;
+      const startedAt = elapsedMs + (boundary ? interWordMs : 0);
+      const endedAt = startedAt + holdFor(segment);
+      return segment.startsWord
+        ? {
+            spans: [...spans, { wordIndex: spans.length, startMs: startedAt, endMs: endedAt }],
+            elapsedMs: endedAt,
+          }
+        : {
+            spans: [...spans.slice(0, -1), { ...spans[spans.length - 1], endMs: endedAt }],
+            elapsedMs: endedAt,
+          };
+    },
+    { spans: [], elapsedMs: leadInMs },
+  );
+  return spans.map((span) => ({
+    ...span,
+    startMs: Math.round(span.startMs / speed),
+    endMs: Math.round(span.endMs / speed),
+  }));
+};

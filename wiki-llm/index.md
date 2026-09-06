@@ -10,15 +10,16 @@ Vilabia is a Spanish lipreading trainer: a set of games over one viseme pipeline
 | [conventions.md](conventions.md)   | Repo layout, stack, scripts, hard rules, definition of done.                                     |
 | [architecture.md](architecture.md) | What does the app do end-to-end, what is the pipeline, where does domain code live?              |
 | [games.md](games.md)               | What games exist, which is the MVP, what does a game get from the pipeline and what does it own? |
+| [ui.md](ui.md)                     | What does the product look like, what are the theme tokens, what does each screen contain?       |
 | [avatar.md](avatar.md)             | How is the face rendered, what drives the mouth, how does it join a face, what can go wrong?     |
 | [visemes.md](visemes.md)           | What are the viseme codes, which phonemes map to each, what does the mapping lose?               |
 | [timing.md](timing.md)             | How do viseme codes become a timed clip, what are the durations, what does speed change?         |
-| [g2p.md](g2p.md)(g2p.md)(g2p.md)   | Why convert spelling to sound first, which Spanish rules apply, what is dialect-configurable?    |
+| [g2p.md](g2p.md)                   | Why convert spelling to sound first, which Spanish rules apply, what is dialect-configurable?    |
 | [glossary.md](glossary.md)         | What does this domain term mean?                                                                 |
 
 ## Status
 
-Bootstrap only: Next.js app (App Router, TypeScript, Tailwind v4) with a "Hello world" home page. The library is complete: `src/lib/g2p/`, `src/lib/viseme/` and `src/lib/timing/` turn text into a timed viseme clip. The player, games, audio and screens are unbuilt. Only the MVP game is specified. Audio is decided (Web Speech, online). The avatar is decided in principle (photoreal 3D, R3F) but no asset is picked and no 3D dependency is installed.
+Library complete: `src/lib/g2p/`, `src/lib/viseme/`, `src/lib/timing/`, `src/lib/render/` and `src/lib/mouth/` turn text into a timed viseme clip, drawn as an interpolated mouth inside a vector face. `/debug` renders the whole pipeline with transport and a shape tuner. The product shell and its four screens are built, on the theme from `ui.md`. `JUEGOS` hosts the MVP game, ¡Adivina la palabra!, playable end to end over twenty-five levels on a ~2100-word bank (`src/lib/words/words.json`, agent-drafted, not yet native-speaker reviewed) grouped by viseme distance (`src/lib/viseme/distance.ts`). `INICIO` is a marketing page with a captioned avatar demo; `PROGRESO` and `MI PERFIL` are still blank placeholders; `AJUSTES` is an inert pill. The site carries SEO metadata, `robots.ts` and `sitemap.ts` (see `architecture.md`'s SEO section) targeting Spanish speech-therapy search terms. Audio is decided (Web Speech, online) and unbuilt — the mic pill is inert.
 
 ## Maintaining this wiki
 

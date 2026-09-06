@@ -6,6 +6,7 @@ import { isReachable } from './local-only';
 
 export const metadata: Metadata = {
   title: 'Vilabia — Debugger visemas',
+  robots: { index: false, follow: false },
 };
 
 export default async function DebugPage() {

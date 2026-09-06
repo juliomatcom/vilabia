@@ -13,7 +13,7 @@ The MVP is a single forced-choice game — see [games.md](games.md). It exists t
 
 - Audience is Spain. Peninsular pronunciation is the default everywhere, dialect settings included. See [g2p.md](g2p.md).
 
-- Browser only. Photoreal 2D face: still frames swapped and crossfaded per viseme. No 3D. See [avatar.md](avatar.md).
+- Browser only. Vector face drawn in code around a parametric mouth. No 3D, no photographic frames — both were tried and dropped. See [avatar.md](avatar.md).
 - Text→viseme core runs fully offline: no network call, no server inference, no lexicon or model download. Affordable because Spanish G2P is rule-complete — see [g2p.md](g2p.md).
 - Audio may go online in the MVP: spoken word out, spoken answer in, both via Web Speech. Decided — see the audio section of [games.md](games.md).
 - Keep the offline core offline regardless. Audio going online is not a licence to move G2P, viseme mapping, or game rules off-device.
@@ -24,10 +24,10 @@ The MVP is a single forced-choice game — see [games.md](games.md). It exists t
 2. G2P — text → IPA phonemes, syllabified and stressed. Specified in [g2p.md](g2p.md).
 3. Phrase pass — sinalefa and cross-word linking over the phoneme stream. OPEN.
 4. Viseme mapping — phonemes → viseme codes, many-to-one. Specified in [visemes.md](visemes.md), implemented in `src/lib/viseme/`.
-5. Timing — per-viseme durations, stress-weighted, merged and framed by rest. Specified in [timing.md](timing.md), implemented in `src/lib/timing/`.
+5. Timing — per-viseme durations, stress-weighted, merged and framed by rest. Specified in [timing.md](timing.md), implemented in `src/lib/timing/`. `toWordSpans` derives per-word start/end times from the same segments, for anything that needs word-level sync instead of viseme-level (captions today).
 6. Render — viseme codes select parameter sets, blended across boundaries for coarticulation. Shape model and geometry in `src/lib/mouth/`, blend weights in `src/lib/render/`, painting in `src/components/`. See [avatar.md](avatar.md).
 
-Two consumers hang off stage 4, not off the renderer: distractor generation groups words by viseme sequence, and `PROGRESO` scores accuracy per viseme class. See [games.md](games.md).
+Two consumers hang off stage 4, not off the renderer: distractor generation groups words by viseme sequence, and `PROGRESO` scores accuracy per viseme class. See [games.md](games.md). A third hangs off stage 5: `INICIO`'s caption bubble (inline in `welcome-player.tsx`) reveals each word as `toWordSpans` says it starts, for accessibility (hard-of-hearing users, hearing families).
 
 Audio playback and speech input sit beside this pipeline, not inside it. They take the word, not the phoneme stream. OPEN.
 
@@ -35,22 +35,33 @@ Stages 2, 4 and 5 are specified and built. Fill in each section here as its stag
 
 ## Current state
 
-Stages 2, 4, 5 and 6 are implemented and tested in `src/lib/g2p/`, `src/lib/viseme/`, `src/lib/timing/`, `src/lib/render/` and `src/lib/mouth/` — text in, timed viseme clip out, drawn as an interpolated mouth. Stages 1 and 3 are unbuilt, the parameter values are untuned, and no face surrounds the mouth yet. `src/app/page.tsx` still renders a static "Hello world"; `/debug` renders the library end to end.
+Stages 2, 4, 5 and 6 are implemented and tested in `src/lib/g2p/`, `src/lib/viseme/`, `src/lib/timing/`, `src/lib/render/` and `src/lib/mouth/` — text in, timed viseme clip out, drawn as an interpolated mouth inside a vector face. Stages 1 and 3 are unbuilt and the parameter values are untuned. `/debug` renders the library end to end.
+
+The product shell and all four screens are built — see [ui.md](ui.md). `JUEGOS` hosts the MVP game, ¡Adivina la palabra!, playable end to end on a real (agent-drafted, not yet native-speaker-reviewed) word bank — see [games.md](games.md). `INICIO` is a marketing/intro screen with a captioned avatar demo (see SEO below); `PROGRESO` and `MI PERFIL` are still blank placeholders. Audio (`speechSynthesis`, `SpeechRecognition`) is decided and unbuilt; the mic pill is inert.
 
 ## App shell
 
 - `/debug` — the library tester: text in, IPA, viseme timeline, the drawn mouth and the live blend weights out. Controls: dialect, speed, transition, exaggeration, inter-word pause. Transport: play, pause, resume, and seek by clicking a block of the timeline. Carries the shape tuner, whose edits drive playback and export as CSV. Permanent. It inspects the pipeline independently of the product's rendering, so it stays useful after the real player lands.
 - `/debug` copy is in Spanish, hardcoded — it is reviewed with a speech therapist. Code, file and function names stay as written. No i18n framework; the product's own screens decide their own approach later.
 - `/debug` is local-only. In a production build it answers 404 unless the request host is localhost; in development any host serves, so phone-on-LAN testing still works. Gate lives in `src/app/debug/local-only.ts`.
-- `INICIO` — entry.
-- `JUEGOS` — game selection, then the selected game's rounds. Shows current `Nivel`.
-- `PROGRESO` — history and per-viseme accuracy, aggregated across games. OPEN: metrics.
-- `MI PERFIL` — learner identity, persisted locally.
-- `AJUSTES` — dialect, avatar, accessibility.
+- Product screens live under the `src/app/(product)/` route group, wrapped by `src/app/(product)/layout.tsx` (sidebar plus the `AJUSTES` pill). The group is URL-transparent; `/debug` sits outside it and never inherits the shell. Anatomy, routes and theme in [ui.md](ui.md).
+- `INICIO` (`/`) — marketing entry point: headline, benefits, a captioned autoplay demo of the avatar (`src/app/(product)/welcome-player.tsx`), and a link into `JUEGOS`. Carries the site's SEO copy and JSON-LD.
+- `JUEGOS` (`/juegos`) — the selected game's rounds. Shows current `Nivel`. See [games.md](games.md).
+- `PROGRESO` (`/progreso`) — history and per-viseme accuracy, aggregated across games. Blank placeholder. OPEN: metrics.
+- `MI PERFIL` (`/perfil`) — learner identity, persisted locally. Blank placeholder. OPEN: what is stored.
+- `AJUSTES` — dialect, avatar, accessibility. Global settings only; per-round settings belong to the game. Inert pill, opens nothing yet.
+
+## SEO
+
+- Target queries: "logopeda online", "ejercicios de logopedia" / "ejercicios logopeda", "logopeda infantil", plus the lipreading/hearing-loss cluster (lectura labial, pérdida auditiva, hipoacusia).
+- `src/app/layout.tsx` — site-wide `metadata` (title template, description, keywords, OpenGraph, Twitter card) and `viewport`. `<html lang="es">` — the product is Spanish-only, fix this if that ever changes.
+- `metadataBase` and the URLs in `robots.ts`/`sitemap.ts` read `NEXT_PUBLIC_SITE_URL`, falling back to a placeholder (`https://vilabia.app`). Set the real env var before launch or every canonical/OG/sitemap URL is wrong.
+- `src/app/robots.ts`, `src/app/sitemap.ts` — Next.js file-convention routes. Sitemap lists only `/` and `/juegos`; `/progreso` and `/perfil` are blank placeholders and carry `robots: { index: false }` in their own page metadata instead. `/debug` is disallowed in `robots.ts` and also `noindex, nofollow` in its own metadata, on top of the existing local-only 404 gate.
+- `/` and `/juegos` each set their own `metadata` (title, description, canonical) in their `page.tsx`. `/` also emits a `WebApplication` JSON-LD block.
 
 ## Module boundary
 
 - `src/app/` — routes and route-specific UI. Calls into `src/lib/`, never holds pipeline logic.
-- `src/components/` — UI shared between routes: the mouth art, the mouth on its own, and the face that nests it. Takes data as props; does not reach into the pipeline itself.
-- `src/lib/<concern>/` — pure, framework-agnostic domain modules. Planned: `lib/g2p/`, then `lib/viseme/`. See `src/lib/README.md`.
-- Game rules are domain code, not UI: one `lib/games/<game>/` per game, with `src/app/` rendering it. Keeps a second game from forking the first game's screens.
+- `src/components/` — UI shared between routes: the mouth art, the mouth on its own, the face that nests it, the sidebar/wordmark/icons, `player.tsx` (the one click-to-play/pause stage shell), and the `useArticulation`/`usePlayback` hooks. `/debug`, the game stage, and the home hero all render the same `Player` around their own children — see [ui.md](ui.md)'s Player section. Takes data as props; does not reach into the pipeline itself.
+- `src/lib/<concern>/` — pure, framework-agnostic domain modules. Built: `lib/g2p/`, `lib/viseme/`, `lib/timing/`, `lib/render/`, `lib/mouth/`, `lib/words/`. See `src/lib/README.md`.
+- Game rules are domain code, not UI: one `lib/games/<game>/` per game, with `src/app/` rendering it. Keeps a second game from forking the first game's screens. Built: `lib/games/adivina/` (round draw, level curve, round/answer state).

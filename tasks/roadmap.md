@@ -1,5 +1,6 @@
-# Roadmap
+# Roadmap 1 — pipeline and player
 
+> Complete. Continues in `roadmap-2-ui.md`.
 > Tracks planned work in order and nothing else. `wiki-llm/` is the source of truth for how anything works; prohibit recording facts, tables or rationale here.
 > Every step ships under the Definition of Done in `AGENTS.md` §1.
 
@@ -76,4 +77,4 @@ Goal: play a timeline as a moving mouth. See `wiki-llm/avatar.md`.
 
 ## Not in these steps
 
-Games and round logic, audio in either direction, `PROGRESO`, profiles, levels, settings UI, word bank and icons.
+Games and round logic, audio in either direction, `PROGRESO`, profiles, levels, settings UI, word bank and icons. Everything but audio is picked up by `roadmap-2-ui.md`.

@@ -2,7 +2,7 @@
 
 > **Maintenance Invariant:** One section per game. Shared contract first, then the games. No pipeline internals — those live in [architecture.md](architecture.md). Update in the SAME commit as any new game or any change to a round loop.
 > **Answers:** What games exist, which is the MVP, what does a game get from the pipeline and what does it own?
-> **Design reference:** `.local/vilabia-design.jpeg` (untracked, `.local` is gitignored).
+> **Design reference:** `.local/vilabia-design.jpeg` (untracked, `.local` is gitignored). Screen anatomy, shell and theme live in [ui.md](ui.md); this page holds rules only.
 
 ## Catalogue
 
@@ -29,27 +29,55 @@
 
 ### Round loop
 
-1. Prompt `¡ADIVINA LA PALABRA!`; a target word is chosen for the level.
-2. The avatar articulates it. Replay on demand via the play button.
+1. Prompt `¡ADIVINA LA PALABRA!`; a target word and three distractors are drawn for the current level.
+2. The avatar articulates the target. Replay on demand via the play button.
 3. Learner answers by picking one of four illustrated cards, or by saying the word (`HABLAR PALABRA`).
-4. Correct card is marked; level and progress advance.
+4. Correct card is marked; the round is scored and the level curve advances.
+5. Refresh re-draws four new words at the same level. It abandons the round: no score, no level change.
 
 ### Distractors
 
 - The four cards are a viseme-confusable set, not random words. `MALA` `TALA` `PALA` `BALA`.
 - `/m/ /p/ /b/` share one bilabial viseme — indistinguishable on the lips by construction. `/t/` is coronal and visibly different, so `TALA` is the easier out.
 - Selection is a consumer of the viseme mapping: group the word bank by viseme sequence, pick same-class words for hard rounds, cross-class for easy ones. Difficulty is therefore viseme distance, and the floor at maximum difficulty is chance.
-- Word bank needs an icon per word. Icon coverage caps the vocabulary before phonetics does.
+
+### Levels
+
+- Twenty-five levels. A learner starts at level 1.
+- The level is the single progression axis. It moves two things at once: which words can be drawn, and how they are articulated.
+- Word axis — the four cards are always within one viseme of each other in length, and the viseme distance between them shrinks as the level rises. Level 1 pairs antagonistic viseme groups; level 25 draws inside one viseme row: `morro / foto / modo / mono`, every pair within one viseme.
+- Length is deliberately held constant across the four cards. Levenshtein distance grows with a length difference, so an unconstrained draw serves the farthest words, which are simply the longest ones — the learner then picks by card width without reading a single mouth. Prohibit a draw that lets word length separate the target.
+- Articulation axis — the exaggeration factor falls, so the mouth moves from clinical demonstration towards natural speech. Speed is NOT on this axis: every round starts at x1.0, natural pace. See [avatar.md](avatar.md).
+- Levels 1–24 guarantee at least one visible cue separating the target from every distractor. Hard, never impossible.
+- Level 25 is the only level allowed to draw pure homophenes. Its floor is chance, and that is the point — it is the ceiling of lipreading itself.
+- Prohibit a level whose set is unreadable by construction below 25. A learner who cannot possibly see the difference reads the round as broken, not as hard.
+- Decided for the MVP: a correct answer advances the level by one; a wrong answer holds it. A level cannot be lost. Simplest rule that satisfies the guarantees above — revisit if playtesting says otherwise.
+- `src/lib/games/adivina/level.ts` — `levelExaggeration(level)` maps level to the exaggeration factor on a straight line from clinical (level 1) to natural (level 25); `levelConfusion(level)` maps it to the share of the target's visemes a distractor should differ in, 0.9 at level 1 down to 0.05 at level 25.
+- The band applies to EVERY PAIR of the four cards, not just target-to-distractor. A set whose distractors are each close to the target but far from each other has an odd one out, and a learner who spots it has cut the round from four cards to three without reading a mouth. `drawRound` grows the set one card at a time, admitting a candidate only if it is in band with every card already chosen.
+- `src/lib/games/adivina/round.ts` — `drawRound(bank, { level, difficultyOffset, rng, avoidTarget })` implements the word axis. Per draw: keep bank words within one viseme of the target's length, score each by `visemeDistance` (see [visemes.md](visemes.md)), keep those whose distance is within 1 of `levelConfusion(level) × target length` — the raw distance the level is asking for — then grow the quad pairwise, picking each card at random from the sixteen best-ranked still in band. The same target yields a different set each time.
+- The target is drawn by rejection sampling, not uniformly: `drawRound` retries up to twenty-four random targets until one anchors a full quad, then falls back to its three nearest. This is what makes a high level bite — a word with no mutually confusable trio behind it cannot honour level 25, so it is passed over rather than served with whatever happened to be nearest.
+- ~13ms per top-level draw, the cost of the retries. It runs off the render path (a redraw is already behind a 1.4s answer delay), so it buys difficulty rather than paying for it.
+- `avoidTarget` keeps the immediately preceding round from repeating.
+
+### Word bank
+
+- `src/lib/words/words.json` — the spelling list, plain JSON so it can be edited without touching TypeScript, alphabetical because grouping is derived and the file order carries no meaning. `src/lib/words/index.ts` re-exports it as `WORDS`, adds `sequenceOf(word)` (peninsular, distinción), and exports `BANK` — every word paired with its viseme sequence, computed once at module load. `drawRound` takes `BANK`, never the raw strings: re-running G2P over the bank on every draw costs ~15ms, precomputing costs that once.
+- ~2100 words. Large enough that a level rarely repeats a set, and dense enough that ~1000 of them have three or more look-alikes at viseme distance ≤ 1 — the supply the top levels draw on. 414 words have at least one exact homophene.
+- High levels skew short by construction, not by rule: near-homophenous quadruples exist mostly among 3–5 viseme words. Growing the bank raises the top levels' ceiling; adding long words does not.
+- Cards are text only. No illustrations — decided, not deferred work blocking the bank.
+- Nothing but phonetics constrains the vocabulary, so the bank grows as far as the viseme groups allow. Words need only be Spanish and known to the learner.
+- Grouping is derived, never authored: the bank stores words, the viseme mapping groups them. Prohibit hand-written distractor lists.
+- Current list is a first pass by the agent, not yet native-speaker reviewed. Treat it as provisional until Julio reviews it.
 
 ### Settings
 
-- `GÉNERO` — avatar identity. Must not change the viseme sequence, only its rendering.
-- `VELOCIDAD` — x0.5 to x2.0. Scales the timing stage; does not re-run G2P.
-- `DIFICULTAD` — Fácil / Media / Difícil. Drives viseme distance between distractors. OPEN: whether audio is available as a hint at low difficulty.
-- A second difficulty axis, free with the parametric mouth: lower the exaggeration factor. The same words and distractors become harder to read as the articulation moves from clinical demonstration towards natural speech. See [avatar.md](avatar.md).
+- `GÉNERO` — avatar identity. Must not change the viseme sequence, only its rendering. Disabled in the MVP: only `Mujer` exists, no second avatar rendering yet, so the select is shown disabled.
+- `VELOCIDAD` — x0.5 to x2.0. Scales the timing stage; does not re-run G2P. Resets to x1.0 at the start of each round, every level — natural pace is the default a learner is trained against; the learner can still drag it for that round.
+- `DIFICULTAD` — Fácil / Media / Difícil, a 3-position slider worth ±5 levels (±2 of the old ten, kept proportional to the level count so the three positions still feel distinct). An offset on the level, not a second scale: it nudges the drawn set easier or harder around the level's baseline. The level remains what progresses. Applies to the next round drawn, not the one on screen.
 - Fácil pairs visually antagonistic groups: `BILABIAL` against `VELAR`, `bala` / `cala`. Extreme visual difference, suitable for children.
-- Difícil pairs inside one viseme row: `mata` / `pata` / `bata`. Anatomically impossible to separate on the lips without context — that is the point of the level, and the ceiling of lipreading itself.
-- Prohibit pure homophenes as wrong answers at Fácil. A learner who cannot possibly see the difference reads the round as broken, not as hard.
+- Difícil pairs inside one viseme row: `mata` / `pata` / `bata`.
+- Prohibit `DIFICULTAD` from pushing a sub-25 level onto pure homophenes. The level 25 exemption is not transferable — `drawRound` clamps the offset level to 1–25 before deciding whether homophenes are allowed.
+- OPEN: whether audio is available as a hint at low difficulty.
 
 ## Audio
 

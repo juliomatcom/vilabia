@@ -4,7 +4,7 @@ import type { Viseme } from '@/lib/viseme';
 import { VISEMES } from '@/lib/viseme';
 import { REST_SHAPE, SHAPES, SHAPE_KEYS, exaggerate, type MouthShape } from './shape';
 
-export { SHAPES, SHAPE_KEYS, REST_SHAPE, blend, exaggerate } from './shape';
+export { SHAPES, SHAPE_KEYS, REST_SHAPE, SMILE_SHAPE, blend, exaggerate } from './shape';
 export type { MouthShape } from './shape';
 export { toGeometry } from './geometry';
 export type { MouthGeometry, Band, Ellipse } from './geometry';

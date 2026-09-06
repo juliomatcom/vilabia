@@ -36,6 +36,12 @@ export const REST_SHAPE: MouthShape = {
   press: 0,
 };
 
+export const SMILE_SHAPE: MouthShape = {
+  ...REST_SHAPE,
+  width: 0.75,
+  lipThickness: 0.15,
+};
+
 export const SHAPES: Readonly<Record<Viseme, MouthShape>> = {
   REST: REST_SHAPE,
   BILABIAL: { ...REST_SHAPE, width: 0.3, lipThickness: 0.3, press: 1 },

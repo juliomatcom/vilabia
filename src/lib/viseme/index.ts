@@ -3,6 +3,7 @@ import { VISEME_OF, type Viseme } from './inventory';
 
 export { VISEMES, VISEME_OF } from './inventory';
 export type { Viseme } from './inventory';
+export { visemeDistance } from './distance';
 
 export type VisemeSegment = {
   readonly phoneme: Phoneme;

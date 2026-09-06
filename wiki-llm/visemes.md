@@ -32,6 +32,7 @@ Fourteen codes. Peninsular Spanish. Reviewed by a native speaker, and checked ag
 
 - Input: `Word[]` from [g2p.md](g2p.md). Output: one segment per phoneme — `{ phoneme, viseme, stressed }`.
 - `toVisemeCodes(words)` drops to bare codes for tests and comparisons.
+- `visemeDistance(a, b)` in `src/lib/viseme/distance.ts` — edit distance between two code sequences, 0 for homophenous words. Consumed by `src/lib/games/adivina/round.ts` to draw distractor sets; see [games.md](games.md).
 - Pure lookup. No timing, no durations, no merging of repeats — that is the timing stage.
 - `REST` exists in the inventory but is never emitted here. Silence is a timing decision.
 - Each code is one photographed mouth still per avatar set. Adding a code costs a photo in every set — see [avatar.md](avatar.md).

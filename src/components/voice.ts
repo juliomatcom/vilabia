@@ -197,6 +197,13 @@ export const browserSpeaker = (): Speaker => {
 export const useVoices = (speaker: Speaker = browserSpeaker()): readonly VoiceInfo[] =>
   useSyncExternalStore(speaker.subscribe, speaker.voices, () => NO_VOICES);
 
+const useSupported = (speaker: Speaker): boolean =>
+  useSyncExternalStore(
+    speaker.subscribe,
+    () => speaker.supported,
+    () => false,
+  );
+
 export const useVoice = ({
   enabled = true,
   lang = 'es-ES',
@@ -207,6 +214,7 @@ export const useVoice = ({
   speaker = browserSpeaker(),
 }: VoiceOptions = {}): Voice => {
   const available = useVoices(speaker);
+  const supported = useSupported(speaker);
   const selected = useMemo(
     () => pickVoice(available, { lang, name, gender }),
     [available, lang, name, gender],
@@ -218,7 +226,7 @@ export const useVoice = ({
   const requestedAt = useRef(0);
 
   const pace = selected === undefined ? undefined : known[selected.name];
-  const active = enabled && speaker.supported && volume > 0 && selected !== undefined;
+  const active = enabled && supported && volume > 0 && selected !== undefined;
 
   /**
    * One silent pass per voice, on two words of different lengths — the only way to tell a
@@ -322,7 +330,7 @@ export const useVoice = ({
   }, [speaker]);
 
   return {
-    supported: speaker.supported,
+    supported,
     available,
     selected,
     active,

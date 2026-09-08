@@ -67,15 +67,15 @@ Sampled from the design reference. Values are decisions, not approximations of a
 
 ## Player
 
-`src/components/player.tsx` — the one interaction shell every avatar player uses (`/debug`, `JUEGOS`, `INICIO`). Renders its children (the `Face` or `ParametricMouth`) inside a `<button>` so the whole stage is a single click target; a caller never builds its own separate click-to-play region.
+`src/components/player.tsx` — the one interaction shell every avatar player uses (`/debug` and each `/juegos/<slug>` game). Renders its children (the `Face` or `ParametricMouth`) inside a `<button>` so the whole stage is a single click target; a caller never builds its own separate click-to-play region. `INICIO` and the `JUEGOS` catalogue cards render a bare static `Face` with no `Player` — there is no play button outside a game.
 
 - Clicking anywhere on the player toggles play/pause — the caller supplies `playing` and `onToggle`, backed by the same `useArticulation`/`usePlayback` (`src/components/articulation.ts`, `playback.ts`) everywhere.
 - Always overlays a translucent circular play icon (`bg-white/70`, `--color-brand` ring), fixed top-left with a small margin from the stage's edge — the same position on every screen, not customizable per caller. It fades to fully transparent while `playing` and fades back in on pause or at the end.
-- `min-w-72 min-h-72` (288px) on the button itself, so the icon always has room and never sits in front of the avatar's face regardless of how small a caller's content is. Callers wanting exactly that floor (not just "at least") give their content an explicit `h-72 w-72` box, as `INICIO` does; callers with bigger content (`JUEGOS`, `/debug`) just render past it.
+- `min-w-72 min-h-72` (288px) on the button itself, so the icon always has room and never sits in front of the avatar's face regardless of how small a caller's content is. The game and `/debug` render bigger content and just go past it.
 - `/debug` also keeps its own labelled "Hablar/Pausa" button and a timeline scrubber below the stage, for explicit state and seeking — those are additions on top of `Player`, not a replacement for its icon.
 - Sound is an option on `useArticulation`, not a prop on `Player`: a caller that passes `voice` is spoken, one that omits it is silent. Only `/debug` passes it today. See [voice.md](voice.md).
 - `Player` takes `silenced`, and draws a struck-through speaker top-right (mirroring the play icon, but always visible) when a caller asked for a voice that will not be heard — no Spanish voice installed, or a clip outside what the engine can stretch to. `useArticulation` computes it; a caller passes it straight through.
-- Idle look: `src/lib/mouth/shape.ts` exports `SMILE_SHAPE`, a closed, wide-corners shape distinct from the `REST` viseme (`REST` stays "closed, neutral" per [visemes.md](visemes.md) — it is also the mid-utterance pause shape, and must not become a smile). `useArticulation`'s `idleShape` option swaps in `SMILE_SHAPE` whenever `playing` is false; `JUEGOS` and `INICIO` pass it, `/debug` omits it so the tester keeps showing the pipeline's real rest shape.
+- Idle look: `src/lib/mouth/shape.ts` exports `SMILE_SHAPE`, a closed, wide-corners shape distinct from the `REST` viseme (`REST` stays "closed, neutral" per [visemes.md](visemes.md) — it is also the mid-utterance pause shape, and must not become a smile). `useArticulation`'s `idleShape` option swaps in `SMILE_SHAPE` whenever `playing` is false; the game passes it, `/debug` omits it so the tester keeps showing the pipeline's real rest shape. `INICIO` and the catalogue cards render `SMILE_SHAPE` on a static `Face` directly, no `useArticulation`.
 
 ## INICIO anatomy
 
@@ -83,12 +83,12 @@ Top to bottom inside the main column:
 
 1. Headline and one-line subcopy, left-aligned, `--color-ink` / `--color-ink-soft`.
 2. Hero panel — a wide rounded `--color-hero` card. Decorative line icons (clock, sound wave, hearing aid, child face, chat bubble) are fixed dressing, not interactive — positioned relative to the panel's horizontal center (`left-1/2` plus a `translate-x`), clustered close around the avatar, not pinned to the panel's outer edges.
-3. The avatar, centered in the hero panel, using `Player` (translucent play icon, top-left with margin — see above). Greeting plays at `x1.25`; the default `x1` reads as too slow for a first impression.
-4. Caption bubble — a small `--color-surface` speech bubble beside the avatar. Visible only while `playing` is true; reveals one word at a time as `toWordSpans` (see [timing.md](timing.md)) says each one starts, and disappears again once playback stops. Bespoke to this screen (inline in `welcome-player.tsx`), not the `JUEGOS` card layout.
+3. The avatar, centered in the hero panel. Static: a still `Face` in `SMILE_SHAPE`, no `Player`, no play icon, no autoplay, no voice, not `alive`. It never moves on this screen.
+4. Caption bubble — a small `--color-surface` speech bubble beside the avatar, always showing the full greeting "Hola, bienvenido". Static text, bespoke to this screen (inline in `welcome-player.tsx`), not the `JUEGOS` card layout.
 5. `¡EMPEZAR A PRACTICAR!` — a `--color-brand` pill straddling the hero panel's bottom edge, linking to `JUEGOS`.
 6. Three benefit cards below, `--color-surface`, each with a small icon pair, a bold uppercase title and one line of body copy.
 
-The hero player autoplays once, `AUTOPLAY_DELAY_MS` (1000ms) after mount, saying "Hola, bienvenido" — a first, hands-off demonstration of the product before the learner touches anything.
+`welcome-player.tsx` is a server component — nothing on this screen is interactive. The play button and the moving avatar live only inside a game.
 
 ## JUEGOS portal anatomy
 

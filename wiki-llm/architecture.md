@@ -24,10 +24,10 @@ The MVP is a single forced-choice game — see [games.md](games.md). It exists t
 2. G2P — text → IPA phonemes, syllabified and stressed. Specified in [g2p.md](g2p.md).
 3. Phrase pass — sinalefa and cross-word linking over the phoneme stream. OPEN.
 4. Viseme mapping — phonemes → viseme codes, many-to-one. Specified in [visemes.md](visemes.md), implemented in `src/lib/viseme/`.
-5. Timing — per-viseme durations, stress-weighted, merged and framed by rest. Specified in [timing.md](timing.md), implemented in `src/lib/timing/`. `toWordSpans` derives per-word start/end times from the same segments, for anything that needs word-level sync instead of viseme-level (captions today).
+5. Timing — per-viseme durations, stress-weighted, merged and framed by rest. Specified in [timing.md](timing.md), implemented in `src/lib/timing/`. `toWordSpans` derives per-word start/end times from the same segments, for anything that needs word-level sync instead of viseme-level.
 6. Render — viseme codes select parameter sets, blended across boundaries for coarticulation. Shape model and geometry in `src/lib/mouth/`, blend weights in `src/lib/render/`, painting in `src/components/`. See [avatar.md](avatar.md).
 
-Two consumers hang off stage 4, not off the renderer: distractor generation groups words by viseme sequence, and `PROGRESO` scores accuracy per viseme class. See [games.md](games.md). A third hangs off stage 5: `INICIO`'s caption bubble (inline in `welcome-player.tsx`) reveals each word as `toWordSpans` says it starts, for accessibility (hard-of-hearing users, hearing families).
+Two consumers hang off stage 4, not off the renderer: distractor generation groups words by viseme sequence, and `PROGRESO` scores accuracy per viseme class. See [games.md](games.md).
 
 Audio playback and speech input sit beside this pipeline, not inside it. They take the word, not the phoneme stream. Playback is built and specified in [voice.md](voice.md) — it reads stage 5's timeline only to know how long it has to speak. Speech input is still OPEN.
 
@@ -37,7 +37,7 @@ Stages 2, 4 and 5 are specified and built. Fill in each section here as its stag
 
 Stages 2, 4, 5 and 6 are implemented and tested in `src/lib/g2p/`, `src/lib/viseme/`, `src/lib/timing/`, `src/lib/render/` and `src/lib/mouth/` — text in, timed viseme clip out, drawn as an interpolated mouth inside a vector face. Stages 1 and 3 are unbuilt and the parameter values are untuned. `/debug` renders the library end to end.
 
-The product shell and all four screens are built — see [ui.md](ui.md). `JUEGOS` is a catalogue portal; its one built game, ¡Adivina la palabra!, plays at `/juegos/adivina-la-palabra`, end to end on a real (agent-drafted, not yet native-speaker-reviewed) word bank — see [games.md](games.md). `INICIO` is a marketing/intro screen with a captioned avatar demo (see SEO below); `PROGRESO` and `MI PERFIL` are still blank placeholders. Speech output is built — `src/lib/speech/` and `src/components/voice.ts`, wired on `/debug` only so far, see [voice.md](voice.md). `SpeechRecognition` is decided and unbuilt; the mic pill is inert.
+The product shell and all four screens are built — see [ui.md](ui.md). `JUEGOS` is a catalogue portal; its one built game, ¡Adivina la palabra!, plays at `/juegos/adivina-la-palabra`, end to end on a real (agent-drafted, not yet native-speaker-reviewed) word bank — see [games.md](games.md). `INICIO` is a marketing/intro screen with a static avatar and greeting (see SEO below); `PROGRESO` and `MI PERFIL` are still blank placeholders. Speech output is built — `src/lib/speech/` and `src/components/voice.ts`, wired on `/debug` only so far, see [voice.md](voice.md). `SpeechRecognition` is decided and unbuilt; the mic pill is inert.
 
 ## App shell
 
@@ -47,7 +47,7 @@ The product shell and all four screens are built — see [ui.md](ui.md). `JUEGOS
 - `/debug` copy is in Spanish, hardcoded — it is reviewed with a speech therapist. Code, file and function names stay as written. No i18n framework; the product's own screens decide their own approach later.
 - `/debug` is local-only. In a production build it answers 404 unless the request host is localhost; in development any host serves, so phone-on-LAN testing still works. Gate lives in `src/app/debug/local-only.ts`.
 - Product screens live under the `src/app/(product)/` route group, wrapped by `src/app/(product)/layout.tsx` (sidebar plus the `AJUSTES` pill). The group is URL-transparent; `/debug` sits outside it and never inherits the shell. Anatomy, routes and theme in [ui.md](ui.md).
-- `INICIO` (`/`) — marketing entry point: headline, benefits, a captioned autoplay demo of the avatar (`src/app/(product)/welcome-player.tsx`), and a link into `JUEGOS`. Carries the site's SEO copy and JSON-LD.
+- `INICIO` (`/`) — marketing entry point: headline, benefits, a static avatar with a fixed "Hola, bienvenido" bubble (`src/app/(product)/welcome-player.tsx`, a server component — no player, no motion), and a link into `JUEGOS`. Carries the site's SEO copy and JSON-LD.
 - `JUEGOS` (`/juegos`) — catalogue portal over `GAMES`; each game plays at `/juegos/<slug>` (`[slug]` route, `dynamicParams = false`, statically generated per game). Game metadata is data, not per-route code — see [games.md](games.md).
 - `PROGRESO` (`/progreso`) — history and per-viseme accuracy, aggregated across games. Blank placeholder. OPEN: metrics.
 - `MI PERFIL` (`/perfil`) — learner identity, persisted locally. Blank placeholder. OPEN: what is stored.
@@ -64,6 +64,6 @@ The product shell and all four screens are built — see [ui.md](ui.md). `JUEGOS
 ## Module boundary
 
 - `src/app/` — routes and route-specific UI. Calls into `src/lib/`, never holds pipeline logic.
-- `src/components/` — UI shared between routes: the mouth art, the mouth on its own, the face that nests it, the sidebar/wordmark/icons, `player.tsx` (the one click-to-play/pause stage shell), and the `useArticulation`/`usePlayback`/`useVoice` hooks. `voice.ts` is the only place `window.speechSynthesis` is touched. `/debug`, the game stage, and the home hero all render the same `Player` around their own children — see [ui.md](ui.md)'s Player section. Takes data as props; does not reach into the pipeline itself.
+- `src/components/` — UI shared between routes: the mouth art, the mouth on its own, the face that nests it, the sidebar/wordmark/icons, `player.tsx` (the one click-to-play/pause stage shell), and the `useArticulation`/`usePlayback`/`useVoice` hooks. `voice.ts` is the only place `window.speechSynthesis` is touched. `/debug` and each game stage render the same `Player` around their own children; `INICIO` renders a bare static `Face` with no `Player` — see [ui.md](ui.md)'s Player section. Takes data as props; does not reach into the pipeline itself.
 - `src/lib/<concern>/` — pure, framework-agnostic domain modules. Built: `lib/g2p/`, `lib/viseme/`, `lib/timing/`, `lib/render/`, `lib/mouth/`, `lib/words/`, `lib/speech/`. See `src/lib/README.md`.
 - Game rules are domain code, not UI: one `lib/games/<game>/` per game, with `src/app/` rendering it. Keeps a second game from forking the first game's screens. Built: `lib/games/adivina/` (round draw, level curve, round/answer state).

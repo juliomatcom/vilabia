@@ -155,6 +155,7 @@ export const Debugger = () => {
             {face ? (
               <Face
                 shape={shape}
+                alive
                 speaking={playing}
                 label={label}
                 className="mx-auto w-full max-w-sm"

@@ -60,7 +60,7 @@
 
 ## What breaks it
 
-- Autoplay policy: Safari refuses to speak before a user gesture. INICIO's autoplay demo therefore plays silently and speaks on the first click.
+- Autoplay policy: Safari refuses to speak before a user gesture. Every voiced player starts from a click, so the first utterance is always gesture-backed.
 - Chrome drops an utterance queued in the same task as `cancel()`. `browserSpeaker` defers the `speak` call by one task.
 - `speechSynthesis` is absent in some environments (jsdom included). `browserSpeaker()` degrades to `SILENT_SPEAKER`, and `useVoice` reports `supported: false`.
 - A `Speaker` implementation must return a stable array from `voices()`. `useSyncExternalStore` loops forever on a fresh array per call.

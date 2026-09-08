@@ -74,13 +74,13 @@ const usePointer = (ref: RefObject<SVGSVGElement | null>, enabled: boolean): Poi
   return pointer;
 };
 
-const Eye = ({ cx, look }: { cx: number; look: Point }) => {
+const Eye = ({ cx, look, blink }: { cx: number; look: Point; blink: boolean }) => {
   const clipId = useId();
   const half = 21;
   const lid = `M${cx - half} ${EYE_Y} Q${cx} ${EYE_Y - 16} ${cx + half} ${EYE_Y} Q${cx} ${EYE_Y + 13} ${cx - half} ${EYE_Y} Z`;
 
   return (
-    <g className="vilabia-eye">
+    <g className={blink ? 'vilabia-eye' : undefined}>
       <defs>
         <clipPath id={clipId}>
           <path d={lid} />
@@ -119,19 +119,23 @@ const Eye = ({ cx, look }: { cx: number; look: Point }) => {
 
 export const Face = ({
   shape,
+  alive = false,
   speaking = false,
   label,
   className,
 }: {
   shape: MouthShape;
+  /** Idle liveliness: blink and pointer-follow gaze. Only an active game turns it on. */
+  alive?: boolean;
   speaking?: boolean;
   label?: string;
   className?: string;
 }) => {
   const id = useId();
   const svgRef = useRef<SVGSVGElement>(null);
-  const pointer = usePointer(svgRef, !speaking);
-  const gaze = speaking ? undefined : pointer;
+  const idle = alive && !speaking;
+  const pointer = usePointer(svgRef, idle);
+  const gaze = idle ? pointer : undefined;
   const skinId = `${id}-skin`;
   const hairId = `${id}-hair`;
   const cheekId = `${id}-cheek`;
@@ -145,10 +149,12 @@ export const Face = ({
       className={className ?? 'h-full w-full'}
       {...(label === undefined ? { 'aria-hidden': true } : { role: 'img', 'aria-label': label })}
     >
-      <style>{`
-        @keyframes vilabia-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.06); } }
-        .vilabia-eye { animation: vilabia-blink 6.8s infinite; transform-box: fill-box; transform-origin: center; }
-      `}</style>
+      {alive && (
+        <style>{`
+          @keyframes vilabia-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.06); } }
+          .vilabia-eye { animation: vilabia-blink 6.8s infinite; transform-box: fill-box; transform-origin: center; }
+        `}</style>
+      )}
 
       <defs>
         <radialGradient id={skinId} cx="50%" cy="34%" r="66%">
@@ -323,8 +329,8 @@ export const Face = ({
       <path d="M191 189 C177 176 158 176 142 189 C158 183 177 184 191 195 Z" fill={BROW} />
       <path d="M209 189 C223 176 242 176 258 189 C242 183 223 184 209 195 Z" fill={BROW} />
 
-      <Eye cx={167} look={gazeFrom(gaze, 167)} />
-      <Eye cx={233} look={gazeFrom(gaze, 233)} />
+      <Eye cx={167} look={gazeFrom(gaze, 167)} blink={alive} />
+      <Eye cx={233} look={gazeFrom(gaze, 233)} blink={alive} />
 
       <path
         d="M194 230 C191 244 190 256 193 264"

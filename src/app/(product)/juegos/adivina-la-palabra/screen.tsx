@@ -86,6 +86,7 @@ export const AdivinaScreen = () => {
             <div className="overflow-hidden rounded-4xl bg-surface p-6 shadow-sm">
               <Face
                 shape={articulation.shape}
+                alive
                 speaking={articulation.playing}
                 label={articulation.label}
                 className="mx-auto h-72 w-auto"

@@ -1,6 +1,9 @@
 export const MIN_LEVEL = 1;
 export const MAX_LEVEL = 25;
 
+/** `DIFICULTAD` offset bounds. The voice plays up to Media and is off at `hardest` (Difícil). */
+export const DIFFICULTY_RANGE = { easiest: -5, hardest: 5 } as const;
+
 const lerp = (from: number, to: number, t: number): number => from + (to - from) * t;
 
 export const clampLevel = (level: number): number =>

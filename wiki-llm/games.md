@@ -80,13 +80,13 @@
 - Fácil pairs visually antagonistic groups: `BILABIAL` against `VELAR`, `bala` / `cala`. Extreme visual difference, suitable for children.
 - Difícil pairs inside one viseme row: `mata` / `pata` / `bata`.
 - Prohibit `DIFICULTAD` from pushing a sub-25 level onto pure homophenes. The level 25 exemption is not transferable — `drawRound` clamps the offset level to 1–25 before deciding whether homophenes are allowed.
-- OPEN: whether audio is available as a hint at low difficulty.
+- `DIFICULTAD` also gates the voice: audible at Fácil and Media, silent at Difícil (`offset >= DIFFICULTY_RANGE.hardest` → `voice.enabled: false`). A fade was the intent but Chrome renders any fractional utterance volume as silence, so it is on/off, not a dial. Audio is a permanent affordance up to Media; at Difícil the mouth carries the round. No second voice-only control; the player's mute is the only manual switch.
 
 ## Audio
 
 Two jobs only. Both may use the network in the MVP — decided, do not re-litigate.
 
-- Speak the word — the avatar's voice, replayable. Web Speech `speechSynthesis` with an `es-*` voice. No asset, no build step.
+- Speak the word — built. The avatar's voice, replayable, on by default; `speechSynthesis` through `useArticulation`'s `voice` option. `VELOCIDAD` reaches it through the timeline; `DIFICULTAD` gates it off at Difícil. Mute is the player icon. See [voice.md](voice.md).
 - Hear the answer — `HABLAR PALABRA` transcribes the learner's speech and auto-selects the matching card. Web Speech `SpeechRecognition` (`webkitSpeechRecognition` prefix). Sends audio to a vendor server in Chrome; acceptable for MVP.
 - Recognition is a closed 4-word choice, not open dictation. Match the transcript against the four card labels: lowercase, strip accents, then nearest-match. Reject if no card is close.
 - Set `lang` from the dialect setting: `es-ES` by default, `es-419` under seseo, so both voice and recogniser match the visemes on screen.

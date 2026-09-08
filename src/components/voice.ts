@@ -113,6 +113,47 @@ const forgetStored = () => {
   }
 };
 
+const MUTE_KEY = 'vilabia.voice.muted';
+
+const muteState = { value: undefined as boolean | undefined };
+const muteListeners = new Set<() => void>();
+
+const readMuted = (): boolean => {
+  try {
+    return localStorage.getItem(MUTE_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
+
+const getMuted = (): boolean => {
+  muteState.value ??= readMuted();
+  return muteState.value;
+};
+
+const subscribeMuted = (listener: () => void): (() => void) => {
+  muteListeners.add(listener);
+  return () => {
+    muteListeners.delete(listener);
+  };
+};
+
+/** One app-wide voice mute, shared by every `Player`, persisted per device, unmuted by default. */
+export const setMuted = (value: boolean) => {
+  muteState.value = value;
+  try {
+    localStorage.setItem(MUTE_KEY, value ? '1' : '0');
+  } catch {
+    // no persistence in private mode; muteState carries it for the session
+  }
+  muteListeners.forEach((listener) => listener());
+};
+
+export const useMuted = (): readonly [boolean, (value: boolean) => void] => [
+  useSyncExternalStore(subscribeMuted, getMuted, () => false),
+  setMuted,
+];
+
 export const SILENT_SPEAKER: Speaker = {
   supported: false,
   voices: () => NO_VOICES,

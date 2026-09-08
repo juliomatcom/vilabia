@@ -63,11 +63,6 @@ export type Pace = {
   readonly overheadMs: number;
 };
 
-export type DifficultyRange = {
-  readonly easiest: number;
-  readonly hardest: number;
-};
-
 const SPANISH = 'es';
 
 const FEMALE_NAMES: readonly string[] = [
@@ -223,6 +218,3 @@ export const fitPace = (
   const fitted = { syllablesPerSecond: 1000 / slope, overheadMs: meanY - slope * meanX };
   return plausible(fitted) ? fitted : fallback;
 };
-
-export const volumeFor = (difficulty: number, { easiest, hardest }: DifficultyRange): number =>
-  easiest === hardest ? 1 : clamp(1 - (difficulty - easiest) / (hardest - easiest), 0, 1);

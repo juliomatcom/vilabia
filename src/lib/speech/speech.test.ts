@@ -10,7 +10,6 @@ import {
   pickVoice,
   rateFor,
   spanishVoices,
-  volumeFor,
   type VoiceInfo,
 } from '.';
 
@@ -209,26 +208,5 @@ describe('fitPace', () => {
       { syllables: 0, rate: 1, measuredMs: 0 },
     ];
     expect(fitPace(samples, fallback)?.syllablesPerSecond).toBeCloseTo(6.12, 2);
-  });
-});
-
-describe('volumeFor', () => {
-  const range = { easiest: -5, hardest: 5 };
-
-  it('is full at the easy end', () => {
-    expect(volumeFor(-5, range)).toBe(1);
-  });
-
-  it('is silent at the hard end', () => {
-    expect(volumeFor(5, range)).toBe(0);
-  });
-
-  it('fades linearly in between', () => {
-    expect(volumeFor(0, range)).toBeCloseTo(0.5, 5);
-  });
-
-  it('clamps outside the range', () => {
-    expect(volumeFor(-99, range)).toBe(1);
-    expect(volumeFor(99, range)).toBe(0);
   });
 });

@@ -11,9 +11,10 @@ import {
   setDifficultyOffset,
   type GameState,
 } from '@/lib/games/adivina/game';
-import { levelExaggeration } from '@/lib/games/adivina/level';
+import { DIFFICULTY_RANGE, levelExaggeration } from '@/lib/games/adivina/level';
 import { SMILE_SHAPE } from '@/lib/mouth';
 import { Player } from '@/components/player';
+import { useMuted } from '@/components/voice';
 import { SettingsPanel } from './settings-panel';
 import { WordCard, type CardState } from './word-card';
 
@@ -57,10 +58,16 @@ export const AdivinaScreen = () => {
     setVelocidad(NATURAL_SPEED);
   }
 
+  const [muted, setMuted] = useMuted();
+  // Fractional utterance volume is silent in Chrome, so DIFICULTAD gates the voice rather
+  // than fading it: audible up to Media, off at Difícil.
+  const voiceOff = muted || game.difficultyOffset >= DIFFICULTY_RANGE.hardest;
+
   const articulation = useArticulation(game.round.target, {
     speed: velocidad,
     exaggeration: levelExaggeration(game.level),
     idleShape: SMILE_SHAPE,
+    voice: { enabled: !voiceOff },
   });
 
   if (roundChanged) articulation.reset();
@@ -82,6 +89,10 @@ export const AdivinaScreen = () => {
           <Player
             playing={articulation.playing}
             onToggle={() => (articulation.playing ? articulation.pause() : articulation.play())}
+            silenced={articulation.silenced}
+            silencedLabel="Ahora mismo no hay voz para esta palabra"
+            muted={muted}
+            onMuteToggle={articulation.voice.supported ? () => setMuted(!muted) : undefined}
           >
             <div className="overflow-hidden rounded-4xl bg-surface p-6 shadow-sm">
               <Face

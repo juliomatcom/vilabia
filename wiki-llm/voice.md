@@ -12,9 +12,17 @@
 
 ## Modules
 
-- `src/lib/speech/` — pure policy. No DOM, no React. `langFor`, `pickVoice`, `spanishVoices`, `rateFor`, `calibrate`, `volumeFor`; constants in `rates.ts`.
+- `src/lib/speech/` — pure policy. No DOM, no React. `langFor`, `pickVoice`, `spanishVoices`, `rateFor`, `calibrate`, `canFit`, `fitPace`; constants in `rates.ts`.
 - `src/components/voice.ts` — the imperative edge. `browserSpeaker()` wraps `window.speechSynthesis` behind the `Speaker` port; `useVoices` subscribes to it; `useVoice` turns an utterance request into a spoken one. Options: `gender`, `name`, `volume`, `pitch`, `rate`, `syllablesPerSecond`.
 - `src/lib/timing`'s `speechSpan(timeline)` gives the span the voice has to fill: the clip minus its lead-in and tail rest.
+
+## Mute
+
+- `useMuted()` in `src/components/voice.ts` — one app-wide store over `useSyncExternalStore`, persisted to `localStorage` (`vilabia.voice.muted`), unmuted by default. Returns `[muted, setMuted]`; `setMuted` is also a bare export.
+- A voiced caller folds `muted` into `voice.enabled` (the game: `enabled: !muted && difficulty < Difícil`). Muted takes the silent path immediately — no utterance, no start-event wait — and clears `silenced`, since nothing was asked of the voice.
+- `Player` renders the toggle top-right when the caller passes `onMuteToggle`, mirroring the play icon, visible while playing. `SoundIcon` unmuted, `MuteIcon` when `muted` or `silenced`. Labels `Silenciar` / `Activar sonido`, `aria-pressed` on the state.
+- The caller hides the toggle where `speechSynthesis` is absent (passes no `onMuteToggle`); `Player` then falls back to the standalone `silenced` indicator.
+- No mute surface outside the player icon — `AJUSTES` does not carry one.
 
 ## Choosing a voice
 
@@ -62,6 +70,7 @@
 
 - Autoplay policy: Safari refuses to speak before a user gesture. Every voiced player starts from a click, so the first utterance is always gesture-backed.
 - Chrome drops an utterance queued in the same task as `cancel()`. `browserSpeaker` defers the `speak` call by one task.
+- Chrome renders any `utterance.volume` below ~1 as silence, not a quieter voice. Treat volume as on/off only: callers that want a quieter voice cannot have one, and `DIFICULTAD` gates the game's voice instead of fading it. `/debug`'s volume slider inherits the same limitation.
 - `speechSynthesis` is absent in some environments (jsdom included). `browserSpeaker()` degrades to `SILENT_SPEAKER`, and `useVoice` reports `supported: false`.
 - A `Speaker` implementation must return a stable array from `voices()`. `useSyncExternalStore` loops forever on a fresh array per call.
 - Voice quality is the platform's, not ours. A network voice can lag by hundreds of milliseconds before `start`; prefer local voices, which is what the ranking does.

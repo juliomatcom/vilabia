@@ -1,6 +1,13 @@
 import { act, renderHook } from '@testing-library/react';
 import { CALIBRATION_WORDS, rateFor, type VoiceInfo } from '@/lib/speech';
-import { SILENT_SPEAKER, useVoice, type SpeakRequest, type Speaker } from './voice';
+import {
+  SILENT_SPEAKER,
+  setMuted,
+  useMuted,
+  useVoice,
+  type SpeakRequest,
+  type Speaker,
+} from './voice';
 
 const MONICA: VoiceInfo = { name: 'Mónica', lang: 'es-ES', localService: true };
 const SAMANTHA: VoiceInfo = { name: 'Samantha', lang: 'en-US', localService: true };
@@ -190,5 +197,37 @@ describe('useVoice', () => {
     act(() => result.current.forget());
 
     expect(result.current.pace).toBeUndefined();
+  });
+});
+
+describe('useMuted', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    setMuted(false);
+    localStorage.clear();
+  });
+
+  it('starts unmuted', () => {
+    const { result } = renderHook(() => useMuted());
+
+    expect(result.current[0]).toBe(false);
+  });
+
+  it('shares one value across every reader', () => {
+    const a = renderHook(() => useMuted());
+    const b = renderHook(() => useMuted());
+
+    act(() => a.result.current[1](true));
+
+    expect(a.result.current[0]).toBe(true);
+    expect(b.result.current[0]).toBe(true);
+  });
+
+  it('persists the choice for the next session', () => {
+    const { result } = renderHook(() => useMuted());
+
+    act(() => result.current[1](true));
+
+    expect(localStorage.getItem('vilabia.voice.muted')).toBe('1');
   });
 });

@@ -1,13 +1,15 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { MuteIcon, PlayIcon } from './icons';
+import { MuteIcon, PlayIcon, SoundIcon } from './icons';
 
 export const Player = ({
   playing,
   onToggle,
   silenced = false,
   silencedLabel = 'Sin voz',
+  muted,
+  onMuteToggle,
   children,
 }: {
   readonly playing: boolean;
@@ -15,6 +17,10 @@ export const Player = ({
   /** The avatar articulates without sound. Shown as a struck-through speaker. */
   readonly silenced?: boolean;
   readonly silencedLabel?: string;
+  /** Current app-wide mute. Omit `onMuteToggle` to hide the control entirely. */
+  readonly muted?: boolean;
+  /** Present means the learner can mute; absent hides the toggle (no `speechSynthesis`). */
+  readonly onMuteToggle?: () => void;
   readonly children: ReactNode;
 }) => (
   <div className="relative">
@@ -34,14 +40,31 @@ export const Player = ({
         <PlayIcon className="text-brand h-6 w-6 translate-x-0.5" />
       </span>
     </button>
-    {silenced && (
-      <span
-        title={silencedLabel}
-        className="text-ink-soft pointer-events-none absolute top-4 right-4 flex h-11 w-11 items-center justify-center rounded-full bg-white/70 shadow-md"
+    {onMuteToggle !== undefined ? (
+      <button
+        type="button"
+        onClick={onMuteToggle}
+        aria-pressed={muted}
+        aria-label={muted ? 'Activar sonido' : 'Silenciar'}
+        title={silenced && !muted ? silencedLabel : undefined}
+        className="border-brand absolute top-4 right-4 flex h-14 w-14 cursor-pointer items-center justify-center rounded-full border-4 bg-white/70 shadow-md"
       >
-        <MuteIcon className="h-5 w-5" />
-        <span className="sr-only">{silencedLabel}</span>
-      </span>
+        {muted || silenced ? (
+          <MuteIcon className="text-ink-soft h-6 w-6" />
+        ) : (
+          <SoundIcon className="text-brand h-6 w-6" />
+        )}
+      </button>
+    ) : (
+      silenced && (
+        <span
+          title={silencedLabel}
+          className="text-ink-soft pointer-events-none absolute top-4 right-4 flex h-11 w-11 items-center justify-center rounded-full bg-white/70 shadow-md"
+        >
+          <MuteIcon className="h-5 w-5" />
+          <span className="sr-only">{silencedLabel}</span>
+        </span>
+      )
     )}
   </div>
 );

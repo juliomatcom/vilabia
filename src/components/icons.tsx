@@ -128,6 +128,18 @@ export const CopyIcon = ({ className }: IconProps) => (
   </svg>
 );
 
+export const SoundIcon = ({ className }: IconProps) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className ?? base} aria-hidden="true">
+    <path
+      d="M4 9h3l4-3.5v13L7 15H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
 export const MuteIcon = ({ className }: IconProps) => (
   <svg viewBox="0 0 24 24" fill="none" className={className ?? base} aria-hidden="true">
     <path

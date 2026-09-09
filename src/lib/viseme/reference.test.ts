@@ -1,13 +1,24 @@
 import { PHONEMES } from '@/lib/g2p';
 import { VISEMES, visemeOf } from './index';
-import { VISEME_LETTERS, VISEME_MOUTH, VISEME_EXAMPLE, soundsFor } from './reference';
+import {
+  VISEME_NAME_ES,
+  VISEME_LETTERS,
+  VISEME_MOUTH,
+  VISEME_EXAMPLE,
+  soundsFor,
+} from './reference';
 
 describe('viseme reference', () => {
   it('describes every code in the inventory', () => {
     VISEMES.forEach((viseme) => {
       expect(VISEME_LETTERS[viseme]).toBeDefined();
       expect(VISEME_MOUTH[viseme].length).toBeGreaterThan(0);
+      expect(VISEME_NAME_ES[viseme].length).toBeGreaterThan(0);
     });
+  });
+
+  it('names REST in Spanish', () => {
+    expect(VISEME_NAME_ES.REST).toBe('Reposo');
   });
 
   it('gives letters and a worked example to every code except REST', () => {

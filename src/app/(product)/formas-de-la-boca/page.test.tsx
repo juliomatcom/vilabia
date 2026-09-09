@@ -11,7 +11,7 @@ describe('Formas de la boca', () => {
 
   it('teaches the bilabial homophenes and links to the game', () => {
     render(<FormasDeLaBoca />);
-    expect(screen.getByRole('rowheader', { name: 'BILABIAL' })).toBeInTheDocument();
+    expect(screen.getByRole('rowheader', { name: 'Bilabial' })).toBeInTheDocument();
     expect(screen.getByText(/«pala», «bala» y «mala»/i)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /practicar con el juego/i })).toHaveAttribute(
       'href',

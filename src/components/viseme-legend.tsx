@@ -1,4 +1,11 @@
-import { VISEMES, VISEME_LETTERS, VISEME_MOUTH, VISEME_EXAMPLE, soundsFor } from '@/lib/viseme';
+import {
+  VISEMES,
+  VISEME_NAME_ES,
+  VISEME_LETTERS,
+  VISEME_MOUTH,
+  VISEME_EXAMPLE,
+  soundsFor,
+} from '@/lib/viseme';
 import { SHAPES } from '@/lib/mouth';
 import { ParametricMouth } from './parametric-mouth';
 
@@ -43,11 +50,8 @@ export const VisemeLegend = ({ className }: { readonly className?: string }) => 
                   <ParametricMouth shape={SHAPES[viseme]} className="h-12 w-16" />
                 </span>
               </td>
-              <th
-                scope="row"
-                className={`${CELL} font-mono text-xs font-semibold whitespace-nowrap`}
-              >
-                {viseme}
+              <th scope="row" className={`${CELL} font-semibold whitespace-nowrap`}>
+                {VISEME_NAME_ES[viseme]}
               </th>
               <td className={CELL}>
                 <span className="flex flex-wrap gap-1">

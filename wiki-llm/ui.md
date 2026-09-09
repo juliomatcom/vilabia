@@ -105,7 +105,7 @@ Top to bottom inside the main column:
 
 - `src/app/(product)/formas-de-la-boca/page.tsx` — public, indexed, server component. SEO `metadata` + a `LearningResource` JSON-LD block. Own left-aligned `h1` (like `/`), not `ScreenTitle`. In the sitemap.
 - Beginner reference for the fourteen visemes. Top to bottom: `h1` + subcopy; "Qué lees cuando lees los labios" (`--color-surface` card); "Las catorce formas" (`--color-surface` card holding the shared legend); "Las que se confunden de serie" (`--color-surface` card, a `<dl>` of `--color-panel` rows: p·b·m, r·rr, velars, s·z); "Cómo practicar esto" (`--color-hero` card, ordered list + a `--color-brand` pill to `/juegos`).
-- The fourteen-row table is `src/components/viseme-legend.tsx` (`VisemeLegend`) — the ONE implementation, also rendered on `/debug` inside its `<details>`. Columns: mouth (`ParametricMouth` on `SHAPES[viseme]`), code, letters (chips), sounds (`/IPA/`), example word, description. Styling rides `currentColor` so it sits on either surface. Data is `src/lib/viseme/reference.ts` — see [visemes.md](visemes.md).
+- The fourteen-row table is `src/components/viseme-legend.tsx` (`VisemeLegend`) — the ONE implementation, also rendered on `/debug` inside its `<details>`. Columns: mouth (`ParametricMouth` on `SHAPES[viseme]`), Spanish name (`VISEME_NAME_ES`, not the code), letters (chips), sounds (`/IPA/`), example word, description. All Spanish. Styling rides `currentColor` so it sits on either surface. Data is `src/lib/viseme/reference.ts` — see [visemes.md](visemes.md).
 
 ## JUEGOS portal anatomy
 

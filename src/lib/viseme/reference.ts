@@ -1,6 +1,24 @@
 import { PHONEMES } from '@/lib/g2p';
 import { VISEME_OF, type Viseme } from './inventory';
 
+/** Spanish display name for each viseme code. The code stays the internal id. */
+export const VISEME_NAME_ES: Readonly<Record<Viseme, string>> = {
+  REST: 'Reposo',
+  BILABIAL: 'Bilabial',
+  LABIODENTAL: 'Labiodental',
+  INTERDENTAL: 'Interdental',
+  DENTAL: 'Dental',
+  SIBILANT: 'Sibilante',
+  POSTALVEOLAR: 'Postalveolar',
+  PALATAL: 'Palatal',
+  VELAR: 'Velar',
+  A: 'A',
+  E: 'E',
+  I: 'I',
+  O: 'O',
+  U: 'U',
+};
+
 /** Written letters that most often produce each shape. Peninsular spelling. */
 export const VISEME_LETTERS: Readonly<Record<Viseme, readonly string[]>> = {
   REST: [],

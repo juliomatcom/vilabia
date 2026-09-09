@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { VoiceWarmup } from '@/components/voice';
 import './globals.css';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://vilabia.com';
@@ -54,7 +55,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="es" className="h-full antialiased">
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <VoiceWarmup />
+        {children}
+      </body>
     </html>
   );
 }

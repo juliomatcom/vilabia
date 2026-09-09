@@ -1,10 +1,12 @@
 import { act, renderHook } from '@testing-library/react';
-import { CALIBRATION_WORDS, rateFor, type VoiceInfo } from '@/lib/speech';
+import { CALIBRATION_WORDS, MEASURE_TIMEOUT_MS, rateFor, type VoiceInfo } from '@/lib/speech';
 import {
   SILENT_SPEAKER,
+  forgetVoices,
   setMuted,
   useMuted,
   useVoice,
+  useVoiceWarmup,
   type SpeakRequest,
   type Speaker,
 } from './voice';
@@ -15,23 +17,36 @@ const SPANISH: readonly VoiceInfo[] = [MONICA];
 const ENGLISH: readonly VoiceInfo[] = [SAMANTHA];
 
 const FLO = { syllablesPerSecond: 6.12, overheadMs: 328 };
+const PACE_KEY = 'vilabia.voice.pace';
 const PALA = { text: 'pala', syllables: 2, targetMs: 490 };
 
+/** Like the engine: one utterance at a time, and cancel() ends whatever is speaking. */
 const fakeSpeaker = (voices = SPANISH) => {
   const spoken: SpeakRequest[] = [];
   const cancels = { count: 0 };
+  const live = { request: undefined as SpeakRequest | undefined };
+  const refuse = { until: 0 };
   const speaker: Speaker = {
     supported: true,
     voices: () => voices,
     subscribe: () => () => {},
     speak: (request) => {
       spoken.push(request);
+      // Refused for want of a user gesture: an error, so `onEnd` with no `onStart`.
+      if (spoken.length <= refuse.until) {
+        request.onEnd();
+        return;
+      }
+      live.request = request;
     },
     cancel: () => {
       cancels.count += 1;
+      const cut = live.request;
+      live.request = undefined;
+      cut?.onEnd();
     },
   };
-  return { speaker, spoken, cancels, last: () => spoken[spoken.length - 1]! };
+  return { speaker, spoken, cancels, live, refuse, last: () => spoken[spoken.length - 1]! };
 };
 
 const syllablesOf = (text: string): number =>
@@ -55,10 +70,19 @@ const measured = (fake: ReturnType<typeof fakeSpeaker>, speak: () => boolean) =>
   CALIBRATION_WORDS.forEach(() => reply(fake.last()));
 };
 
+const countOf = (fake: ReturnType<typeof fakeSpeaker>, text: string): number =>
+  fake.spoken.filter((request) => request.text === text).length;
+
+/** What a voice reveals outlives the players that asked for it, so tests must reset it. */
+const freshApp = () => {
+  localStorage.clear();
+  forgetVoices();
+};
+
 describe('useVoice', () => {
   beforeEach(() => {
     jest.useFakeTimers();
-    localStorage.clear();
+    freshApp();
   });
   afterEach(() => jest.useRealTimers());
 
@@ -163,11 +187,57 @@ describe('useVoice', () => {
     const fake = fakeSpeaker();
     const { result } = renderHook(() => useVoice({ speaker: fake.speaker }));
 
-    result.current.speak(PALA);
+    act(() => {
+      result.current.speak(PALA);
+    });
     act(() => jest.advanceTimersByTime(200));
     act(() => fake.last().onStart());
 
     expect(result.current.latencyMs).toBe(200);
+  });
+
+  it('measures once however many times a clip asks for a voice it does not know', () => {
+    const fake = fakeSpeaker();
+    const { result } = renderHook(() => useVoice({ speaker: fake.speaker }));
+
+    act(() => {
+      result.current.speak(PALA);
+      result.current.speak(PALA);
+      result.current.speak(PALA);
+    });
+
+    expect(countOf(fake, CALIBRATION_WORDS[0]!.text)).toBe(1);
+  });
+
+  it('measures through a cancel, which has no sound of its own to cut', () => {
+    const fake = fakeSpeaker();
+    const { result } = renderHook(() => useVoice({ speaker: fake.speaker }));
+    act(() => {
+      result.current.speak(PALA);
+    });
+
+    act(() => result.current.cancel());
+    CALIBRATION_WORDS.forEach(() => reply(fake.last()));
+
+    expect(result.current.measuring).toBe(false);
+    expect(result.current.pace?.syllablesPerSecond).toBeCloseTo(FLO.syllablesPerSecond, 1);
+  });
+
+  it('gives up on a voice that never answers, instead of measuring for ever', () => {
+    const fake = fakeSpeaker();
+    const { result } = renderHook(() => useVoice({ speaker: fake.speaker }));
+    act(() => {
+      result.current.speak(PALA);
+    });
+    expect(result.current.measuring).toBe(true);
+
+    act(() => jest.advanceTimersByTime(MEASURE_TIMEOUT_MS));
+
+    expect(result.current.measuring).toBe(false);
+    act(() => {
+      result.current.speak(PALA);
+    });
+    expect(countOf(fake, CALIBRATION_WORDS[0]!.text)).toBe(2);
   });
 
   it('cancels through to the speaker', () => {
@@ -184,9 +254,20 @@ describe('useVoice', () => {
     const { result } = renderHook(() => useVoice({ speaker: fake.speaker }));
     measured(fake, () => result.current.speak(PALA));
 
-    const later = renderHook(() => useVoice({ speaker: fakeSpeaker().speaker }));
+    const stored = JSON.parse(localStorage.getItem(PACE_KEY) ?? '{}');
 
-    expect(later.result.current.pace?.syllablesPerSecond).toBeCloseTo(FLO.syllablesPerSecond, 1);
+    expect(stored[MONICA.name].syllablesPerSecond).toBeCloseTo(FLO.syllablesPerSecond, 1);
+  });
+
+  it('knows a voice another player measured, without measuring it again', () => {
+    const fake = fakeSpeaker();
+    const first = renderHook(() => useVoice({ speaker: fake.speaker }));
+    measured(fake, () => first.result.current.speak(PALA));
+
+    const second = renderHook(() => useVoice({ speaker: fake.speaker }));
+
+    expect(second.result.current.pace?.syllablesPerSecond).toBeCloseTo(FLO.syllablesPerSecond, 1);
+    expect(countOf(fake, CALIBRATION_WORDS[0]!.text)).toBe(1);
   });
 
   it('forgets a voice on request, since samples belong to one voice', () => {
@@ -200,12 +281,126 @@ describe('useVoice', () => {
   });
 });
 
-describe('useMuted', () => {
+describe('useVoiceWarmup', () => {
   beforeEach(() => {
-    localStorage.clear();
-    setMuted(false);
-    localStorage.clear();
+    jest.useFakeTimers();
+    freshApp();
   });
+  afterEach(() => jest.useRealTimers());
+
+  it('measures the voice as the app loads, before any clip is played', () => {
+    const fake = fakeSpeaker();
+
+    renderHook(() => useVoiceWarmup({ speaker: fake.speaker }));
+    CALIBRATION_WORDS.forEach(() => reply(fake.last()));
+
+    const { result } = renderHook(() => useVoice({ speaker: fake.speaker }));
+    expect(result.current.pace?.syllablesPerSecond).toBeCloseTo(FLO.syllablesPerSecond, 1);
+    expect(result.current.measuring).toBe(false);
+  });
+
+  it('speaks the very first clip a player asks for', () => {
+    const fake = fakeSpeaker();
+    renderHook(() => useVoiceWarmup({ speaker: fake.speaker }));
+    CALIBRATION_WORDS.forEach(() => reply(fake.last()));
+    const { result } = renderHook(() => useVoice({ speaker: fake.speaker }));
+
+    let spoke = false;
+    act(() => {
+      spoke = result.current.speak(PALA);
+    });
+
+    expect(spoke).toBe(true);
+    expect(fake.last().volume).toBe(1);
+  });
+
+  it('retries on the first gesture, for an engine that needs one', () => {
+    const fake = fakeSpeaker();
+    // Autoplay policy: with no gesture behind it, every utterance is refused outright.
+    fake.refuse.until = CALIBRATION_WORDS.length;
+
+    renderHook(() => useVoiceWarmup({ speaker: fake.speaker }));
+    expect(fake.spoken).toHaveLength(CALIBRATION_WORDS.length);
+
+    act(() => {
+      window.dispatchEvent(new Event('pointerdown'));
+    });
+    CALIBRATION_WORDS.forEach(() => reply(fake.last()));
+
+    const { result } = renderHook(() => useVoice({ speaker: fake.speaker }));
+    expect(result.current.pace?.syllablesPerSecond).toBeCloseTo(FLO.syllablesPerSecond, 1);
+  });
+
+  it('leaves a voice it already knows alone', () => {
+    const fake = fakeSpeaker();
+    const first = renderHook(() => useVoice({ speaker: fake.speaker }));
+    measured(fake, () => first.result.current.speak(PALA));
+
+    renderHook(() => useVoiceWarmup({ speaker: fake.speaker }));
+
+    expect(countOf(fake, CALIBRATION_WORDS[0]!.text)).toBe(1);
+  });
+
+  it('warms nothing up where there is no Spanish voice', () => {
+    const fake = fakeSpeaker(ENGLISH);
+
+    renderHook(() => useVoiceWarmup({ speaker: fake.speaker }));
+
+    expect(fake.spoken).toHaveLength(0);
+  });
+});
+
+describe('a page load', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    freshApp();
+  });
+  afterEach(() => jest.useRealTimers());
+
+  /** A reload keeps the device's storage and loses everything the module held. */
+  const reload = () => {
+    const stored = localStorage.getItem(PACE_KEY);
+    forgetVoices();
+    if (stored !== null) localStorage.setItem(PACE_KEY, stored);
+  };
+
+  it('reads back the voice measured before a reload, and measures nothing again', () => {
+    const before = fakeSpeaker();
+    const session = renderHook(() => useVoiceWarmup({ speaker: before.speaker }));
+    CALIBRATION_WORDS.forEach(() => reply(before.last()));
+
+    session.unmount();
+    reload();
+
+    const after = fakeSpeaker();
+    const { result } = renderHook(() => useVoice({ speaker: after.speaker }));
+    renderHook(() => useVoiceWarmup({ speaker: after.speaker }));
+    expect(result.current.pace?.syllablesPerSecond).toBeCloseTo(FLO.syllablesPerSecond, 1);
+    expect(after.spoken).toHaveLength(0);
+  });
+
+  it('speaks the first clip after a reload, with no gesture in between', () => {
+    const before = fakeSpeaker();
+    const session = renderHook(() => useVoiceWarmup({ speaker: before.speaker }));
+    CALIBRATION_WORDS.forEach(() => reply(before.last()));
+
+    session.unmount();
+    reload();
+
+    const after = fakeSpeaker();
+    const { result } = renderHook(() => useVoice({ speaker: after.speaker }));
+    let spoke = false;
+    act(() => {
+      spoke = result.current.speak(PALA);
+    });
+
+    expect(spoke).toBe(true);
+    expect(after.last().volume).toBe(1);
+  });
+});
+
+describe('useMuted', () => {
+  beforeEach(() => setMuted(false));
 
   it('starts unmuted', () => {
     const { result } = renderHook(() => useMuted());
@@ -223,11 +418,11 @@ describe('useMuted', () => {
     expect(b.result.current[0]).toBe(true);
   });
 
-  it('persists the choice for the next session', () => {
+  it('keeps nothing for the next session, so every load starts with sound', () => {
     const { result } = renderHook(() => useMuted());
 
     act(() => result.current[1](true));
 
-    expect(localStorage.getItem('vilabia.voice.muted')).toBe('1');
+    expect(Object.keys(localStorage)).not.toContain('vilabia.voice.muted');
   });
 });

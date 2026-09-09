@@ -1,26 +1,32 @@
 import { act, renderHook } from '@testing-library/react';
 import { CALIBRATION_WORDS, MOUTH_LEAD_MS, type VoiceInfo } from '@/lib/speech';
 import { useArticulation } from './articulation';
-import type { SpeakRequest, Speaker } from './voice';
+import { forgetVoices, type SpeakRequest, type Speaker } from './voice';
 
 const MONICA: VoiceInfo = { name: 'Mónica', lang: 'es-ES', localService: true };
 const VOICES: readonly VoiceInfo[] = [MONICA];
 
+/** Like the engine: one utterance at a time, and cancel() ends whatever is speaking. */
 const fakeSpeaker = () => {
   const spoken: SpeakRequest[] = [];
   const cancels = { count: 0 };
+  const live = { request: undefined as SpeakRequest | undefined };
   const speaker: Speaker = {
     supported: true,
     voices: () => VOICES,
     subscribe: () => () => {},
     speak: (request) => {
       spoken.push(request);
+      live.request = request;
     },
     cancel: () => {
       cancels.count += 1;
+      const cut = live.request;
+      live.request = undefined;
+      cut?.onEnd();
     },
   };
-  return { speaker, spoken, cancels, last: () => spoken[spoken.length - 1]! };
+  return { speaker, spoken, cancels, live, last: () => spoken[spoken.length - 1]! };
 };
 
 const FLO = { syllablesPerSecond: 6.12, overheadMs: 328 };
@@ -70,7 +76,9 @@ describe('useArticulation without a voice', () => {
 describe('useArticulation with a voice', () => {
   beforeEach(() => {
     jest.useFakeTimers();
+    // What a voice reveals outlives the players that asked for it, so tests must reset it.
     localStorage.clear();
+    forgetVoices();
   });
   afterEach(() => jest.useRealTimers());
 
@@ -95,6 +103,31 @@ describe('useArticulation with a voice', () => {
     expect(result.current.silenced).toBe(true);
     expect(result.current.playing).toBe(true);
     expect(fake.last().volume).toBe(0);
+  });
+
+  it('measures once for a clip of many words, not once per word', () => {
+    const fake = fakeSpeaker();
+    const { result } = voiced(fake.speaker, 'la pala roja');
+
+    act(() => result.current.play());
+    act(() => jest.advanceTimersByTime(result.current.totalMs));
+
+    const first = CALIBRATION_WORDS[0]!.text;
+    expect(fake.spoken.filter((request) => request.text === first)).toHaveLength(1);
+  });
+
+  it('costs a new voice one silent clip, not one per press', () => {
+    const fake = fakeSpeaker();
+    const { result } = voiced(fake.speaker);
+    act(() => result.current.play());
+    act(() => jest.advanceTimersByTime(result.current.wordSpans[0]!.startMs + 1));
+
+    // The learner presses play again before the pass has finished.
+    act(() => result.current.play());
+    CALIBRATION_WORDS.forEach(() => reply(fake.last()));
+
+    expect(result.current.voice.pace).toBeDefined();
+    expect(result.current.silenced).toBe(false);
   });
 
   it('gives the same clip the same rate on every press', () => {

@@ -1,9 +1,10 @@
 'use client';
 
-import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import {
   CALIBRATION_WORDS,
   MAX_LATENCY_MS,
+  MEASURE_TIMEOUT_MS,
   NEUTRAL_RATE,
   fitPace,
   pickVoice,
@@ -113,23 +114,58 @@ const forgetStored = () => {
   }
 };
 
-const MUTE_KEY = 'vilabia.voice.muted';
+/**
+ * What the app knows about the engine's voices. One store for the whole app, not one per
+ * player: the numbers belong to the engine, so a voice measured before any player mounted
+ * is already known when the first one does.
+ */
+export type VoiceKnowledge = {
+  readonly paces: Store;
+  /** What each voice takes between `speak()` and its first sound. */
+  readonly latencies: Readonly<Record<string, number>>;
+  /** A silent measuring pass is running; clips play without sound while it does. */
+  readonly measuring: boolean;
+};
 
-const muteState = { value: undefined as boolean | undefined };
+const UNKNOWN: VoiceKnowledge = { paces: {}, latencies: {}, measuring: false };
+
+const learned = { value: undefined as VoiceKnowledge | undefined };
+const voiceListeners = new Set<() => void>();
+
+const knowledge = (): VoiceKnowledge => (learned.value ??= { ...UNKNOWN, paces: readStore() });
+
+const publish = (next: VoiceKnowledge) => {
+  learned.value = next;
+  voiceListeners.forEach((listener) => listener());
+};
+
+const subscribeKnowledge = (listener: () => void): (() => void) => {
+  voiceListeners.add(listener);
+  return () => {
+    voiceListeners.delete(listener);
+  };
+};
+
+const learnPace = (name: string, pace: Pace) => {
+  writePace(name, pace);
+  publish({ ...knowledge(), paces: { ...knowledge().paces, [name]: pace } });
+};
+
+const learnLatency = (name: string, ms: number) => {
+  const latency = clampLatency(ms);
+  if (knowledge().latencies[name] === latency) return;
+  publish({ ...knowledge(), latencies: { ...knowledge().latencies, [name]: latency } });
+};
+
+const setMeasuring = (measuring: boolean) => {
+  if (knowledge().measuring === measuring) return;
+  publish({ ...knowledge(), measuring });
+};
+
+const muteState = { value: false };
 const muteListeners = new Set<() => void>();
 
-const readMuted = (): boolean => {
-  try {
-    return localStorage.getItem(MUTE_KEY) === '1';
-  } catch {
-    return false;
-  }
-};
-
-const getMuted = (): boolean => {
-  muteState.value ??= readMuted();
-  return muteState.value;
-};
+const getMuted = (): boolean => muteState.value;
 
 const subscribeMuted = (listener: () => void): (() => void) => {
   muteListeners.add(listener);
@@ -138,14 +174,10 @@ const subscribeMuted = (listener: () => void): (() => void) => {
   };
 };
 
-/** One app-wide voice mute, shared by every `Player`, persisted per device, unmuted by default. */
+/** One app-wide voice mute, shared by every `Player`. Deliberately not persisted: every load
+ * starts with sound on, so a mute cannot follow a learner into a session they forgot about. */
 export const setMuted = (value: boolean) => {
   muteState.value = value;
-  try {
-    localStorage.setItem(MUTE_KEY, value ? '1' : '0');
-  } catch {
-    // no persistence in private mode; muteState carries it for the session
-  }
   muteListeners.forEach((listener) => listener());
 };
 
@@ -235,6 +267,85 @@ export const browserSpeaker = (): Speaker => {
   return singleton.speaker;
 };
 
+const pass = {
+  id: 0,
+  running: false,
+  timer: undefined as ReturnType<typeof setTimeout> | undefined,
+};
+
+/** Closes the current pass, so anything it still has in flight lands on a stale id. */
+const endPass = () => {
+  clearTimeout(pass.timer);
+  pass.timer = undefined;
+  pass.running = false;
+  pass.id += 1;
+  setMeasuring(false);
+};
+
+/**
+ * One silent pass per voice, on two words of different lengths — the only way to tell a
+ * voice's pace from the fixed silence it wraps every utterance in. Measured once and then
+ * fixed: a rate that kept moving would make the same clip sound different on every press.
+ *
+ * Idempotent, and its state is module-level rather than a render value: a pass runs across
+ * timers and engine events, and a clip fires one `speak` per word from closures built
+ * before any state could have updated.
+ */
+export const measureVoice = (speaker: Speaker, voice: VoiceInfo) => {
+  if (pass.running || knowledge().paces[voice.name] !== undefined) return;
+  pass.running = true;
+  const id = pass.id;
+  setMeasuring(true);
+  const samples: Sample[] = [];
+  const next = (index: number) => {
+    if (pass.id !== id) return;
+    const word = CALIBRATION_WORDS[index];
+    if (word === undefined) {
+      const fitted = fitPace(samples, undefined);
+      endPass();
+      if (fitted !== undefined) learnPace(voice.name, fitted);
+      return;
+    }
+    const at = { requested: performance.now(), started: undefined as number | undefined };
+    clearTimeout(pass.timer);
+    // An engine that swallows an utterance fires neither start nor end; without this the
+    // voice would wait on it for the rest of the session and never speak.
+    pass.timer = setTimeout(endPass, MEASURE_TIMEOUT_MS);
+    speaker.speak({
+      text: word.text,
+      lang: voice.lang,
+      rate: NEUTRAL_RATE,
+      volume: 0,
+      voice,
+      onStart: () => {
+        if (pass.id !== id) return;
+        at.started = performance.now();
+        learnLatency(voice.name, at.started - at.requested);
+      },
+      onEnd: () => {
+        if (pass.id !== id) return;
+        if (at.started !== undefined)
+          samples.push({
+            syllables: word.syllables,
+            measuredMs: performance.now() - at.started,
+            rate: NEUTRAL_RATE,
+          });
+        next(index + 1);
+      },
+    });
+  };
+  next(0);
+};
+
+/** Drops what was learned about every voice, and any pass in flight with it. */
+export const forgetVoices = () => {
+  endPass();
+  forgetStored();
+  // Dropped, not emptied: the next read comes back through storage, as a fresh load would.
+  learned.value = undefined;
+  voiceListeners.forEach((listener) => listener());
+};
+
 export const useVoices = (speaker: Speaker = browserSpeaker()): readonly VoiceInfo[] =>
   useSyncExternalStore(speaker.subscribe, speaker.voices, () => NO_VOICES);
 
@@ -244,6 +355,48 @@ const useSupported = (speaker: Speaker): boolean =>
     () => speaker.supported,
     () => false,
   );
+
+export type WarmupOptions = {
+  readonly lang?: string;
+  readonly gender?: Gender;
+  readonly speaker?: Speaker;
+};
+
+/**
+ * Measures the default voice as the app loads, so the first clip a learner plays is already
+ * spoken. What a pass learns is the engine's, not a game's: one pass serves every screen,
+ * every word and every speed.
+ */
+export const useVoiceWarmup = ({
+  lang = 'es-ES',
+  gender = 'mujer',
+  speaker = browserSpeaker(),
+}: WarmupOptions = {}) => {
+  const available = useVoices(speaker);
+  const known = useSyncExternalStore(subscribeKnowledge, knowledge, () => UNKNOWN);
+  const voice = useMemo(() => pickVoice(available, { lang, gender }), [available, lang, gender]);
+  const measured = voice !== undefined && known.paces[voice.name] !== undefined;
+
+  useEffect(() => {
+    if (voice === undefined || measured) return;
+    measureVoice(speaker, voice);
+    // Autoplay policy rejects an utterance with no user activation behind it, so the first
+    // tap or key anywhere in the app retries what the load itself was not allowed to do.
+    const retry = () => measureVoice(speaker, voice);
+    window.addEventListener('pointerdown', retry);
+    window.addEventListener('keydown', retry);
+    return () => {
+      window.removeEventListener('pointerdown', retry);
+      window.removeEventListener('keydown', retry);
+    };
+  }, [voice, measured, speaker]);
+};
+
+/** Mount once, above the routes. Renders nothing; it only warms the voice up. */
+export const VoiceWarmup = (): null => {
+  useVoiceWarmup();
+  return null;
+};
 
 export const useVoice = ({
   enabled = true,
@@ -260,69 +413,19 @@ export const useVoice = ({
     () => pickVoice(available, { lang, name, gender }),
     [available, lang, name, gender],
   );
-  const [known, setKnown] = useState<Store>(readStore);
-  const [measuring, setMeasuring] = useState(false);
-  const [latencyMs, setLatencyMs] = useState(0);
+  const known = useSyncExternalStore(subscribeKnowledge, knowledge, () => UNKNOWN);
   const startedAt = useRef<number | undefined>(undefined);
   const requestedAt = useRef(0);
 
-  const pace = selected === undefined ? undefined : known[selected.name];
+  const pace = selected === undefined ? undefined : known.paces[selected.name];
+  const latencyMs = selected === undefined ? 0 : (known.latencies[selected.name] ?? 0);
   const active = enabled && supported && volume > 0 && selected !== undefined;
-
-  /**
-   * One silent pass per voice, on two words of different lengths — the only way to tell a
-   * voice's pace from the fixed silence it wraps every utterance in. Measured once and
-   * then fixed: a rate that kept moving would make the same clip sound different on every
-   * press.
-   */
-  const measure = useCallback(
-    (voice: VoiceInfo) => {
-      setMeasuring(true);
-      const samples: Sample[] = [];
-      const next = (index: number) => {
-        const word = CALIBRATION_WORDS[index];
-        if (word === undefined) {
-          const fitted = fitPace(samples, undefined);
-          setMeasuring(false);
-          if (fitted !== undefined) {
-            setKnown((current) => ({ ...current, [voice.name]: fitted }));
-            writePace(voice.name, fitted);
-          }
-          return;
-        }
-        const at = { started: undefined as number | undefined };
-        requestedAt.current = performance.now();
-        speaker.speak({
-          text: word.text,
-          lang: voice.lang,
-          rate: NEUTRAL_RATE,
-          volume: 0,
-          voice,
-          onStart: () => {
-            at.started = performance.now();
-            setLatencyMs(clampLatency(at.started - requestedAt.current));
-          },
-          onEnd: () => {
-            if (at.started !== undefined)
-              samples.push({
-                syllables: word.syllables,
-                measuredMs: performance.now() - at.started,
-                rate: NEUTRAL_RATE,
-              });
-            next(index + 1);
-          },
-        });
-      };
-      next(0);
-    },
-    [speaker],
-  );
 
   const speak = useCallback(
     ({ text, syllables, targetMs }: Utterance): boolean => {
       if (!active || selected === undefined) return false;
       if (pace === undefined) {
-        if (!measuring) measure(selected);
+        measureVoice(speaker, selected);
         return false;
       }
       const rate = rateFor({ syllables, targetMs, pace });
@@ -336,7 +439,7 @@ export const useVoice = ({
         onStart: () => {
           const now = performance.now();
           startedAt.current = now;
-          setLatencyMs(clampLatency(now - requestedAt.current));
+          learnLatency(selected.name, now - requestedAt.current);
         },
         onEnd: () => {
           if (startedAt.current === undefined) return;
@@ -357,16 +460,14 @@ export const useVoice = ({
       });
       return true;
     },
-    [active, selected, pace, measuring, measure, volume, latencyMs, speaker, onMeasure],
+    [active, selected, pace, volume, latencyMs, speaker, onMeasure],
   );
-
-  const forget = useCallback(() => {
-    setKnown({});
-    forgetStored();
-  }, []);
 
   const cancel = useCallback(() => {
     startedAt.current = undefined;
+    // A measuring pass is silent and holds the only channel there is. Cutting it to stop a
+    // clip that is not being spoken would just cost the learner another silent one.
+    if (pass.running) return;
     speaker.cancel();
   }, [speaker]);
 
@@ -376,10 +477,10 @@ export const useVoice = ({
     selected,
     active,
     pace,
-    measuring,
+    measuring: known.measuring,
     latencyMs,
     speak,
     cancel,
-    forget,
+    forget: forgetVoices,
   };
 };

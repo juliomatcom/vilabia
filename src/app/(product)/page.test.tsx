@@ -14,4 +14,18 @@ describe('Home', () => {
       '/juegos',
     );
   });
+
+  it('explains why lipreading matters and answers common questions', () => {
+    render(<Home />);
+    expect(
+      screen.getByRole('heading', { name: /por qué leer los labios importa/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /preguntas frecuentes/i })).toBeInTheDocument();
+  });
+
+  it('emits FAQ structured data', () => {
+    const { container } = render(<Home />);
+    const ld = container.querySelector('script[type="application/ld+json"]');
+    expect(ld?.textContent).toContain('FAQPage');
+  });
 });

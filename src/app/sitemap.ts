@@ -4,11 +4,13 @@ import { GAMES } from '@/lib/games';
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://vilabia.com';
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  const lastModified = new Date();
   return [
-    { url: SITE_URL, changeFrequency: 'monthly', priority: 1 },
-    { url: `${SITE_URL}/juegos`, changeFrequency: 'monthly', priority: 0.8 },
+    { url: SITE_URL, lastModified, changeFrequency: 'monthly', priority: 1 },
+    { url: `${SITE_URL}/juegos`, lastModified, changeFrequency: 'monthly', priority: 0.8 },
     ...GAMES.map((game) => ({
       url: `${SITE_URL}/juegos/${game.slug}`,
+      lastModified,
       changeFrequency: 'weekly' as const,
       priority: 0.9,
     })),

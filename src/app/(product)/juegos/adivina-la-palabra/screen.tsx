@@ -14,6 +14,7 @@ import {
 import { DIFFICULTY_RANGE, levelExaggeration } from '@/lib/games/adivina/level';
 import { SMILE_SHAPE } from '@/lib/mouth';
 import { Player } from '@/components/player';
+import { Tip } from '@/components/tip';
 import { useMuted } from '@/components/voice';
 import { SettingsPanel } from './settings-panel';
 import { WordCard, type CardState } from './word-card';
@@ -46,6 +47,8 @@ export const AdivinaScreen = () => {
   const [seeded, setSeeded] = useState(false);
   const [trackedRound, setTrackedRound] = useState(game.round);
   const [velocidad, setVelocidad] = useState(NATURAL_SPEED);
+  // Cards stay locked until the learner has played the word at least once this round.
+  const [revealed, setRevealed] = useState(false);
 
   if (hasMounted && !seeded) {
     setSeeded(true);
@@ -56,6 +59,7 @@ export const AdivinaScreen = () => {
   if (roundChanged) {
     setTrackedRound(game.round);
     setVelocidad(NATURAL_SPEED);
+    setRevealed(false);
   }
 
   const [muted, setMuted] = useMuted();
@@ -84,11 +88,18 @@ export const AdivinaScreen = () => {
         ¡Adivina la palabra!
       </h1>
 
-      <div className="flex w-full items-start gap-6">
-        <div className="flex-1">
+      <div className="flex w-full flex-col items-start gap-6 lg:flex-row">
+        <div className="w-full lg:flex-1">
           <Player
             playing={articulation.playing}
-            onToggle={() => (articulation.playing ? articulation.pause() : articulation.play())}
+            onToggle={() => {
+              if (articulation.playing) {
+                articulation.pause();
+                return;
+              }
+              articulation.play();
+              setRevealed(true);
+            }}
             silenced={articulation.silenced}
             silencedLabel="Ahora mismo no hay voz para esta palabra"
             muted={muted}
@@ -100,18 +111,26 @@ export const AdivinaScreen = () => {
                 alive
                 speaking={articulation.playing}
                 label={articulation.label}
-                className="mx-auto h-72 w-auto"
+                className="mx-auto h-56 w-auto sm:h-72"
               />
             </div>
           </Player>
 
-          <div className="relative mt-8 flex items-start gap-4">
-            {game.round.options.map((word) => (
+          {!revealed && (
+            <p className="mt-6 text-center text-sm font-medium text-ink-soft" role="status">
+              Para elegir una palabra, primero escucha a la logopeda.
+            </p>
+          )}
+
+          <div className="relative mt-8 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+            {game.round.options.map((word, index) => (
               <WordCard
                 key={word}
                 word={word}
                 state={cardStateFor(game, word)}
-                disabled={game.phase !== 'playing'}
+                tint={index}
+                locked={!revealed}
+                disabled={game.phase !== 'playing' || !revealed}
                 onSelect={() => setGame((current) => answer(current, word))}
               />
             ))}
@@ -137,13 +156,18 @@ export const AdivinaScreen = () => {
 
       <button
         type="button"
-        className="mx-auto flex items-center gap-2 rounded-full bg-surface px-6 py-3 text-sm font-semibold text-ink shadow-sm"
+        disabled
+        aria-disabled="true"
+        title="Disponible próximamente"
+        className="mx-auto flex cursor-not-allowed items-center gap-2 rounded-full bg-surface px-6 py-3 text-sm font-semibold text-ink-soft/50 shadow-sm"
       >
         <MicIcon />
         Hablar palabra
       </button>
 
       <p className="mt-auto text-right text-sm font-semibold text-ink">Nivel: {game.level}</p>
+
+      <Tip>Prueba sin sonido con el modo mudo para incrementar la dificultad.</Tip>
     </div>
   );
 };

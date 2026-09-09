@@ -4,15 +4,19 @@ import { CheckIcon } from '@/components/icons';
 
 export type CardState = 'idle' | 'correct' | 'wrong';
 
+const IDLE_TILES = ['bg-tile', 'bg-card-2', 'bg-card-3', 'bg-card-4'] as const;
+
 export const WordCard = ({
   word,
   state,
+  tint,
   locked,
   disabled,
   onSelect,
 }: {
   readonly word: string;
   readonly state: CardState;
+  readonly tint: number;
   readonly locked: boolean;
   readonly disabled: boolean;
   readonly onSelect: () => void;
@@ -23,9 +27,17 @@ export const WordCard = ({
       : state === 'wrong'
         ? 'border-wrong-edge bg-wrong'
         : 'border-transparent bg-surface';
-  const tile = state === 'correct' ? 'bg-correct' : state === 'wrong' ? 'bg-wrong' : 'bg-tile';
+  const tile =
+    state === 'correct'
+      ? 'bg-correct'
+      : state === 'wrong'
+        ? 'bg-wrong'
+        : IDLE_TILES[tint % IDLE_TILES.length];
   const ink =
     state === 'correct' ? 'text-correct-ink' : state === 'wrong' ? 'text-wrong-ink' : 'text-ink';
+  // The correct card is lifted, not just recoloured — it reads as the answer even
+  // beside a green-ish idle tile.
+  const pop = state === 'correct' ? 'z-10 scale-[1.03] shadow-xl ring-4 ring-correct-edge/30' : '';
 
   return (
     <button
@@ -34,7 +46,7 @@ export const WordCard = ({
       disabled={disabled}
       className={`relative w-full rounded-3xl border-2 p-3 text-left shadow-md transition duration-200 enabled:cursor-pointer enabled:hover:-translate-y-0.5 enabled:hover:shadow-xl ${
         locked ? 'cursor-not-allowed opacity-55' : ''
-      } ${card}`}
+      } ${card} ${pop}`}
     >
       {state === 'correct' && (
         <span className="absolute -top-2 -right-2 flex h-7 w-7 items-center justify-center rounded-full bg-correct-edge text-white">
@@ -42,7 +54,9 @@ export const WordCard = ({
         </span>
       )}
       <span
-        className={`flex h-32 items-center justify-center rounded-2xl text-xl font-extrabold tracking-wide uppercase ${tile} ${ink}`}
+        className={`flex h-32 items-center justify-center rounded-2xl text-xl tracking-wide uppercase ${
+          state === 'correct' ? 'font-black' : 'font-extrabold'
+        } ${tile} ${ink}`}
       >
         {word}
       </span>

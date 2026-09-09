@@ -123,11 +123,12 @@ export const AdivinaScreen = () => {
           )}
 
           <div className="relative mt-8 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-            {game.round.options.map((word) => (
+            {game.round.options.map((word, index) => (
               <WordCard
                 key={word}
                 word={word}
                 state={cardStateFor(game, word)}
+                tint={index}
                 locked={!revealed}
                 disabled={game.phase !== 'playing' || !revealed}
                 onSelect={() => setGame((current) => answer(current, word))}

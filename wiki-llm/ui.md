@@ -19,29 +19,30 @@
 
 Sampled from the design reference. Values are decisions, not approximations of a screenshot. `src/app/globals.css` `@theme` is the only copy of the hex values — Tailwind derives a utility per token (`--color-brand` → `bg-brand`/`text-brand`/`border-brand`, etc.).
 
-| Token                  | Used for                                                                 |
-| :--------------------- | :----------------------------------------------------------------------- |
-| `--color-canvas`       | Page background behind the sidebar and every screen.                     |
-| `--color-surface`      | Sidebar, cards, stage frame, pills.                                      |
-| `--color-panel`        | Settings panel body.                                                     |
-| `--color-edge`         | Panel header band, hairlines, card borders.                              |
-| `--color-brand`        | Active nav pill, slider fill, play ring, focus ring.                     |
-| `--color-brand-deep`   | Hover and pressed states of `--color-brand`.                             |
-| `--color-ink`          | Primary text, icons, the wordmark.                                       |
-| `--color-ink-soft`     | Labels, slider legends, secondary text.                                  |
-| `--color-stage`        | Centre of the game stage's radial wash (behind the avatar).              |
-| `--color-stage-edge`   | Outer stop of that wash. Derived — a deeper `--color-stage`.             |
-| `--color-tile`         | Tile of every unanswered word card, and the `JUEGOS` card preview panel. |
-| `--color-correct`      | Fill of the correct card.                                                |
-| `--color-correct-edge` | Border and check badge of the correct card.                              |
-| `--color-correct-ink`  | Label of the correct card.                                               |
-| `--color-wrong`        | Fill of a wrong pick. Derived — absent from the design.                  |
-| `--color-wrong-edge`   | Border of a wrong pick. Derived.                                         |
-| `--color-wrong-ink`    | Label of a wrong pick. Derived.                                          |
-| `--color-hero`         | `INICIO` hero panel background.                                          |
+| Token                  | Used for                                                                  |
+| :--------------------- | :------------------------------------------------------------------------ |
+| `--color-canvas`       | Page background behind the sidebar and every screen.                      |
+| `--color-surface`      | Sidebar, cards, stage frame, pills.                                       |
+| `--color-panel`        | Settings panel body.                                                      |
+| `--color-edge`         | Panel header band, hairlines, card borders.                               |
+| `--color-brand`        | Active nav pill, slider fill, play ring, focus ring.                      |
+| `--color-brand-deep`   | Hover and pressed states of `--color-brand`.                              |
+| `--color-ink`          | Primary text, icons, the wordmark.                                        |
+| `--color-ink-soft`     | Labels, slider legends, secondary text.                                   |
+| `--color-stage`        | Centre of the game stage's radial wash (behind the avatar).               |
+| `--color-stage-edge`   | Outer stop of that wash. Derived — a deeper `--color-stage`.              |
+| `--color-tile`         | Tile of the 1st unanswered word card (also `JUEGOS` card preview panel).  |
+| `--color-card-2/3/4`   | Tiles of the 2nd–4th unanswered word cards, one light tint each. Derived. |
+| `--color-correct`      | Fill of the correct card.                                                 |
+| `--color-correct-edge` | Border, ring and check badge of the correct card.                         |
+| `--color-correct-ink`  | Label of the correct card.                                                |
+| `--color-wrong`        | Fill of a wrong pick. Derived — absent from the design.                   |
+| `--color-wrong-edge`   | Border of a wrong pick. Derived.                                          |
+| `--color-wrong-ink`    | Label of a wrong pick. Derived.                                           |
+| `--color-hero`         | `INICIO` hero panel background.                                           |
 
-- The three `wrong` tokens, `--color-hero` and `--color-stage-edge` are the invented colours. The design never shows a wrong answer, `--color-hero` is sampled from `Inicio.jpeg` by eye, and `--color-stage-edge` is a deeper `--color-stage` for the radial wash; Julio reviews them on first render.
-- The design gives every unanswered card the same warm `--color-tile`; only the correct card leaves it, so `--color-correct` green reads unambiguously as the answer. No per-card tint.
+- The three `wrong` tokens, `--color-hero`, `--color-stage-edge` and `--color-card-2/3/4` are the invented colours. The design never shows a wrong answer, `--color-hero` is sampled from `Inicio.jpeg` by eye, `--color-stage-edge` is a deeper `--color-stage` for the radial wash, and the `card` tints sit beside `--color-tile`; Julio reviews them on first render.
+- The four idle cards each take a tint by position (`--color-tile`, then `--color-card-2/3/4`). One tint is green-ish, so the correct card is not told apart by colour alone — it is also lifted (scale, ring, `shadow-xl`, `font-black` label). See the word card anatomy.
 - The logo `Mark` also uses a lip red (`#e2504d` / `#b23a3b` shadow) and a pale bubble fill (`#eaf6f6`), inlined in `wordmark.tsx` / `icon.svg`, not `@theme` tokens — from Julio's reference art, pending his review.
 
 ## Shell
@@ -137,10 +138,10 @@ Top to bottom inside the main column:
 
 ### Word card
 
-- White rounded card, drop shadow (`shadow-md`, `shadow-lg` on hover), no border when untouched.
-- Inside: a rounded tile panel filling the card, the word centered on it in uppercase. Every unanswered card uses `--color-tile` — no per-position tint.
+- White rounded card, drop shadow (`shadow-md`, `shadow-xl` and a small lift on hover), no border when untouched.
+- Inside: a rounded tile panel filling the card, the word centered on it in uppercase. Each of the four cards takes a different light tile tint by position (`--color-tile`, then `--color-card-2/3/4`).
 - Text only. The design's illustration sits above the word; there are no illustrations, so the word takes the whole panel. See [games.md](games.md).
-- Correct: card and panel go `--color-correct`, border `--color-correct-edge`, label `--color-correct-ink`, and a filled check badge sits on the top-right corner.
+- Correct: card and panel go `--color-correct`, border `--color-correct-edge`, label `--color-correct-ink` (`font-black`), a filled check badge on the top-right corner, and the card is lifted above its neighbours — `scale-[1.03]`, `ring-4 ring-correct-edge/30`, `shadow-xl`, `z-10`. Colour alone does not carry it: one idle tint is green-ish.
 - Wrong: the `wrong` tokens, no badge. Derived — see the palette note.
 - The card is the whole hit target, not the label.
 - Locked until the learner plays the word at least once this round: dimmed (`opacity-55`), `cursor-not-allowed`, not clickable. Once played, cards answer normally and show `cursor-pointer` on hover. Playing again is not required; re-rolling (Refresh) or a new round re-locks them.

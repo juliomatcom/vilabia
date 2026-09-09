@@ -5,6 +5,7 @@ export { VISEMES, VISEME_OF } from './inventory';
 export type { Viseme } from './inventory';
 export { visemeDistance } from './distance';
 export {
+  VISEME_DISPLAY_ORDER,
   VISEME_NAME_ES,
   VISEME_LETTERS,
   VISEME_MOUTH,

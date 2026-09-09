@@ -1,5 +1,5 @@
 import {
-  VISEMES,
+  VISEME_DISPLAY_ORDER,
   VISEME_NAME_ES,
   VISEME_LETTERS,
   VISEME_MOUTH,
@@ -41,7 +41,7 @@ export const VisemeLegend = ({ className }: { readonly className?: string }) => 
         </tr>
       </thead>
       <tbody>
-        {VISEMES.map((viseme) => {
+        {VISEME_DISPLAY_ORDER.map((viseme) => {
           const sounds = soundsFor(viseme);
           return (
             <tr key={viseme} className="border-b border-current/10">

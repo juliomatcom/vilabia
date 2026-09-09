@@ -1,6 +1,7 @@
 import { PHONEMES } from '@/lib/g2p';
 import { VISEMES, visemeOf } from './index';
 import {
+  VISEME_DISPLAY_ORDER,
   VISEME_NAME_ES,
   VISEME_LETTERS,
   VISEME_MOUTH,
@@ -19,6 +20,11 @@ describe('viseme reference', () => {
 
   it('names REST in Spanish', () => {
     expect(VISEME_NAME_ES.REST).toBe('Reposo');
+  });
+
+  it('orders the legend as reposo, then the five vowels, then consonants', () => {
+    expect([...VISEME_DISPLAY_ORDER].sort()).toEqual([...VISEMES].sort());
+    expect(VISEME_DISPLAY_ORDER.slice(0, 6)).toEqual(['REST', 'A', 'E', 'I', 'O', 'U']);
   });
 
   it('gives letters and a worked example to every code except REST', () => {

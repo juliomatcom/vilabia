@@ -1,6 +1,27 @@
 import { PHONEMES } from '@/lib/g2p';
 import { VISEME_OF, type Viseme } from './inventory';
 
+/**
+ * Reading order for the legend, not the canonical `VISEMES` order: silence first, then
+ * the five vowels (the easiest shapes to start on), then the consonants front to back.
+ */
+export const VISEME_DISPLAY_ORDER: readonly Viseme[] = [
+  'REST',
+  'A',
+  'E',
+  'I',
+  'O',
+  'U',
+  'BILABIAL',
+  'LABIODENTAL',
+  'INTERDENTAL',
+  'DENTAL',
+  'SIBILANT',
+  'POSTALVEOLAR',
+  'PALATAL',
+  'VELAR',
+];
+
 /** Spanish display name for each viseme code. The code stays the internal id. */
 export const VISEME_NAME_ES: Readonly<Record<Viseme, string>> = {
   REST: 'Reposo',

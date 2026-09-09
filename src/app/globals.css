@@ -21,6 +21,9 @@ html {
   --color-wrong-edge: #e08079;
   --color-wrong-ink: #8e2f27;
   --color-hero: #addddd;
+  --color-card-2: #cfe8f5;
+  --color-card-3: #d7f0d6;
+  --color-card-4: #fbe0d2;
 }
 
 body {

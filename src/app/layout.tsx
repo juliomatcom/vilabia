@@ -9,6 +9,7 @@ const DESCRIPTION =
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
   title: {
     default: 'Vilabia — Logopeda online: ejercicios de lectura labial gratis',
     template: `%s | ${SITE_NAME}`,
@@ -24,10 +25,15 @@ export const metadata: Metadata = {
     'entrenamiento auditivo',
     'pérdida auditiva',
     'hipoacusia',
+    'sordera',
     'terapia del habla online',
   ],
-  authors: [{ name: SITE_NAME }],
-  alternates: { canonical: '/' },
+  authors: [{ name: 'Julio César Martín', url: 'https://x.com/depre_cuba' }],
+  creator: 'Julio César Martín',
+  publisher: SITE_NAME,
+  category: 'education',
+  formatDetection: { telephone: false, email: false, address: false },
+  alternates: { canonical: '/', languages: { 'es-ES': '/' } },
   openGraph: {
     type: 'website',
     locale: 'es_ES',
@@ -37,13 +43,15 @@ export const metadata: Metadata = {
     url: SITE_URL,
   },
   twitter: {
-    card: 'summary',
+    card: 'summary_large_image',
     title: 'Vilabia — Logopeda online: ejercicios de lectura labial gratis',
     description: DESCRIPTION,
+    creator: '@depre_cuba',
   },
   robots: {
     index: true,
     follow: true,
+    googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
   },
 };
 
@@ -52,10 +60,39 @@ export const viewport: Viewport = {
   colorScheme: 'light',
 };
 
+const JSON_LD = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${SITE_URL}/#organization`,
+      name: SITE_NAME,
+      url: SITE_URL,
+      founder: {
+        '@type': 'Person',
+        name: 'Julio César Martín',
+        sameAs: 'https://x.com/depre_cuba',
+      },
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE_URL}/#website`,
+      name: SITE_NAME,
+      url: SITE_URL,
+      inLanguage: 'es-ES',
+      publisher: { '@id': `${SITE_URL}/#organization` },
+    },
+  ],
+};
+
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="es" className="h-full antialiased">
       <body className="min-h-full flex flex-col">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
+        />
         <VoiceWarmup />
         {children}
       </body>

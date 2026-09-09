@@ -28,7 +28,7 @@ export const Player = ({
       type="button"
       onClick={onToggle}
       aria-label={playing ? 'Pausar' : 'Reproducir'}
-      className="relative block min-h-72 w-full min-w-72 cursor-pointer text-left"
+      className="relative block min-h-72 w-full min-w-72 text-left"
     >
       {children}
       <span

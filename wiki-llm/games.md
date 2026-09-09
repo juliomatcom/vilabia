@@ -33,8 +33,8 @@
 ### Round loop
 
 1. Prompt `¡ADIVINA LA PALABRA!`; a target word and three distractors are drawn for the current level.
-2. The avatar articulates the target. Replay on demand via the play button.
-3. Learner answers by picking one of four illustrated cards, or by saying the word (`HABLAR PALABRA`). The cards are locked until the target has been played at least once this round — no guessing before watching.
+2. The avatar articulates the target. Replay on demand via the play button. The first round waits for that click ("primero escucha a la logopeda"); once the learner has played one round, every later round starts itself ~1s after it appears (a manual play inside that window cancels the autoplay).
+3. Learner answers by picking one of four illustrated cards, or by saying the word (`HABLAR PALABRA`). The cards are locked until the target has been played — by the learner or by autoplay — at least once this round; no guessing before watching.
 4. Correct card is marked; the round is scored and the level curve advances.
 5. Refresh re-draws four new words at the same level. It abandons the round: no score, no level change.
 

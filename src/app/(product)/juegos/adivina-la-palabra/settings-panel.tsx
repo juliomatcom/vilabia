@@ -14,7 +14,7 @@ export const SettingsPanel = ({
   readonly dificultad: number;
   readonly onDificultadChange: (value: number) => void;
 }) => (
-  <aside className="w-full shrink-0 overflow-hidden rounded-2xl bg-panel shadow-lg lg:mt-6 lg:w-64">
+  <aside className="w-full shrink-0 overflow-hidden rounded-2xl border border-edge bg-panel shadow-lg lg:mt-6 lg:w-64">
     <header className="bg-edge px-5 py-3 text-sm font-bold tracking-wide text-ink">
       CUSTOMIZAR MODELO
     </header>

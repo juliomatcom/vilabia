@@ -7,8 +7,10 @@ import {
   ChartIcon,
   CloseIcon,
   GamepadIcon,
+  GearIcon,
   HomeIcon,
   MenuIcon,
+  MouthIcon,
   UserIcon,
   type IconProps,
 } from './icons';
@@ -21,6 +23,7 @@ const NAV_ITEMS: readonly {
   readonly disabled?: boolean;
 }[] = [
   { href: '/', label: 'INICIO', Icon: HomeIcon },
+  { href: '/formas-de-la-boca', label: 'FORMAS', Icon: MouthIcon },
   { href: '/juegos', label: 'JUEGOS', Icon: GamepadIcon },
   { href: '/progreso', label: 'PROGRESO', Icon: ChartIcon, disabled: true },
   { href: '/perfil', label: 'MI PERFIL', Icon: UserIcon, disabled: true },
@@ -81,6 +84,16 @@ export const Sidebar = () => {
             </li>
           );
         })}
+        <li className="md:hidden">
+          <span
+            aria-disabled="true"
+            title="Disponible próximamente"
+            className={`${ITEM_BASE} text-ink-soft/50 cursor-not-allowed`}
+          >
+            <GearIcon />
+            AJUSTES
+          </span>
+        </li>
       </ul>
     </nav>
   );

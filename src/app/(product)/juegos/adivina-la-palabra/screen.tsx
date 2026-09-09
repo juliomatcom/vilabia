@@ -20,6 +20,9 @@ import { SettingsPanel } from './settings-panel';
 import { WordCard, type CardState } from './word-card';
 
 const ANSWER_ADVANCE_MS = 1400;
+// Once the learner has played a round, every following round starts itself — clicking play
+// on each one is pure friction. First round still waits for a click ("escucha a la logopeda").
+const AUTOPLAY_DELAY_MS = 1000;
 const NATURAL_SPEED = 1;
 
 const cardStateFor = (game: GameState, word: string): CardState => {
@@ -55,6 +58,9 @@ export const AdivinaScreen = () => {
     setGame(createGame());
   }
 
+  // Armed by the learner's first manual play; from then on every new round starts itself.
+  const [autoplayArmed, setAutoplayArmed] = useState(false);
+
   const roundChanged = trackedRound !== game.round;
   if (roundChanged) {
     setTrackedRound(game.round);
@@ -82,6 +88,16 @@ export const AdivinaScreen = () => {
     return () => clearTimeout(timer);
   }, [game.phase, game.round]);
 
+  const { play: playArticulation, playing } = articulation;
+  useEffect(() => {
+    if (!autoplayArmed || playing || revealed) return;
+    const timer = setTimeout(() => {
+      playArticulation();
+      setRevealed(true);
+    }, AUTOPLAY_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [game.round, autoplayArmed, playing, revealed, playArticulation]);
+
   return (
     <div className="flex flex-1 flex-col gap-8">
       <h1 className="text-center text-2xl font-bold tracking-wide text-ink uppercase">
@@ -91,13 +107,14 @@ export const AdivinaScreen = () => {
       <div className="flex w-full flex-col items-start gap-6 lg:flex-row">
         <div className="w-full lg:flex-1">
           <Player
-            playing={articulation.playing}
+            playing={playing}
             onToggle={() => {
-              if (articulation.playing) {
+              if (playing) {
                 articulation.pause();
                 return;
               }
-              articulation.play();
+              setAutoplayArmed(true);
+              playArticulation();
               setRevealed(true);
             }}
             silenced={articulation.silenced}
@@ -105,13 +122,13 @@ export const AdivinaScreen = () => {
             muted={muted}
             onMuteToggle={articulation.voice.supported ? () => setMuted(!muted) : undefined}
           >
-            <div className="overflow-hidden rounded-4xl bg-surface p-6 shadow-sm">
+            <div className="overflow-hidden rounded-4xl border border-edge bg-[radial-gradient(125%_125%_at_50%_16%,var(--color-stage),var(--color-stage-edge))] px-6 pt-6 shadow-md">
               <Face
                 shape={articulation.shape}
                 alive
-                speaking={articulation.playing}
+                speaking={playing}
                 label={articulation.label}
-                className="mx-auto h-56 w-auto sm:h-72"
+                className="mx-auto h-64 w-auto drop-shadow-sm sm:h-80 lg:h-[22rem]"
               />
             </div>
           </Player>

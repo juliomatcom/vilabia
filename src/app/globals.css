@@ -13,10 +13,12 @@ html {
   --color-brand-deep: #3b9598;
   --color-ink: #0e2a36;
   --color-ink-soft: #5b717a;
-  --color-tile: #ffe7ae;
-  --color-correct: #d1f5cf;
-  --color-correct-edge: #79cb81;
-  --color-correct-ink: #20652f;
+  --color-stage: #e8f6f7;
+  --color-stage-edge: #b4e1e7;
+  --color-tile: #ffe4a6;
+  --color-correct: #c2efb9;
+  --color-correct-edge: #6bc073;
+  --color-correct-ink: #1f5f2c;
   --color-wrong: #fbd9d6;
   --color-wrong-edge: #e08079;
   --color-wrong-ink: #8e2f27;

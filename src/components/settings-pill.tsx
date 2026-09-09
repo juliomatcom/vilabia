@@ -6,7 +6,7 @@ export const SettingsPill = () => (
     disabled
     aria-disabled="true"
     title="Disponible próximamente"
-    className="flex cursor-not-allowed items-center gap-2 self-end rounded-full bg-surface px-5 py-2.5 text-sm font-semibold text-ink-soft/50 shadow-sm"
+    className="hidden cursor-not-allowed items-center gap-2 self-end rounded-full bg-surface px-5 py-2.5 text-sm font-semibold text-ink-soft/50 shadow-sm md:flex"
   >
     <GearIcon />
     Ajustes

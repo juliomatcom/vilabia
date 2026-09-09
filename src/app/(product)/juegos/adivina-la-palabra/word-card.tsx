@@ -35,15 +35,18 @@ export const WordCard = ({
         : IDLE_TILES[tint % IDLE_TILES.length];
   const ink =
     state === 'correct' ? 'text-correct-ink' : state === 'wrong' ? 'text-wrong-ink' : 'text-ink';
+  // The correct card is lifted, not just recoloured — it reads as the answer even
+  // beside a green-ish idle tile.
+  const pop = state === 'correct' ? 'z-10 scale-[1.03] shadow-xl ring-4 ring-correct-edge/30' : '';
 
   return (
     <button
       type="button"
       onClick={onSelect}
       disabled={disabled}
-      className={`relative w-full rounded-3xl border-2 p-3 text-left shadow-md transition enabled:cursor-pointer enabled:hover:shadow-lg ${
+      className={`relative w-full rounded-3xl border-2 p-3 text-left shadow-md transition duration-200 enabled:cursor-pointer enabled:hover:-translate-y-0.5 enabled:hover:shadow-xl ${
         locked ? 'cursor-not-allowed opacity-55' : ''
-      } ${card}`}
+      } ${card} ${pop}`}
     >
       {state === 'correct' && (
         <span className="absolute -top-2 -right-2 flex h-7 w-7 items-center justify-center rounded-full bg-correct-edge text-white">
@@ -51,7 +54,9 @@ export const WordCard = ({
         </span>
       )}
       <span
-        className={`flex h-28 items-center justify-center rounded-2xl text-lg font-extrabold tracking-wide uppercase ${tile} ${ink}`}
+        className={`flex h-32 items-center justify-center rounded-2xl text-xl tracking-wide uppercase ${
+          state === 'correct' ? 'font-black' : 'font-extrabold'
+        } ${tile} ${ink}`}
       >
         {word}
       </span>

@@ -4,6 +4,14 @@ import { VISEME_OF, type Viseme } from './inventory';
 export { VISEMES, VISEME_OF } from './inventory';
 export type { Viseme } from './inventory';
 export { visemeDistance } from './distance';
+export {
+  VISEME_DISPLAY_ORDER,
+  VISEME_NAME_ES,
+  VISEME_LETTERS,
+  VISEME_MOUTH,
+  VISEME_EXAMPLE,
+  soundsFor,
+} from './reference';
 
 export type VisemeSegment = {
   readonly phoneme: Phoneme;

@@ -105,13 +105,13 @@ export const AdivinaScreen = () => {
             muted={muted}
             onMuteToggle={articulation.voice.supported ? () => setMuted(!muted) : undefined}
           >
-            <div className="overflow-hidden rounded-4xl bg-surface p-6 shadow-sm">
+            <div className="overflow-hidden rounded-4xl border border-edge bg-[radial-gradient(125%_125%_at_50%_16%,var(--color-stage),var(--color-stage-edge))] px-6 pt-6 shadow-md">
               <Face
                 shape={articulation.shape}
                 alive
                 speaking={articulation.playing}
                 label={articulation.label}
-                className="mx-auto h-56 w-auto sm:h-72"
+                className="mx-auto h-64 w-auto drop-shadow-sm sm:h-80 lg:h-[22rem]"
               />
             </div>
           </Player>
@@ -123,12 +123,11 @@ export const AdivinaScreen = () => {
           )}
 
           <div className="relative mt-8 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-            {game.round.options.map((word, index) => (
+            {game.round.options.map((word) => (
               <WordCard
                 key={word}
                 word={word}
                 state={cardStateFor(game, word)}
-                tint={index}
                 locked={!revealed}
                 disabled={game.phase !== 'playing' || !revealed}
                 onSelect={() => setGame((current) => answer(current, word))}

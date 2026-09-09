@@ -19,27 +19,29 @@
 
 Sampled from the design reference. Values are decisions, not approximations of a screenshot. `src/app/globals.css` `@theme` is the only copy of the hex values — Tailwind derives a utility per token (`--color-brand` → `bg-brand`/`text-brand`/`border-brand`, etc.).
 
-| Token                  | Used for                                                                  |
-| :--------------------- | :------------------------------------------------------------------------ |
-| `--color-canvas`       | Page background behind the sidebar and every screen.                      |
-| `--color-surface`      | Sidebar, cards, stage frame, pills.                                       |
-| `--color-panel`        | Settings panel body.                                                      |
-| `--color-edge`         | Panel header band, hairlines, card borders.                               |
-| `--color-brand`        | Active nav pill, slider fill, play ring, focus ring.                      |
-| `--color-brand-deep`   | Hover and pressed states of `--color-brand`.                              |
-| `--color-ink`          | Primary text, icons, the wordmark.                                        |
-| `--color-ink-soft`     | Labels, slider legends, secondary text.                                   |
-| `--color-tile`         | Tile of the 1st unanswered word card (also `JUEGOS` card preview panel).  |
-| `--color-card-2/3/4`   | Tiles of the 2nd–4th unanswered word cards, one light tint each. Derived. |
-| `--color-correct`      | Fill of the correct card.                                                 |
-| `--color-correct-edge` | Border and check badge of the correct card.                               |
-| `--color-correct-ink`  | Label of the correct card.                                                |
-| `--color-wrong`        | Fill of a wrong pick. Derived — absent from the design.                   |
-| `--color-wrong-edge`   | Border of a wrong pick. Derived.                                          |
-| `--color-wrong-ink`    | Label of a wrong pick. Derived.                                           |
-| `--color-hero`         | `INICIO` hero panel background.                                           |
+| Token                  | Used for                                                                 |
+| :--------------------- | :----------------------------------------------------------------------- |
+| `--color-canvas`       | Page background behind the sidebar and every screen.                     |
+| `--color-surface`      | Sidebar, cards, stage frame, pills.                                      |
+| `--color-panel`        | Settings panel body.                                                     |
+| `--color-edge`         | Panel header band, hairlines, card borders.                              |
+| `--color-brand`        | Active nav pill, slider fill, play ring, focus ring.                     |
+| `--color-brand-deep`   | Hover and pressed states of `--color-brand`.                             |
+| `--color-ink`          | Primary text, icons, the wordmark.                                       |
+| `--color-ink-soft`     | Labels, slider legends, secondary text.                                  |
+| `--color-stage`        | Centre of the game stage's radial wash (behind the avatar).              |
+| `--color-stage-edge`   | Outer stop of that wash. Derived — a deeper `--color-stage`.             |
+| `--color-tile`         | Tile of every unanswered word card, and the `JUEGOS` card preview panel. |
+| `--color-correct`      | Fill of the correct card.                                                |
+| `--color-correct-edge` | Border and check badge of the correct card.                              |
+| `--color-correct-ink`  | Label of the correct card.                                               |
+| `--color-wrong`        | Fill of a wrong pick. Derived — absent from the design.                  |
+| `--color-wrong-edge`   | Border of a wrong pick. Derived.                                         |
+| `--color-wrong-ink`    | Label of a wrong pick. Derived.                                          |
+| `--color-hero`         | `INICIO` hero panel background.                                          |
 
-- The three `wrong` tokens, `--color-hero` and `--color-card-2/3/4` are the invented colours. The design never shows a wrong answer, `--color-hero` is sampled from `Inicio.jpeg` by eye, and the `card` tints are picked to sit beside `--color-tile`; Julio reviews them on first render.
+- The three `wrong` tokens, `--color-hero` and `--color-stage-edge` are the invented colours. The design never shows a wrong answer, `--color-hero` is sampled from `Inicio.jpeg` by eye, and `--color-stage-edge` is a deeper `--color-stage` for the radial wash; Julio reviews them on first render.
+- The design gives every unanswered card the same warm `--color-tile`; only the correct card leaves it, so `--color-correct` green reads unambiguously as the answer. No per-card tint.
 - The logo `Mark` also uses a lip red (`#e2504d` / `#b23a3b` shadow) and a pale bubble fill (`#eaf6f6`), inlined in `wordmark.tsx` / `icon.svg`, not `@theme` tokens — from Julio's reference art, pending his review.
 
 ## Shell
@@ -47,24 +49,25 @@ Sampled from the design reference. Values are decisions, not approximations of a
 - Two columns: fixed sidebar left, scrolling main right on `--color-canvas`.
 - Sidebar is `--color-surface`, full height, rounded outer corners, no border.
 - Sidebar top: the Vilabia wordmark — `Mark` (a teal "V" whose two strokes converge on a red lip shape, with a small speech-bubble-with-dots top-right) plus "Vilabia" in `--color-ink`. `Mark` and `src/components/wordmark.tsx` live together; `src/app/icon.svg` is the standalone favicon (the `Mark` alone) and must be kept visually in sync by hand — there is no shared source.
-- Sidebar nav, in order: `INICIO`, `JUEGOS`, `PROGRESO`, `MI PERFIL`. Icon left, uppercase label right.
+- Sidebar nav, in order: `INICIO`, `FORMAS`, `JUEGOS`, `PROGRESO`, `MI PERFIL`. Icon left, uppercase label right.
 - Active item is a filled `--color-brand` pill spanning the sidebar's inner width; its icon and label go white.
 - Inactive item is transparent with `--color-ink` icon and label.
 - `PROGRESO` and `MI PERFIL` are deactivated: rendered as non-interactive `<span>` (not `Link`), `aria-disabled`, `text-ink-soft/50`, `cursor-not-allowed`, `title="Disponible próximamente"`. Their screens still exist and still carry `robots: { index: false }`.
 - Product shell footer: one centered line under `<main>`, `text-xs text-ink-soft`, "Creado por Julio César Martín" linking to `https://x.com/depre_cuba` (new tab, `rel="noopener noreferrer"`).
-- `AJUSTES` is not in the sidebar. It is a white pill button in the top-right of the main column, present on every screen. Deactivated for now: `disabled`, `aria-disabled`, `text-ink-soft/50`, `cursor-not-allowed`, `title="Disponible próximamente"` — same treatment as the deactivated nav items.
+- `AJUSTES` — from `md` up, a white pill button in the top-right of the main column (`SettingsPill`, `hidden md:flex`), present on every screen. Below `md` that pill is hidden and `AJUSTES` shows instead as the last item of the collapsible sidebar nav (`md:hidden`, `GearIcon`). Deactivated in both places: `disabled` / `aria-disabled`, `text-ink-soft/50`, `cursor-not-allowed`, `title="Disponible próximamente"` — same treatment as the deactivated nav items.
 - `/debug` keeps its own bare layout and never renders this shell.
 
 ## Screens
 
-| Route            | Nav item    | State                                                                                                    |
-| :--------------- | :---------- | :------------------------------------------------------------------------------------------------------- |
-| `/`              | `INICIO`    | Marketing entry point: headline, hero player demo, three benefit cards, link to `JUEGOS`.                |
-| `/juegos`        | `JUEGOS`    | Catalogue portal: one card per game in `GAMES`, each linking to its own route.                           |
-| `/juegos/<slug>` | `JUEGOS`    | One game's screen, keyed by slug. `adivina-la-palabra` is the only built game. See [games.md](games.md). |
-| `/progreso`      | `PROGRESO`  | Blank placeholder, `noindex`. Nav item deactivated — reachable only by direct URL. Metrics unspecified.  |
-| `/perfil`        | `MI PERFIL` | Blank placeholder, `noindex`. Nav item deactivated — reachable only by direct URL. Identity unspecified. |
-| `/debug`         | —           | Library tester, local-only, outside the shell.                                                           |
+| Route                | Nav item    | State                                                                                                    |
+| :------------------- | :---------- | :------------------------------------------------------------------------------------------------------- |
+| `/`                  | `INICIO`    | Marketing entry point: headline, hero player demo, three benefit cards, link to `JUEGOS`.                |
+| `/formas-de-la-boca` | `FORMAS`    | Public reference: the fourteen viseme shapes for beginners. See anatomy below.                           |
+| `/juegos`            | `JUEGOS`    | Catalogue portal: one card per game in `GAMES`, each linking to its own route.                           |
+| `/juegos/<slug>`     | `JUEGOS`    | One game's screen, keyed by slug. `adivina-la-palabra` is the only built game. See [games.md](games.md). |
+| `/progreso`          | `PROGRESO`  | Blank placeholder, `noindex`. Nav item deactivated — reachable only by direct URL. Metrics unspecified.  |
+| `/perfil`            | `MI PERFIL` | Blank placeholder, `noindex`. Nav item deactivated — reachable only by direct URL. Identity unspecified. |
+| `/debug`             | —           | Library tester, local-only, outside the shell.                                                           |
 
 - A blank placeholder renders the shell, the screen title and nothing else. It is not a "coming soon" screen.
 - `JUEGOS` is the portal, active for `/juegos` and every `/juegos/<slug>`.
@@ -73,8 +76,8 @@ Sampled from the design reference. Values are decisions, not approximations of a
 
 `src/components/player.tsx` — the one interaction shell every avatar player uses (`/debug` and each `/juegos/<slug>` game). Renders its children (the `Face` or `ParametricMouth`) inside a `<button>` so the whole stage is a single click target; a caller never builds its own separate click-to-play region. `INICIO` and the `JUEGOS` catalogue cards render a bare static `Face` with no `Player` — there is no play button outside a game.
 
-- Clicking anywhere on the player toggles play/pause — the caller supplies `playing` and `onToggle`, backed by the same `useArticulation`/`usePlayback` (`src/components/articulation.ts`, `playback.ts`) everywhere. The stage `<button>` keeps the default cursor, not a pointer — only the real controls (the mute toggle) show `cursor-pointer`.
-- Always overlays a translucent circular play icon (`bg-white/70`, `--color-brand` ring), fixed top-left with a small margin from the stage's edge — the same position on every screen, not customizable per caller. It fades to fully transparent while `playing` and fades back in on pause or at the end.
+- Clicking anywhere on the player toggles play/pause — the caller supplies `playing` and `onToggle`, backed by the same `useArticulation`/`usePlayback` (`src/components/articulation.ts`, `playback.ts`) everywhere. The stage `<button>` keeps the default cursor; only the two round controls — the play icon (while paused) and the mute toggle — show `cursor-pointer`.
+- Always overlays a translucent circular play icon (`bg-white/75`, `--color-brand` ring), fixed top-left with a small margin from the stage's edge — the same position on every screen, not customizable per caller. It fades to fully transparent while `playing` and fades back in on pause or at the end.
 - `min-w-72 min-h-72` (288px) on the button itself, so the icon always has room and never sits in front of the avatar's face regardless of how small a caller's content is. The game and `/debug` render bigger content and just go past it.
 - `/debug` also keeps its own labelled "Hablar/Pausa" button and a timeline scrubber below the stage, for explicit state and seeking — those are additions on top of `Player`, not a replacement for its icon.
 - Sound is an option on `useArticulation`, not a prop on `Player`: a caller that passes `voice` is spoken, one that omits it is silent. Only `/debug` passes it today. See [voice.md](voice.md).
@@ -97,6 +100,12 @@ Top to bottom inside the main column:
 
 `welcome-player.tsx` is a server component — nothing on this screen is interactive. The play button and the moving avatar live only inside a game.
 
+## FORMAS DE LA BOCA anatomy
+
+- `src/app/(product)/formas-de-la-boca/page.tsx` — public, indexed, server component. SEO `metadata` + a `LearningResource` JSON-LD block. Own left-aligned `h1` (like `/`), not `ScreenTitle`. In the sitemap.
+- Beginner reference for the fourteen visemes. Top to bottom: `h1` + subcopy; "Qué lees cuando lees los labios" (`--color-surface` card); "Las catorce formas" (`--color-surface` card holding the shared legend); "Las que se confunden de serie" (`--color-surface` card, a `<dl>` of `--color-panel` rows: p·b·m, r·rr, velars, s·z); "Cómo practicar esto" (`--color-hero` card, ordered list + a `--color-brand` pill to `/juegos`).
+- The fourteen-row table is `src/components/viseme-legend.tsx` (`VisemeLegend`) — the ONE implementation, also rendered on `/debug` inside its `<details>`. Columns: mouth (`ParametricMouth` on `SHAPES[viseme]`), code, letters (chips), sounds (`/IPA/`), example word, description. Styling rides `currentColor` so it sits on either surface. Data is `src/lib/viseme/reference.ts` — see [visemes.md](visemes.md).
+
 ## JUEGOS portal anatomy
 
 - Title `SELECCIÓN DE JUEGOS VILABIA`, centered, uppercase, `--color-ink`.
@@ -111,7 +120,7 @@ Top to bottom inside the main column:
 
 1. Title `¡ADIVINA LA PALABRA!`, centered, uppercase, `--color-ink`.
 2. A two-column row spanning the full main column — same width as every other screen, nothing here is capped narrower. Left column (`lg:flex-1`): the stage, then the card row. Right column: the settings panel, a fixed `lg:w-64`, not absolutely positioned — a normal flex sibling, so it can never overlap the stage. Both columns top-align. Below `lg` the row is `flex-col`: stage, then card row, then the full-width settings panel — the learner reaches the avatar and the cards before the panel.
-3. Stage — a wide rounded `--color-surface` card holding the player, filling the left column. See [avatar.md](avatar.md).
+3. Stage — a wide rounded card filling the left column, holding the player. Background is a `--color-stage`→`--color-stage-edge` radial wash (halo behind the face), hairline `--color-edge` border, soft shadow — a teal zone that the white cards below read against. No bottom padding: the avatar fills the frame and its shoulders meet the bottom edge (`overflow-hidden` clips them to the corners). See [avatar.md](avatar.md).
 4. Play button — a translucent white circle with a `--color-brand` ring and a solid triangle, top-left with a margin from the stage's edge (`Player`, see above — same position on every screen). Toggles play/pause; clicking anywhere on the stage does the same. Fades out while playing, back in on pause or at the end.
 5. Settings panel — `CUSTOMIZAR MODELO`, `--color-edge` header band, `--color-panel` body, rounded, `lg:mt-6` to sit a little below the stage's own top edge on the two-column layout.
 6. Card row — four word cards under the stage: a `grid`, two columns by default, four across from `xl` (only where the column is wide enough for the longest words). While the cards are still locked, a line above them reads "Para elegir una palabra, primero escucha a la logopeda." (`role="status"`), gone once the word has been played.
@@ -129,7 +138,7 @@ Top to bottom inside the main column:
 ### Word card
 
 - White rounded card, drop shadow (`shadow-md`, `shadow-lg` on hover), no border when untouched.
-- Inside: a rounded tile panel filling the card, the word centered on it in uppercase. Each of the four cards takes a different light tile tint by position (`--color-tile`, then `--color-card-2/3/4`).
+- Inside: a rounded tile panel filling the card, the word centered on it in uppercase. Every unanswered card uses `--color-tile` — no per-position tint.
 - Text only. The design's illustration sits above the word; there are no illustrations, so the word takes the whole panel. See [games.md](games.md).
 - Correct: card and panel go `--color-correct`, border `--color-correct-edge`, label `--color-correct-ink`, and a filled check badge sits on the top-right corner.
 - Wrong: the `wrong` tokens, no badge. Derived — see the palette note.

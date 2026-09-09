@@ -28,6 +28,11 @@ Fourteen codes. Peninsular Spanish. Reviewed by a native speaker, and checked ag
 | `O`            | o              | Mid, rounded                            |
 | `U`            | u w            | Closed, rounded                         |
 
+## Reference data
+
+- `src/lib/viseme/reference.ts` — beginner-facing labels that mirror this table, one entry per code: `VISEME_LETTERS` (written letters, peninsular spelling), `VISEME_MOUTH` (short "qué hace la boca" line, therapist-reviewed copy carried over from the `/debug` legend), `VISEME_EXAMPLE` (one everyday word, pending native-speaker review), `soundsFor(viseme)` (the `/IPA/` list, derived from `VISEME_OF`).
+- Consumed by `src/components/viseme-legend.tsx`, rendered on `/debug` and `/formas-de-la-boca`. Update here and in this table together.
+
 ## Stage contract
 
 - Input: `Word[]` from [g2p.md](g2p.md). Output: one segment per phoneme — `{ phoneme, viseme, stressed }`.

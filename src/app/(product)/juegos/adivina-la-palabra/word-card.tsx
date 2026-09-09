@@ -4,19 +4,15 @@ import { CheckIcon } from '@/components/icons';
 
 export type CardState = 'idle' | 'correct' | 'wrong';
 
-const IDLE_TILES = ['bg-tile', 'bg-card-2', 'bg-card-3', 'bg-card-4'] as const;
-
 export const WordCard = ({
   word,
   state,
-  tint,
   locked,
   disabled,
   onSelect,
 }: {
   readonly word: string;
   readonly state: CardState;
-  readonly tint: number;
   readonly locked: boolean;
   readonly disabled: boolean;
   readonly onSelect: () => void;
@@ -27,12 +23,7 @@ export const WordCard = ({
       : state === 'wrong'
         ? 'border-wrong-edge bg-wrong'
         : 'border-transparent bg-surface';
-  const tile =
-    state === 'correct'
-      ? 'bg-correct'
-      : state === 'wrong'
-        ? 'bg-wrong'
-        : IDLE_TILES[tint % IDLE_TILES.length];
+  const tile = state === 'correct' ? 'bg-correct' : state === 'wrong' ? 'bg-wrong' : 'bg-tile';
   const ink =
     state === 'correct' ? 'text-correct-ink' : state === 'wrong' ? 'text-wrong-ink' : 'text-ink';
 
@@ -41,7 +32,7 @@ export const WordCard = ({
       type="button"
       onClick={onSelect}
       disabled={disabled}
-      className={`relative w-full rounded-3xl border-2 p-3 text-left shadow-md transition enabled:cursor-pointer enabled:hover:shadow-lg ${
+      className={`relative w-full rounded-3xl border-2 p-3 text-left shadow-md transition duration-200 enabled:cursor-pointer enabled:hover:-translate-y-0.5 enabled:hover:shadow-xl ${
         locked ? 'cursor-not-allowed opacity-55' : ''
       } ${card}`}
     >
@@ -51,7 +42,7 @@ export const WordCard = ({
         </span>
       )}
       <span
-        className={`flex h-28 items-center justify-center rounded-2xl text-lg font-extrabold tracking-wide uppercase ${tile} ${ink}`}
+        className={`flex h-32 items-center justify-center rounded-2xl text-xl font-extrabold tracking-wide uppercase ${tile} ${ink}`}
       >
         {word}
       </span>

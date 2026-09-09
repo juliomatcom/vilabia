@@ -85,6 +85,23 @@ export const CloseIcon = ({ className }: IconProps) => (
   </svg>
 );
 
+export const MouthIcon = ({ className }: IconProps) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className ?? base} aria-hidden="true">
+    <path
+      d="M4 11c2.5-2 5.5-3 8-3s5.5 1 8 3c-2 4-5 6-8 6s-6-2-8-6Z"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinejoin="round"
+    />
+    <path
+      d="M7 10.5c3 1.4 7 1.4 10 0"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+    />
+  </svg>
+);
+
 export const BulbIcon = ({ className }: IconProps) => (
   <svg viewBox="0 0 24 24" fill="none" className={className ?? base} aria-hidden="true">
     <path

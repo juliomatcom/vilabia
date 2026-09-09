@@ -22,7 +22,7 @@
 ## Scripts
 
 - `pnpm dev` / `pnpm build` / `pnpm start` — Next.js.
-- `pnpm typecheck` — `tsc --noEmit`.
+- `pnpm typecheck` — `next typegen && tsc --noEmit` (typegen writes the route helper types `tsc` needs on a clean checkout).
 - `pnpm lint` — ESLint.
 - `pnpm test` — Jest.
 - `pnpm format` / `pnpm format:check` — Prettier.

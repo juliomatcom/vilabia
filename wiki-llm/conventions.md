@@ -27,6 +27,19 @@
 - `pnpm test` — Jest.
 - `pnpm format` / `pnpm format:check` — Prettier.
 
+## CI
+
+- `.github/workflows/ci.yml` — runs on push to `main` and every PR.
+- One `validate` job: `pnpm install --frozen-lockfile`, then `typecheck`, `lint`, `format:check`, `test`.
+- No deploy step.
+
+## Deployment
+
+- Ships as a Docker image. `Dockerfile` at repo root, multi-stage on `node:24-alpine`.
+- `next.config.ts` sets `output: 'standalone'`; runner stage copies `.next/standalone` + `.next/static` only, runs `node server.js` as non-root on port 3000.
+- No `public/` dir; `assets/` is design reference, excluded via `.dockerignore`.
+- Production origin is `https://vilabia.com` — the `NEXT_PUBLIC_SITE_URL` default in code and the `Dockerfile` build arg. Override the arg only for non-prod. See `architecture.md` SEO.
+
 ## Hard rules
 
 - No raw `console.*` in `src/` outside of intentional server logging.

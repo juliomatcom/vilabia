@@ -12,7 +12,7 @@ describe('isLocalHost', () => {
     expect(isLocalHost(host)).toBe(true);
   });
 
-  it.each(['vilabia.app', 'vilabia.vercel.app', 'localhost.evil.com', '192.168.1.20', null])(
+  it.each(['vilabia.com', 'vilabia.vercel.app', 'localhost.evil.com', '192.168.1.20', null])(
     'rejects %s',
     (host) => {
       expect(isLocalHost(host)).toBe(false);
@@ -23,11 +23,11 @@ describe('isLocalHost', () => {
 describe('isReachable', () => {
   it('serves any host outside production, so LAN testing during dev still works', () => {
     expect(isReachable('192.168.1.20:3000', 'development')).toBe(true);
-    expect(isReachable('vilabia.app', 'test')).toBe(true);
+    expect(isReachable('vilabia.com', 'test')).toBe(true);
   });
 
   it('serves only local hosts in production', () => {
     expect(isReachable('localhost:3000', 'production')).toBe(true);
-    expect(isReachable('vilabia.app', 'production')).toBe(false);
+    expect(isReachable('vilabia.com', 'production')).toBe(false);
   });
 });

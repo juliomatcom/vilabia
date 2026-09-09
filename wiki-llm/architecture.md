@@ -57,7 +57,7 @@ The product shell and all four screens are built — see [ui.md](ui.md). `JUEGOS
 
 - Target queries: "logopeda online", "ejercicios de logopedia" / "ejercicios logopeda", "logopeda infantil", plus the lipreading/hearing-loss cluster (lectura labial, pérdida auditiva, hipoacusia).
 - `src/app/layout.tsx` — site-wide `metadata` (title template, description, keywords, OpenGraph, Twitter card) and `viewport`. `<html lang="es">` — the product is Spanish-only, fix this if that ever changes.
-- `metadataBase` and the URLs in `robots.ts`/`sitemap.ts` read `NEXT_PUBLIC_SITE_URL`, falling back to a placeholder (`https://vilabia.app`). Set the real env var before launch or every canonical/OG/sitemap URL is wrong.
+- `metadataBase` and the URLs in `robots.ts`/`sitemap.ts` read `NEXT_PUBLIC_SITE_URL`, falling back to the production origin `https://vilabia.com`. Override the env var only for non-prod deploys; it is inlined at build time.
 - `src/app/robots.ts`, `src/app/sitemap.ts` — Next.js file-convention routes. Sitemap lists `/`, `/juegos` and every `/juegos/<slug>` derived from `GAMES`; `/progreso` and `/perfil` are blank placeholders and carry `robots: { index: false }` in their own page metadata instead. `/debug` is disallowed in `robots.ts` and also `noindex, nofollow` in its own metadata, on top of the existing local-only 404 gate.
 - `/` and `/juegos` set their own static `metadata` in `page.tsx`. Each `/juegos/<slug>` builds its `metadata` in `generateMetadata` from that game's `seo` block in `GAMES` — title, description and canonical are never hardcoded per route. `/` also emits a `WebApplication` JSON-LD block.
 

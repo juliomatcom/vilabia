@@ -1,0 +1,13 @@
+node_modules
+.next
+.git
+.github
+coverage
+*.tsbuildinfo
+.DS_Store
+.env*
+.vercel
+README.md
+wiki-llm
+tasks
+assets

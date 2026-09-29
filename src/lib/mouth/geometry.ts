@@ -169,7 +169,8 @@ export const toGeometry = (shape: MouthShape): MouthGeometry => {
   const lowerHeight = shape.lowerTeeth * Math.min(height * 0.5 + 3, 9);
   const contact = Math.max(0, 1 - shape.open / 0.08);
   const tipY = lerp(bottom, top + upperHeight + 1, shape.tongueUp);
-  const tongueWidth = innerHalf * 0.5 * (0.5 + 0.5 * shape.tongueUp);
+  const tongueBase = innerHalf * (0.55 + 0.35 * shape.tongueUp);
+  const tongueTip = innerHalf * 0.22;
   const inside = height > 2;
   const band = (gaps: readonly number[], y: number, bandHeight: number): Band => ({
     x: CX - innerHalf,
@@ -211,9 +212,9 @@ export const toGeometry = (shape: MouthShape): MouthGeometry => {
     })),
     tongueUp: when(shape.tongueUp > 0.02 && inside, () =>
       [
-        path`M ${CX - tongueWidth} ${bottom + 2}`,
-        path`C ${CX - tongueWidth} ${lerp(bottom, tipY, 0.5)} ${CX - tongueWidth * 0.4} ${tipY} ${CX} ${tipY}`,
-        path`C ${CX + tongueWidth * 0.4} ${tipY} ${CX + tongueWidth} ${lerp(bottom, tipY, 0.5)} ${CX + tongueWidth} ${bottom + 2}`,
+        path`M ${CX - tongueBase} ${bottom + 2}`,
+        path`C ${CX - tongueBase * 0.7} ${lerp(bottom, tipY, 0.6)} ${CX - tongueTip * 1.4} ${tipY} ${CX} ${tipY}`,
+        path`C ${CX + tongueTip * 1.4} ${tipY} ${CX + tongueBase * 0.7} ${lerp(bottom, tipY, 0.6)} ${CX + tongueBase} ${bottom + 2}`,
         'Z',
       ].join(' '),
     ),

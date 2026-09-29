@@ -63,7 +63,7 @@ export const formatSettings = (settings: DebugSettings, readout: Readout): strin
     '',
     `palabra: ${settings.text}`,
     `dialecto: ${settings.seseo ? 'seseo' : 'distinción'}`,
-    `dibujo: ${settings.face ? '2D cara' : 'solo boca'}`,
+    `dibujo: ${settings.face ? 'cara' : 'solo boca'}`,
     `velocidad: x${settings.speed.toFixed(2)}`,
     `pausa entre palabras: ${settings.interWordMs} ms`,
     `exageración: x${settings.exaggeration.toFixed(2)}`,

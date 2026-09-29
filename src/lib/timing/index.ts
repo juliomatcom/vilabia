@@ -1,3 +1,4 @@
+import type { Phoneme } from '@/lib/g2p';
 import type { Viseme, VisemeSegment } from '@/lib/viseme';
 import { BASE_MS, INTER_WORD_MS, LEAD_IN_MS, STRESS_FACTOR, TAIL_MS } from './durations';
 
@@ -5,6 +6,7 @@ export { BASE_MS, STRESS_FACTOR, LEAD_IN_MS, TAIL_MS, INTER_WORD_MS } from './du
 
 export type TimelineEntry = {
   readonly viseme: Viseme;
+  readonly phoneme?: Phoneme;
   readonly startMs: number;
   readonly endMs: number;
 };
@@ -18,6 +20,7 @@ export type TimingOptions = {
 
 type Hold = {
   readonly viseme: Viseme;
+  readonly phoneme?: Phoneme;
   readonly ms: number;
 };
 
@@ -30,9 +33,9 @@ const toHolds = (segments: readonly VisemeSegment[], interWordMs: number): reado
     const boundary = segment.startsWord && index > 0 && interWordMs > 0;
     const open = boundary ? undefined : holds[holds.length - 1];
     const pause: readonly Hold[] = boundary ? [{ viseme: 'REST', ms: interWordMs }] : [];
-    return open !== undefined && open.viseme === segment.viseme
-      ? [...holds.slice(0, -1), { viseme: open.viseme, ms: open.ms + ms }]
-      : [...holds, ...pause, { viseme: segment.viseme, ms }];
+    return open !== undefined && open.phoneme === segment.phoneme
+      ? [...holds.slice(0, -1), { ...open, ms: open.ms + ms }]
+      : [...holds, ...pause, { viseme: segment.viseme, phoneme: segment.phoneme, ms }];
   }, []);
 
 const framed = (holds: readonly Hold[], leadInMs: number, tailMs: number): readonly Hold[] =>
@@ -61,6 +64,7 @@ export const toTimeline = (
           ...entries,
           {
             viseme: hold.viseme,
+            ...(hold.phoneme === undefined ? {} : { phoneme: hold.phoneme }),
             startMs: Math.round(elapsedMs / speed),
             endMs: Math.round(endMs / speed),
           },

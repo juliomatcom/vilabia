@@ -34,8 +34,20 @@ describe('shape of the timeline', () => {
     }, 0);
   });
 
-  it('holds a repeated viseme once instead of twice', () => {
+  it('holds a repeated sound once instead of twice', () => {
     expect(codes('innato')).toEqual(['REST', 'I', 'DENTAL', 'A', 'DENTAL', 'O', 'REST']);
+  });
+
+  it('keeps two sounds of one viseme apart, so each shows its own pose', () => {
+    expect(timeline('canto').map((entry) => entry.phoneme)).toEqual([
+      undefined,
+      'k',
+      'a',
+      'n',
+      't',
+      'o',
+      undefined,
+    ]);
   });
 
   it('returns nothing for empty input', () => {

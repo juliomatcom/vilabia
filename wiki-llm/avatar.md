@@ -5,7 +5,7 @@
 
 ## Decision
 
-A drawn 2D mouth, parametric. Fourteen viseme shapes are expressed as nine numbers each; the renderer interpolates between them. No photographs, no 3D, no asset pipeline.
+A drawn 2D mouth, parametric. One shape per sound — 26 phonemes plus `REST` — expressed as fifteen numbers each; the renderer interpolates between them. No photographs, no 3D, no asset pipeline.
 
 ## Why parametric beats stills
 
@@ -18,27 +18,36 @@ A drawn 2D mouth, parametric. Fourteen viseme shapes are expressed as nine numbe
 
 ## The model
 
-- `src/lib/mouth/shape.ts` — nine parameters and one set per viseme code from [visemes.md](visemes.md), in `SHAPES`. That constant is the only copy of the values; the tuner in `/debug` copies the whole table to the clipboard as CSV, live, to paste back into it. The table is never printed on the page.
+- `src/lib/mouth/shape.ts` — fifteen parameters and one set per sound (`Sound` = phoneme or `REST`), in `SHAPES`. A viseme groups sounds; each sound keeps its own shape (1 viseme → n shapes). That constant is the only copy of the values; the tuner in `/debug` copies the whole table to the clipboard as CSV, live, to paste back into it. The table is never printed on the page.
+- Values are drawn after the speech therapist's alphabet chart (`.local/bocas_fonemas.jpg`, not committed): per letter, opening shape, width, teeth and tongue as the chart shows them.
+- `soundsOf(viseme)` lists a viseme's sounds; `shapeOfViseme(viseme)` draws a viseme with its first sound, for places that show one shape per viseme (`VisemeLegend`).
 - The same file exports `SMILE_SHAPE`, a closed, wide-corners idle look. It is not a viseme and never appears in `SHAPES` — `REST` stays "closed, neutral" because it also plays mid-utterance, between words. `useArticulation`'s `idleShape` option shows `SMILE_SHAPE` only while the player isn't playing; see [ui.md](ui.md)'s Player section.
 
-| Parameter      | 0                                         | 1                                                            |
-| :------------- | :---------------------------------------- | :----------------------------------------------------------- |
-| `open`         | Lips touching, mouth closed               | Jaw dropped as far as speech requires                        |
-| `width`        | Lips pursed, corners drawn in and forward | Corners pulled wide towards the ears                         |
-| `round`        | No rounding, lips flat against the teeth  | Lips fully rounded and pushed forward                        |
-| `upperTeeth`   | Upper teeth hidden by the lip             | Upper teeth fully exposed                                    |
-| `lowerTeeth`   | Lower teeth hidden                        | Lower teeth fully exposed                                    |
-| `tongue`       | Tongue not visible                        | Tongue tip protruding between the teeth; ≈0.5 is behind them |
-| `lipTuck`      | Lower lip in its normal position          | Lower lip rolled in under the upper teeth                    |
-| `lipThickness` | Thin, stretched lips                      | Everted, protruded lips — the frontal stand-in for depth     |
-| `press`        | Lips resting against each other           | Lips actively pressed, vermilion thinned, seam sharpened     |
+| Parameter    | 0                                      | 1                                                   |
+| :----------- | :------------------------------------- | :-------------------------------------------------- |
+| `open`       | Lips touching, mouth closed            | Opening as tall as `/a/`                            |
+| `width`      | Lips pursed, corners drawn in          | Corners pulled wide, as in `/i/`                    |
+| `round`      | Opening is a lens with pointed corners | Opening is an ellipse; lips fuller                  |
+| `cornerLift` | Neutral corners (−1 turns them down)   | Corners raised                                      |
+| `upperLip`   | Thin upper lip                         | Full upper lip                                      |
+| `lowerLip`   | Thin lower lip                         | Full lower lip                                      |
+| `upperTeeth` | Upper teeth hidden                     | Upper teeth fully exposed                           |
+| `lowerTeeth` | Lower teeth hidden                     | Lower teeth fully exposed                           |
+| `tongueLow`  | —                                      | Tongue lying low in the opening (`/a/`, `/e/`)      |
+| `tongueUp`   | —                                      | Tongue tip raised to the upper teeth (`/l/`, `/t/`) |
+| `tongueOut`  | —                                      | Tongue between the teeth (`/θ/`)                    |
+| `tongueBack` | —                                      | Tongue body bunched in the opening (`/k/`)          |
+| `lipTuck`    | Lower lip in its normal position       | Lower lip rolled under the upper teeth (`/f/`)      |
+| `press`      | Lips resting against each other        | Lips pressed, vermilion thinned, seam sharpened     |
+| `puff`       | —                                      | Cheeks held with air, drawn as arcs (`/p/`)         |
 
-- `src/lib/mouth/geometry.ts` — parameters to SVG paths, teeth bands and tongue ellipses. Pure, no React.
+- `src/lib/mouth/geometry.ts` — parameters to SVG paths. The opening is its own shape, independent of the lips' outline: two cubic edges that run from a lens (spread sounds) to an ellipse (rounded ones). Teeth are bands with tooth gaps, clipped to the opening; the four tongue parameters each draw their own shape and grow with their value, so a tongue moves in and out instead of popping. Pure, no React.
+- Widths are deliberately modest: only `/i/` `/e/` `/s/` `/ʝ/` are wide on the chart. A mouth tuned wide everywhere was the main complaint of the first speech-therapist review.
 - The mouth is drawn as two lips with a seam between them, not one band. A closed mouth is otherwise indistinguishable from a pressed one: `/m/` differs from rest by compression, which shows as a thinner vermilion and a sharper mouth line, and that needs a seam to show at all.
 - `src/lib/mouth/index.ts` — `shapeAt(timeline, elapsedMs)` reuses the crossfade weights from `src/lib/render/` and blends parameters instead of opacities.
 - The blend straddles each boundary rather than following it: half the movement happens in the outgoing block, half in the incoming one, so a posture is whole in the middle of its own block. Starting the blend at the boundary makes the mouth lag the timeline by half a transition.
-- `src/components/parametric-mouth.tsx` — draws it. Lips, inner cavity, teeth clipped to the cavity, tongue inside or protruding.
-- Values have had one articulatory-phonetics review. They have not been checked by a speech therapist watching them move, which is a different test.
+- `src/components/mouth-art.tsx` — draws it: cavity, tongue, teeth, lips with an outline, seam, cheek arcs. `parametric-mouth.tsx` wraps it in its own `<svg>`; its `viewBox` prop crops in for thumbnails.
+- Values were redrawn after the first speech-therapist review, against her chart. They have not yet been re-reviewed by her.
 
 ## Reviewing the shapes
 
@@ -73,9 +82,14 @@ Anyone reviewing the numbers has to be told four things, or the corrections come
 - A working crossfade player existed and was deleted with the base photo. `layersAt` still returns the two weighted layers such a player needs, so rebuilding it is small.
 - Do not start a third attempt without new image tooling. The obstacle is asset production, and it has not moved.
 
+## 3D: tried once, abandoned
+
+- A procedural three.js head (face built from math functions, 3D lips, teeth, tongue) was built on `/debug` and dropped. Photoreal and then cartoon styling both looked wrong: a face modelled in code cannot reach the quality of a sculpted, rigged character.
+- Do not restart it in code. A 3D or richer 2D character needs artist-made assets (a sculpted rig, or an illustrator's drawing driven by numbers, e.g. Rive), fed by the same per-sound table.
+
 ## Risks
 
-1. **Protrusion is a depth cue and this is a head-on 2D drawing.** `O` `U` and `ch` push the lips forward, which the drawing can only suggest. `lipThickness` is the stand-in — everted lips read as protruded from the front — alongside narrower width. Still the most likely place for a false merge.
+1. **Protrusion is a depth cue and this is a head-on 2D drawing.** `O` `U` and `ch` push the lips forward, which the drawing can only suggest. `round` (fuller lips, elliptic opening) and narrow `width` are the stand-in. Still the most likely place for a false merge.
 2. **Transfer to real faces is unproven.** A stylized mouth may teach cues that do not carry to a real speaker. A question for the speech therapist, and the strongest argument for eventually offering a photographed or 3D mode as well.
-3. **Fourteen shapes must stay mutually distinguishable** as they are tuned. Changing one parameter set to fix one word can collapse it into a neighbour; check the whole legend after edits.
-4. **Velars must stay still.** /k/ /ɡ/ /x/ show no lip activity; the parameter set for `VELAR` is deliberately close to `REST`. Do not "improve" it. See [visemes.md](visemes.md).
+3. **Shapes must stay mutually distinguishable** as they are tuned. Changing one sound's set can collapse it into a neighbour; check the whole alphabet panel on `/debug` after edits.
+4. **Velars show the tongue, not the lips.** /k/ /ɡ/ /x/ keep neutral, narrow lips; what separates them on the chart is the tongue body (`tongueBack`) and the opening. Do not add a lip gesture. See [visemes.md](visemes.md).

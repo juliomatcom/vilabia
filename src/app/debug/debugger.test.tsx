@@ -41,13 +41,13 @@ describe('Debugger', () => {
   it('reports the visible layers and their opacity', () => {
     render(<Debugger />);
     const layers = screen.getByRole('list', { name: 'Capas visibles' });
-    expect(layers).toHaveTextContent('REST 100%');
+    expect(layers).toHaveTextContent('reposo REST 100%');
   });
 
   it('jumps to a posture when its block is clicked', async () => {
     render(<Debugger />);
     await userEvent.click(screen.getByTitle(/^BILABIAL /));
-    expect(screen.getByRole('img')).toHaveAccessibleName('BILABIAL');
+    expect(screen.getByRole('img')).toHaveAccessibleName('/p/ · BILABIAL');
   });
 
   it('offers Hablar before playback and Pausa while speaking', async () => {
@@ -72,6 +72,13 @@ describe('Debugger', () => {
 
   it('rests the mouth before playback starts', () => {
     render(<Debugger />);
-    expect(screen.getByRole('img')).toHaveAccessibleName('REST');
+    expect(screen.getByRole('img')).toHaveAccessibleName('reposo · REST');
+  });
+
+  it('holds a letter of the alphabet still on the face', async () => {
+    render(<Debugger />);
+    const alphabet = within(screen.getByRole('list', { name: 'Alfabeto' }));
+    await userEvent.click(alphabet.getAllByRole('button', { name: '/ɲ/' })[0]!);
+    expect(screen.getByRole('img')).toHaveAccessibleName('/ɲ/ · quieta');
   });
 });

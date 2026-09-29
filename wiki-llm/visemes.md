@@ -41,7 +41,8 @@ Fourteen codes. Peninsular Spanish. Reviewed by a native speaker, and checked ag
 - `visemeDistance(a, b)` in `src/lib/viseme/distance.ts` — edit distance between two code sequences, 0 for homophenous words. Consumed by `src/lib/games/adivina/round.ts` to draw distractor sets; see [games.md](games.md).
 - Pure lookup. No timing, no durations, no merging of repeats — that is the timing stage.
 - `REST` exists in the inventory but is never emitted here. Silence is a timing decision.
-- Each code is one photographed mouth still per avatar set. Adding a code costs a photo in every set — see [avatar.md](avatar.md).
+- A code is not a drawing: each sound under it has its own shape (`SHAPES` in `src/lib/mouth/`). The code groups sounds for games and scoring; the renderer draws sounds. See [avatar.md](avatar.md).
+- `src/lib/viseme/alphabet.ts` — `ALPHABET`: each letter (A–Z, Ñ, CH, LL, RR) with the sounds it can stand for, after the speech therapist's chart. Rendered on `/debug`.
 
 ## Why the contentious groupings hold
 
@@ -74,4 +75,4 @@ Fourteen codes. Peninsular Spanish. Reviewed by a native speaker, and checked ag
 ## Open
 
 - Coarticulation is not modelled here. A consonant's real shape is pulled toward its neighbouring vowels; at this fidelity the player's crossfade approximates it.
-- No context variants: one still per code regardless of the vowel around it. `VELAR` is the first place this will hurt, because its real appearance is whatever vowel surrounds it. Revisit there first.
+- No context variants: one shape per sound regardless of the vowel around it. `VELAR` is the first place this will hurt, because its real appearance is whatever vowel surrounds it. Revisit there first.

@@ -4,6 +4,8 @@ import { VISEME_OF, type Viseme } from './inventory';
 export { VISEMES, VISEME_OF } from './inventory';
 export type { Viseme } from './inventory';
 export { visemeDistance } from './distance';
+export { ALPHABET } from './alphabet';
+export type { Letter } from './alphabet';
 export {
   VISEME_DISPLAY_ORDER,
   VISEME_NAME_ES,

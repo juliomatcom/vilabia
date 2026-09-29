@@ -5,17 +5,16 @@ import { useArticulation } from '@/components/articulation';
 import { useVoices, type VoiceMeasurement } from '@/components/voice';
 import { PauseIcon, PlayIcon } from '@/components/icons';
 import { Player } from '@/components/player';
+import { Face } from '@/components/face';
+import { ParametricMouth } from '@/components/parametric-mouth';
 import { DISTINCION, SESEO, toIpa } from '@/lib/g2p';
 import { DRIFT_TOLERANCE_MS, genderOf, langFor, spanishVoices, type Gender } from '@/lib/speech';
 import { CopyButton } from './copy-button';
 import { DEFAULT_SETTINGS, formatSettings, type DebugSettings } from './settings';
-import { SHAPES, type MouthShape } from '@/lib/mouth';
+import { SHAPES, type ShapeKey, type ShapeTable, type Sound } from '@/lib/mouth';
 import { layersAt } from '@/lib/render';
-import { type Viseme } from '@/lib/viseme';
-import { Legend } from './legend';
-import { Tuner } from './tuner';
-import { Face } from '@/components/face';
-import { ParametricMouth } from '@/components/parametric-mouth';
+import { Alphabet } from './alphabet';
+import { soundLabel, Tuner } from './tuner';
 import { NotationKey, Rich } from './rich-text';
 import { Stage } from './stage';
 
@@ -26,8 +25,8 @@ const PRESETS: readonly {
 }[] = [
   {
     words: ['pala', 'bala', 'mala'],
-    title: 'Idénticas en los labios',
-    hint: 'Los sonidos /p/, /b/ y /m/ cierran los labios igual. Nada en la cara los distingue. Esto es justo lo que el juego pide adivinar.',
+    title: 'Mismo visema, tres posturas',
+    hint: 'Los sonidos /p/, /b/ y /m/ cierran los labios. Comparten visema, pero cada uno tiene su postura: /p/ aprieta con aire, /b/ mete los labios, /m/ los junta relajados.',
   },
   {
     words: ['tala'],
@@ -53,18 +52,24 @@ const PRESETS: readonly {
 
 export const Debugger = () => {
   const [settings, setSettings] = useState<DebugSettings>(DEFAULT_SETTINGS);
-  const [shapes, setShapes] = useState<Readonly<Record<Viseme, MouthShape>>>(SHAPES);
+  const [shapes, setShapes] = useState<ShapeTable>(SHAPES);
+  const [tuned, setTuned] = useState<Sound>('p');
+  const [held, setHeld] = useState<Sound | undefined>(undefined);
   const [measurement, setMeasurement] = useState<VoiceMeasurement | undefined>(undefined);
 
   const set = <K extends keyof DebugSettings>(key: K, value: DebugSettings[K]) =>
     setSettings((current) => ({ ...current, [key]: value }));
 
   const tuneShape = useCallback(
-    (viseme: Viseme, shape: MouthShape) =>
-      setShapes((current) => ({ ...current, [viseme]: shape })),
+    (sound: Sound, key: ShapeKey, value: number) =>
+      setShapes((current) => ({ ...current, [sound]: { ...current[sound], [key]: value } })),
     [],
   );
   const resetShapes = useCallback(() => setShapes(SHAPES), []);
+  const selectTuned = useCallback((next: Sound) => {
+    setTuned(next);
+    setHeld(next);
+  }, []);
 
   const {
     text,
@@ -90,9 +95,10 @@ export const Debugger = () => {
     totalMs,
     position,
     shape,
+    sound,
     label,
     playing,
-    play,
+    play: playArticulation,
     pause: pausePlayback,
     seekTo,
     reset,
@@ -121,10 +127,25 @@ export const Debugger = () => {
       measurement,
     });
 
+  const play = () => {
+    setHeld(undefined);
+    playArticulation();
+  };
+
   const load = (next: string) => {
     set('text', next);
+    setHeld(undefined);
     reset();
   };
+
+  const seek = (ms: number) => {
+    setHeld(undefined);
+    seekTo(ms);
+  };
+
+  const shown = held === undefined ? shape : shapes[held];
+  const shownLabel =
+    held === undefined ? `${soundLabel(sound)} · ${label}` : `${soundLabel(held)} · quieta`;
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-6">
@@ -154,14 +175,18 @@ export const Debugger = () => {
           >
             {face ? (
               <Face
-                shape={shape}
+                shape={shown}
                 alive
                 speaking={playing}
-                label={label}
+                label={shownLabel}
                 className="mx-auto w-full max-w-sm"
               />
             ) : (
-              <ParametricMouth shape={shape} label={label} className="mx-auto w-full max-w-md" />
+              <ParametricMouth
+                shape={shown}
+                label={shownLabel}
+                className="mx-auto w-full max-w-md"
+              />
             )}
           </Player>
           <div className="flex flex-wrap items-center gap-3 text-sm">
@@ -187,14 +212,17 @@ export const Debugger = () => {
                 <button
                   key={entry.startMs}
                   type="button"
-                  onClick={() => seekTo((entry.startMs + entry.endMs) / 2)}
+                  onClick={() => seek((entry.startMs + entry.endMs) / 2)}
                   style={{ width: `${((entry.endMs - entry.startMs) / totalMs) * 100}%` }}
                   className={`flex items-center justify-center overflow-hidden border-r border-current/20 text-[10px] hover:bg-current/20 ${
                     active ? 'bg-current/30 font-semibold' : 'bg-current/5'
                   }`}
-                  title={`${entry.viseme} ${entry.startMs}–${entry.endMs} ms`}
+                  title={`${entry.viseme} ${soundLabel(entry.phoneme ?? 'REST')} ${entry.startMs}–${entry.endMs} ms`}
                 >
-                  {entry.viseme}
+                  <span className="flex flex-col items-center leading-tight">
+                    <span className="font-mono text-xs">{soundLabel(entry.phoneme ?? 'REST')}</span>
+                    <span>{entry.viseme}</span>
+                  </span>
                 </button>
               );
             })}
@@ -238,7 +266,7 @@ export const Debugger = () => {
               module="src/lib/viseme"
               fn="toVisemes(words)"
               page="wiki-llm/visemes.md"
-              blurb="Cada sonido recibe una de las catorce formas. Varios sonidos comparten forma — /p/, /b/ y /m/ son la misma — y esa coincidencia es justo lo que hace difícil la lectura labial y lo que el juego pone a prueba. Aquí todavía no interviene el tiempo."
+              blurb="Cada sonido recibe uno de los catorce visemas, y dentro del visema su propia postura. Los sonidos de un visema se parecen mucho — /p/, /b/ y /m/ cierran los labios — y esa coincidencia es lo que hace difícil la lectura labial y lo que el juego pone a prueba. Aquí todavía no interviene el tiempo."
             >
               <ul aria-label="Sonido a forma" className="flex flex-wrap gap-2">
                 {segments.map((segment, index) => (
@@ -260,12 +288,14 @@ export const Debugger = () => {
               module="src/lib/timing"
               fn="toTimeline(segments, { speed })"
               page="wiki-llm/timing.md"
-              blurb="Cada forma recibe una duración en milisegundos. La transición solapa cada forma con la siguiente y se escala con la velocidad, igual que las duraciones. Las sílabas tónicas se mantienen más tiempo, una forma repetida se mantiene una sola vez y el reposo enmarca la palabra por delante y por detrás."
+              blurb="Cada postura recibe una duración en milisegundos. La transición solapa cada postura con la siguiente y se escala con la velocidad, igual que las duraciones. Las sílabas tónicas se mantienen más tiempo, un sonido repetido se mantiene una sola vez y el reposo enmarca la palabra por delante y por detrás."
             >
               <ol className="grid grid-cols-2 gap-x-6 font-mono text-xs">
                 {timeline.map((entry) => (
                   <li key={entry.startMs} className="flex justify-between gap-2">
-                    <span>{entry.viseme}</span>
+                    <span>
+                      {soundLabel(entry.phoneme ?? 'REST')} {entry.viseme}
+                    </span>
                     <span className="opacity-60">
                       {entry.startMs}–{entry.endMs}
                     </span>
@@ -308,7 +338,7 @@ export const Debugger = () => {
                 checked={face}
                 onChange={(event) => set('face', event.target.checked)}
               />
-              2D cara
+              cara
             </label>
             <label
               className="flex items-center gap-2"
@@ -493,15 +523,16 @@ export const Debugger = () => {
           <div className="flex flex-col gap-1 border-t border-current/15 pt-3">
             <h3 className="text-sm font-semibold">Capas visibles</h3>
             <ul aria-label="Capas visibles" className="flex gap-3 font-mono text-xs">
-              {layers.map((layer) => (
-                <li key={layer.viseme} style={{ opacity: 0.35 + layer.opacity * 0.65 }}>
-                  {layer.viseme} {Math.round(layer.opacity * 100)}%
+              {layers.map((layer, index) => (
+                <li key={index} style={{ opacity: 0.35 + layer.opacity * 0.65 }}>
+                  {soundLabel(layer.phoneme ?? 'REST')} {layer.viseme}{' '}
+                  {Math.round(layer.opacity * 100)}%
                 </li>
               ))}
             </ul>
             <p className="text-xs opacity-60">
-              Forma que se está dibujando y cuánto se ve. Durante una transición aparecen dos formas
-              solapadas y sus porcentajes suman 100.
+              Postura que se está mostrando y cuánto pesa. Durante una transición se mezclan dos
+              posturas y sus porcentajes suman 100.
             </p>
           </div>
         </aside>
@@ -533,9 +564,15 @@ export const Debugger = () => {
         </div>
       </section>
 
-      <Tuner shapes={shapes} onChange={tuneShape} onReset={resetShapes} />
+      <Alphabet shapes={shapes} held={held} onHold={setHeld} />
 
-      <Legend />
+      <Tuner
+        shapes={shapes}
+        selected={tuned}
+        onSelect={selectTuned}
+        onChange={tuneShape}
+        onReset={resetShapes}
+      />
     </main>
   );
 };

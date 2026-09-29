@@ -1,13 +1,17 @@
-import { toPhonemes } from '@/lib/g2p';
+import { PHONEMES, toPhonemes } from '@/lib/g2p';
 import { toTimeline } from '@/lib/timing';
-import { toVisemes } from '@/lib/viseme';
+import { VISEMES, toVisemes } from '@/lib/viseme';
 import {
   REST_SHAPE,
   SHAPES,
   SHAPE_KEYS,
+  SHAPE_RANGE,
   blend,
   exaggerate,
   shapeAt,
+  shapeOfViseme,
+  soundAt,
+  soundsOf,
   toCsv,
   toGeometry,
 } from './index';
@@ -15,143 +19,141 @@ import {
 const timeline = toTimeline(toVisemes(toPhonemes('pala')));
 
 describe('the shape table', () => {
-  it('keeps every parameter of every viseme between 0 and 1', () => {
+  it('has a shape for silence and for every phoneme', () => {
+    expect(Object.keys(SHAPES).sort()).toEqual(['REST', ...PHONEMES].sort());
+  });
+
+  it('keeps every parameter inside its range', () => {
     Object.values(SHAPES).forEach((shape) =>
       SHAPE_KEYS.forEach((key) => {
-        expect(shape[key]).toBeGreaterThanOrEqual(0);
-        expect(shape[key]).toBeLessThanOrEqual(1);
+        expect(shape[key]).toBeGreaterThanOrEqual(SHAPE_RANGE[key][0]);
+        expect(shape[key]).toBeLessThanOrEqual(SHAPE_RANGE[key][1]);
       }),
     );
   });
 
-  it('closes the lips for the bilabials and opens them for /a/', () => {
-    expect(SHAPES.BILABIAL.open).toBe(0);
-    expect(SHAPES.A.open).toBe(1);
+  it('closes the lips for every bilabial and opens them widest for /a/', () => {
+    ['p', 'b', 'm'].forEach((sound) => expect(SHAPES[sound as 'p'].open).toBe(0));
+    PHONEMES.forEach((sound) => expect(SHAPES.a.open).toBeGreaterThanOrEqual(SHAPES[sound].open));
   });
 
-  it('tucks the lip only for the labiodental — a tucked bilabial would read as /f/', () => {
-    expect(SHAPES.BILABIAL.lipTuck).toBe(0);
-    expect(SHAPES.LABIODENTAL.lipTuck).toBeGreaterThan(0.5);
+  it('tells /p/ /b/ /m/ apart: /p/ puffs the cheeks, /b/ has the fullest lips', () => {
+    expect(SHAPES.p.puff).toBeGreaterThan(0.5);
+    expect(SHAPES.b.puff + SHAPES.m.puff).toBe(0);
+    expect(SHAPES.b.upperLip).toBeGreaterThan(SHAPES.m.upperLip);
+    expect(SHAPES.p.press).toBeGreaterThan(SHAPES.b.press);
   });
 
-  it('separates the two protruded shapes by their teeth', () => {
-    expect(SHAPES.POSTALVEOLAR.upperTeeth).toBeGreaterThan(0);
-    expect(SHAPES.U.upperTeeth).toBe(0);
+  it('keeps the rounded vowels narrow and the spread ones wide', () => {
+    expect(SHAPES.u.width).toBeLessThan(SHAPES.o.width);
+    expect(SHAPES.o.width).toBeLessThan(SHAPES.a.width);
+    expect(SHAPES.a.width).toBeLessThan(SHAPES.e.width);
+    expect(SHAPES.e.width).toBeLessThan(SHAPES.i.width);
   });
 
-  it('separates rounding from aperture, so /a/ and /o/ are not the same gesture', () => {
-    expect(SHAPES.A.round).toBeLessThan(SHAPES.O.round);
-    expect(SHAPES.A.width).toBeGreaterThan(SHAPES.O.width);
+  it('tucks the lower lip only for /f/', () => {
+    PHONEMES.filter((sound) => sound !== 'f').forEach((sound) =>
+      expect(SHAPES[sound].lipTuck).toBe(0),
+    );
+    expect(SHAPES.f.upperTeeth).toBe(1);
   });
 
-  it('shows the tongue only for the interdental and the tongue-behind shapes', () => {
-    expect(SHAPES.INTERDENTAL.tongue).toBeGreaterThan(SHAPES.DENTAL.tongue);
-    expect(SHAPES.BILABIAL.tongue).toBe(0);
+  it('shows the tongue between the teeth only for /θ/, and raised for /l/', () => {
+    PHONEMES.filter((sound) => sound !== 'θ').forEach((sound) =>
+      expect(SHAPES[sound].tongueOut).toBe(0),
+    );
+    expect(SHAPES.l.tongueUp).toBe(1);
+  });
+
+  it('shows both rows of teeth for /s/ and none for the rounded vowels', () => {
+    expect(SHAPES.s.upperTeeth).toBe(1);
+    expect(SHAPES.s.lowerTeeth).toBe(1);
+    expect(SHAPES.o.upperTeeth + SHAPES.u.upperTeeth).toBe(0);
   });
 });
 
-describe('blend', () => {
-  it('returns the ends untouched', () => {
-    expect(blend(SHAPES.A, SHAPES.U, 0)).toEqual(SHAPES.A);
-    expect(blend(SHAPES.A, SHAPES.U, 1)).toEqual(SHAPES.U);
+describe('sounds and visemes', () => {
+  it('groups every sound under exactly one viseme', () => {
+    const grouped = VISEMES.flatMap((viseme) => soundsOf(viseme));
+    expect([...grouped].sort()).toEqual(['REST', ...PHONEMES].sort());
   });
 
-  it('lands halfway in the middle', () => {
-    expect(blend(SHAPES.REST, SHAPES.A, 0.5).open).toBeCloseTo(0.5);
-  });
-});
-
-describe('exaggerate', () => {
-  it('leaves rest alone and pushes everything else away from it', () => {
-    expect(exaggerate(REST_SHAPE, 2)).toEqual(REST_SHAPE);
-    expect(exaggerate(SHAPES.O, 1.5).round).toBeGreaterThan(SHAPES.O.round);
-  });
-
-  it('never leaves the 0..1 range', () => {
-    SHAPE_KEYS.forEach((key) => {
-      expect(exaggerate(SHAPES.A, 5)[key]).toBeLessThanOrEqual(1);
-      expect(exaggerate(SHAPES.A, 5)[key]).toBeGreaterThanOrEqual(0);
-    });
+  it('draws a viseme with its first sound', () => {
+    expect(shapeOfViseme('BILABIAL')).toBe(SHAPES.p);
+    expect(shapeOfViseme('REST')).toBe(REST_SHAPE);
   });
 });
 
 describe('shapeAt', () => {
+  const [rest, bilabial, vowel] = timeline;
+
   it('rests before the word starts', () => {
-    expect(shapeAt(timeline, 0)).toEqual(SHAPES.REST);
+    expect(shapeAt(timeline, 0)).toEqual(REST_SHAPE);
   });
 
-  it('interpolates across a boundary instead of switching', () => {
-    const middle = shapeAt(timeline, timeline[2]!.startMs + 20, { crossfadeMs: 80 });
-    expect(middle.open).toBeGreaterThan(SHAPES.BILABIAL.open);
-    expect(middle.open).toBeLessThan(SHAPES.A.open);
+  it('holds each sound whole in the middle of its block', () => {
+    expect(shapeAt(timeline, (bilabial!.startMs + bilabial!.endMs) / 2)).toEqual(SHAPES.p);
+    expect(shapeAt(timeline, (vowel!.startMs + vowel!.endMs) / 2).open).toBeCloseTo(SHAPES.a.open);
   });
 
-  it('returns rest for an empty timeline', () => {
-    expect(shapeAt([], 0)).toEqual(REST_SHAPE);
+  it('is half way between two sounds on their boundary', () => {
+    const half = blend(REST_SHAPE, SHAPES.p, 0.5);
+    const at = shapeAt(timeline, rest!.endMs);
+    SHAPE_KEYS.forEach((key) => expect(at[key]).toBeCloseTo(half[key]));
+  });
+
+  it('uses the table it is given', () => {
+    const shapes = { ...SHAPES, p: { ...SHAPES.p, width: 0.9 } };
+    expect(shapeAt(timeline, (bilabial!.startMs + bilabial!.endMs) / 2, { shapes }).width).toBe(
+      0.9,
+    );
+  });
+
+  it('names the sound being held', () => {
+    expect(soundAt(timeline, (bilabial!.startMs + bilabial!.endMs) / 2)).toBe('p');
+    expect(soundAt(timeline, 0)).toBe('REST');
   });
 });
 
-describe('toGeometry', () => {
-  it('draws a wider mouth for /i/ than for /u/', () => {
-    const wide = toGeometry(SHAPES.I);
-    const narrow = toGeometry(SHAPES.U);
-    expect(wide.upperLip.length).toBeGreaterThan(0);
-    expect(wide.lowerLip.length).toBeGreaterThan(0);
-    expect(narrow.protrusion).toBeGreaterThan(wide.protrusion);
-  });
-
-  it('puts the tongue outside the mouth only for the interdental', () => {
-    expect(toGeometry(SHAPES.INTERDENTAL).tongueOut).toBeDefined();
-    expect(toGeometry(SHAPES.DENTAL).tongueOut).toBeUndefined();
-    expect(toGeometry(SHAPES.DENTAL).tongueInside).toBeDefined();
-  });
-
-  it('thickens the lip band for the protruded shapes, since depth cannot be drawn head-on', () => {
-    expect(toGeometry(SHAPES.U).lipBand).toBeGreaterThan(toGeometry(SHAPES.I).lipBand);
-    expect(toGeometry(SHAPES.POSTALVEOLAR).lipBand).toBeGreaterThan(
-      toGeometry(SHAPES.PALATAL).lipBand,
-    );
-  });
-
-  it('shows teeth once the jaw is dropped, which the lips cannot cover', () => {
-    expect(toGeometry(SHAPES.A).upperTeeth).toBeDefined();
-    expect(toGeometry(SHAPES.A).lowerTeeth).toBeDefined();
-  });
-
-  it('presses the lips for the bilabials, thinning the band and sharpening the seam', () => {
-    expect(toGeometry(SHAPES.BILABIAL).seamWeight).toBeGreaterThan(
-      toGeometry(SHAPES.REST).seamWeight,
-    );
-    expect(toGeometry(SHAPES.BILABIAL).lipBand).toBeLessThan(toGeometry(SHAPES.REST).lipBand);
-  });
-
-  it('draws the seam only while the lips are in contact', () => {
-    expect(toGeometry(SHAPES.REST).seam).toBeDefined();
-    expect(toGeometry(SHAPES.BILABIAL).seamOpacity).toBeGreaterThan(
-      toGeometry(SHAPES.REST).seamOpacity,
-    );
-    expect(toGeometry(SHAPES.A).seam).toBeUndefined();
-    expect(toGeometry(SHAPES.A).seamOpacity).toBe(0);
-  });
-
-  it('reports jaw opening so a face can react to it', () => {
-    expect(toGeometry(SHAPES.A).jaw).toBe(1);
-    expect(toGeometry(SHAPES.REST).jaw).toBe(0);
+describe('exaggerate', () => {
+  it('pushes a shape away from rest and keeps it in range', () => {
+    const more = exaggerate(SHAPES.a, 1.5);
+    expect(more.open).toBe(1);
+    expect(exaggerate(SHAPES.a, 1)).toEqual(SHAPES.a);
+    expect(exaggerate(SHAPES.a, 0)).toEqual(REST_SHAPE);
   });
 });
 
 describe('toCsv', () => {
-  it('exports one row per viseme with every parameter', () => {
+  it('writes one row per sound with a header', () => {
     const rows = toCsv(SHAPES).split('\n');
-    expect(rows).toHaveLength(15);
-    expect(rows[0]).toBe(['viseme', ...SHAPE_KEYS].join(','));
-    expect(rows[1]).toMatch(/^REST(,\d\.\d\d){9}$/);
+    expect(rows[0]).toBe(['sound', ...SHAPE_KEYS].join(','));
+    expect(rows).toHaveLength(PHONEMES.length + 2);
+    expect(rows[1]?.startsWith('REST,')).toBe(true);
   });
 });
 
-describe('shapeAt with an override table', () => {
-  it('uses the table it is given instead of the shipped one', () => {
-    const table = { ...SHAPES, REST: { ...SHAPES.REST, open: 0.5 } };
-    expect(shapeAt(timeline, 0, { shapes: table }).open).toBe(0.5);
+describe('toGeometry', () => {
+  it('draws a seam for closed lips and none once they part', () => {
+    expect(toGeometry(SHAPES.m).seam).toBeDefined();
+    expect(toGeometry(SHAPES.a).seam).toBeUndefined();
+  });
+
+  it('draws teeth, tongue and cheeks only where the shape asks for them', () => {
+    expect(toGeometry(SHAPES.s).upperTeeth).toBeDefined();
+    expect(toGeometry(SHAPES.s).lowerTeeth).toBeDefined();
+    expect(toGeometry(SHAPES.o).upperTeeth).toBeUndefined();
+    expect(toGeometry(SHAPES.θ).tongueOut).toBeDefined();
+    expect(toGeometry(SHAPES.l).tongueUp).toBeDefined();
+    expect(toGeometry(SHAPES.k).tongueBack).toBeDefined();
+    expect(toGeometry(SHAPES.p).cheeks).toBeDefined();
+    expect(toGeometry(SHAPES.m).cheeks).toBeUndefined();
+  });
+
+  it('grows the tongue smoothly instead of popping it in', () => {
+    const small = toGeometry({ ...SHAPES.θ, tongueOut: 0.2 }).tongueOut!;
+    const large = toGeometry(SHAPES.θ).tongueOut!;
+    expect(small.ry).toBeLessThan(large.ry);
+    expect(small.rx).toBeLessThan(large.rx);
   });
 });

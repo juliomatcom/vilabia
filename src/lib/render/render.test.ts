@@ -38,7 +38,7 @@ describe('layersAt', () => {
 
   it('shows the shape whole in the middle of its own block', () => {
     const middle = (bilabial!.startMs + bilabial!.endMs) / 2;
-    expect(layersAt(timeline, middle)).toEqual([{ viseme: 'BILABIAL', opacity: 1 }]);
+    expect(layersAt(timeline, middle)).toEqual([{ viseme: 'BILABIAL', phoneme: 'p', opacity: 1 }]);
   });
 
   it('never blends into the very first frame', () => {

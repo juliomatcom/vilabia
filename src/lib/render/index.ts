@@ -1,10 +1,17 @@
+import type { Phoneme } from '@/lib/g2p';
 import type { TimelineEntry } from '@/lib/timing';
 import type { Viseme } from '@/lib/viseme';
 
 export type Layer = {
   readonly viseme: Viseme;
+  readonly phoneme?: Phoneme;
   readonly opacity: number;
 };
+
+const layer = (entry: TimelineEntry, opacity: number): Layer =>
+  entry.phoneme === undefined
+    ? { viseme: entry.viseme, opacity }
+    : { viseme: entry.viseme, phoneme: entry.phoneme, opacity };
 
 export type CrossfadeOptions = {
   readonly crossfadeMs?: number;
@@ -52,19 +59,13 @@ export const layersAt = (
 
   if (previous !== undefined && entering > 0 && elapsedMs < entry.startMs + entering / 2) {
     const weight = 0.5 + (elapsedMs - entry.startMs) / entering;
-    return [
-      { viseme: previous.viseme, opacity: 1 - weight },
-      { viseme: entry.viseme, opacity: weight },
-    ];
+    return [layer(previous, 1 - weight), layer(entry, weight)];
   }
 
   if (next !== undefined && leaving > 0 && elapsedMs > entry.endMs - leaving / 2) {
     const weight = (elapsedMs - (entry.endMs - leaving / 2)) / leaving;
-    return [
-      { viseme: entry.viseme, opacity: 1 - weight },
-      { viseme: next.viseme, opacity: weight },
-    ];
+    return [layer(entry, 1 - weight), layer(next, weight)];
   }
 
-  return [{ viseme: entry.viseme, opacity: 1 }];
+  return [layer(entry, 1)];
 };

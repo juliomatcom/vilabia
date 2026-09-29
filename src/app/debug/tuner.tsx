@@ -1,34 +1,53 @@
 'use client';
 
-import { memo, useState } from 'react';
-import { SHAPE_KEYS, toCsv, type MouthShape } from '@/lib/mouth';
-import { VISEMES, type Viseme } from '@/lib/viseme';
+import { memo } from 'react';
+import {
+  SHAPE_KEYS,
+  SHAPE_RANGE,
+  soundsOf,
+  toCsv,
+  type ShapeKey,
+  type ShapeTable,
+  type Sound,
+} from '@/lib/mouth';
+import { VISEME_DISPLAY_ORDER, VISEME_NAME_ES } from '@/lib/viseme';
 import { ParametricMouth } from '@/components/parametric-mouth';
 import { CopyButton } from './copy-button';
 import { SHAPES_PROMPT } from './prompts';
 
-const LABELS: Readonly<Record<(typeof SHAPE_KEYS)[number], string>> = {
+const LABELS: Readonly<Record<ShapeKey, string>> = {
   open: 'apertura',
   width: 'anchura',
   round: 'redondeo',
+  cornerLift: 'comisuras arriba',
+  upperLip: 'grosor labio superior',
+  lowerLip: 'grosor labio inferior',
   upperTeeth: 'dientes arriba',
   lowerTeeth: 'dientes abajo',
-  tongue: 'lengua',
-  lipTuck: 'labio metido',
-  lipThickness: 'grosor del labio',
+  tongueLow: 'lengua abajo',
+  tongueUp: 'punta de la lengua arriba',
+  tongueOut: 'lengua entre los dientes',
+  tongueBack: 'dorso de la lengua',
+  lipTuck: 'labio inferior bajo los dientes',
   press: 'presión de los labios',
+  puff: 'mejillas con aire',
 };
+
+export const soundLabel = (sound: Sound): string => (sound === 'REST' ? 'reposo' : `/${sound}/`);
 
 const TunerPanel = ({
   shapes,
+  selected,
+  onSelect,
   onChange,
   onReset,
 }: {
-  shapes: Readonly<Record<Viseme, MouthShape>>;
-  onChange: (viseme: Viseme, shape: MouthShape) => void;
+  shapes: ShapeTable;
+  selected: Sound;
+  onSelect: (sound: Sound) => void;
+  onChange: (sound: Sound, key: ShapeKey, value: number) => void;
   onReset: () => void;
 }) => {
-  const [selected, setSelected] = useState<Viseme>('BILABIAL');
   const shape = shapes[selected];
 
   return (
@@ -37,9 +56,9 @@ const TunerPanel = ({
         <div className="flex flex-col gap-1">
           <h2 className="text-base font-semibold">Ajuste de formas</h2>
           <p className="text-sm opacity-70">
-            Elige un visema, mueve los parámetros y mira cómo queda. Los cambios se aplican también
-            a la reproducción de arriba, así que se pueden probar dentro de una palabra. El botón
-            copia la tabla entera, con los valores de este momento, lista para pegar en{' '}
+            Cada visema agrupa varios sonidos y cada sonido tiene su propia forma. Elige un sonido,
+            mueve los parámetros y mira cómo queda. Los cambios se aplican también a la reproducción
+            de arriba. El botón copia la tabla entera, lista para pegar en{' '}
             <code>src/lib/mouth/shape.ts</code>.
           </p>
         </div>
@@ -50,20 +69,30 @@ const TunerPanel = ({
         />
       </header>
 
-      <div className="flex flex-wrap gap-1">
-        {VISEMES.map((viseme) => (
-          <button
-            key={viseme}
-            type="button"
-            onClick={() => setSelected(viseme)}
-            className={`rounded border px-2 py-1 font-mono text-xs ${
-              viseme === selected
-                ? 'border-current/40 bg-current/20 font-semibold'
-                : 'border-current/20 hover:bg-current/10'
-            }`}
-          >
-            {viseme}
-          </button>
+      <div className="flex flex-wrap gap-x-4 gap-y-2">
+        {VISEME_DISPLAY_ORDER.map((viseme) => (
+          <div key={viseme} className="flex flex-col gap-1">
+            <span className="text-[10px] tracking-wide uppercase opacity-50">
+              {VISEME_NAME_ES[viseme]}
+            </span>
+            <div className="flex gap-1">
+              {soundsOf(viseme).map((sound) => (
+                <button
+                  key={sound}
+                  type="button"
+                  aria-pressed={sound === selected}
+                  onClick={() => onSelect(sound)}
+                  className={`rounded border px-2 py-1 font-mono text-xs ${
+                    sound === selected
+                      ? 'border-current/40 bg-current/20 font-semibold'
+                      : 'border-current/20 hover:bg-current/10'
+                  }`}
+                >
+                  {soundLabel(sound)}
+                </button>
+              ))}
+            </div>
+          </div>
         ))}
       </div>
 
@@ -73,17 +102,15 @@ const TunerPanel = ({
         <div className="flex flex-col gap-2">
           {SHAPE_KEYS.map((key) => (
             <label key={key} className="flex items-center gap-3 text-xs">
-              <span className="w-32 shrink-0">{LABELS[key]}</span>
+              <span className="w-48 shrink-0">{LABELS[key]}</span>
               <input
                 aria-label={LABELS[key]}
                 type="range"
-                min={0}
-                max={1}
+                min={SHAPE_RANGE[key][0]}
+                max={SHAPE_RANGE[key][1]}
                 step={0.05}
                 value={shape[key]}
-                onChange={(event) =>
-                  onChange(selected, { ...shape, [key]: Number(event.target.value) })
-                }
+                onChange={(event) => onChange(selected, key, Number(event.target.value))}
                 className="flex-1"
               />
               <span className="w-10 text-right font-mono opacity-70">{shape[key].toFixed(2)}</span>

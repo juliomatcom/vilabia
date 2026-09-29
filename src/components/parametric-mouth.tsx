@@ -7,13 +7,16 @@ export const ParametricMouth = ({
   shape,
   label,
   className,
+  viewBox = '0 0 200 140',
 }: {
   shape: MouthShape;
   label?: string;
   className?: string;
+  /** Crop into the drawing, e.g. for small thumbnails that should show only the mouth. */
+  viewBox?: string;
 }) => (
   <svg
-    viewBox="0 0 200 140"
+    viewBox={viewBox}
     className={className ?? 'h-full w-full'}
     {...(label === undefined ? { 'aria-hidden': true } : { role: 'img', 'aria-label': label })}
   >

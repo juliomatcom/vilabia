@@ -5,18 +5,18 @@
 
 ## Stage contract
 
-- Input: `VisemeSegment[]` from [visemes.md](visemes.md). Output: `{ viseme, startMs, endMs }[]`.
+- Input: `VisemeSegment[]` from [visemes.md](visemes.md). Output: `{ viseme, phoneme?, startMs, endMs }[]` — `phoneme` is absent only on `REST`.
 - Contiguous by construction: every entry starts where the previous ended. No gaps, no overlaps.
 - `durationMs(timeline)` gives the clip length. Empty input yields an empty timeline, not a lone rest.
 - `speechSpan(timeline)` gives the part that is actually spoken — the clip minus the rest frames at either end. It is what the voice has to fill; see [voice.md](voice.md).
-- This is the library's final output and the player's only input. The player knows nothing about phonemes.
+- This is the library's final output and the player's only input. The player draws each entry's sound, not its viseme.
 
 ## Rules
 
 - Each phoneme carries a base duration in milliseconds — `BASE_MS` in `src/lib/timing/durations.ts`.
 - Rough classes: vowels ~130, fricatives ~120, affricate 130, stops ~85, nasals ~95, laterals 80, glides 70, trill 125, tap 40.
 - A segment in a stressed syllable is multiplied by `STRESS_FACTOR` (1.30).
-- Adjacent identical visemes merge into one longer hold. `innato` shows one `DENTAL`, not two.
+- Adjacent identical sounds merge into one longer hold. `innato` shows one /n/, not two; `canto` keeps /n/ and /t/ apart although both are `DENTAL`, so each shows its own shape.
 - The clip is framed by `REST`: 150 ms lead-in, 250 ms tail. Both are options.
 - Words are separated by 120 ms of `REST`, which also prevents a viseme merging across a word boundary. Set `interWordMs: 0` to run them together.
 - `speed` divides every boundary — x2 halves the clip, x0.5 doubles it. It never changes the viseme sequence. Zero or less throws.

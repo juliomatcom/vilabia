@@ -2,7 +2,15 @@
 
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { DISTINCION, toPhonemes, type Dialect, type Word } from '@/lib/g2p';
-import { shapeAt, SHAPES, type MouthOptions, type MouthShape } from '@/lib/mouth';
+import {
+  shapeAt,
+  SHAPES,
+  soundAt,
+  type MouthOptions,
+  type MouthShape,
+  type ShapeTable,
+  type Sound,
+} from '@/lib/mouth';
 import { canFit, langFor, MOUTH_LEAD_MS } from '@/lib/speech';
 import {
   durationMs,
@@ -26,7 +34,7 @@ export type ArticulationOptions = {
   readonly finalFactor?: number;
   readonly crossfadeMs?: number;
   readonly exaggeration?: number;
-  readonly shapes?: Readonly<Record<Viseme, MouthShape>>;
+  readonly shapes?: ShapeTable;
   /** Shown while not playing, instead of the pipeline's own rest/pause shape. Omit for pipeline-accurate output (e.g. `/debug`). */
   readonly idleShape?: MouthShape;
   /** Omit for a silent player. Present means spoken, unless `enabled` says otherwise. */
@@ -47,6 +55,7 @@ export type Articulation = Playback & {
   readonly position: number;
   readonly shape: MouthShape;
   readonly label: Viseme;
+  readonly sound: Sound;
   readonly voice: Voice;
   /**
    * The voice was asked for but will not be heard: no voice available, or this clip is
@@ -208,13 +217,11 @@ export const useArticulation = (
 
   const playing = playback.playing;
   const position = Math.min(playback.elapsedMs, totalMs);
-  const mouthOptions: MouthOptions = {
-    crossfadeMs: crossfadeMs === undefined ? undefined : crossfadeMs / speed,
-    exaggeration,
-    shapes,
-  };
+  const scaledCrossfade = crossfadeMs === undefined ? undefined : crossfadeMs / speed;
+  const mouthOptions: MouthOptions = { crossfadeMs: scaledCrossfade, exaggeration, shapes };
   const shape =
     !playing && idleShape !== undefined ? idleShape : shapeAt(timeline, position, mouthOptions);
+  const sound = soundAt(timeline, position);
   const label =
     timeline.find((entry) => position >= entry.startMs && position < entry.endMs)?.viseme ?? 'REST';
 
@@ -229,6 +236,7 @@ export const useArticulation = (
     position,
     shape,
     label,
+    sound,
     ...playback,
     playing,
     play,

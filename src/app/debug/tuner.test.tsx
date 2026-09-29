@@ -5,28 +5,49 @@ import { SHAPES_PROMPT } from './prompts';
 import { Tuner } from './tuner';
 
 describe('Tuner', () => {
-  it('edits the selected viseme and reports the change', async () => {
+  it('offers every sound of a viseme on its own and reports edits for the chosen one', async () => {
+    const onSelect = jest.fn();
     const onChange = jest.fn();
-    render(<Tuner shapes={SHAPES} onChange={onChange} onReset={jest.fn()} />);
+    render(
+      <Tuner
+        shapes={SHAPES}
+        selected="b"
+        onSelect={onSelect}
+        onChange={onChange}
+        onReset={jest.fn()}
+      />,
+    );
 
-    await userEvent.click(screen.getByRole('button', { name: 'O' }));
-    await userEvent.click(screen.getByRole('button', { name: 'volver a los valores del código' }));
+    ['/p/', '/b/', '/m/'].forEach((label) =>
+      expect(screen.getByRole('button', { name: label })).toBeInTheDocument(),
+    );
+    expect(screen.getByRole('button', { name: '/b/' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByLabelText('grosor labio superior')).toHaveValue(String(SHAPES.b.upperLip));
 
-    expect(screen.getByLabelText('redondeo')).toHaveValue(String(SHAPES.O.round));
+    await userEvent.click(screen.getByRole('button', { name: '/m/' }));
+    expect(onSelect).toHaveBeenCalledWith('m');
   });
 
   it('copies the whole table as it stands, without printing it on the page', async () => {
     const user = userEvent.setup();
-    const edited = { ...SHAPES, O: { ...SHAPES.O, round: 0.42 } };
-    render(<Tuner shapes={edited} onChange={jest.fn()} onReset={jest.fn()} />);
+    const edited = { ...SHAPES, o: { ...SHAPES.o, round: 0.42 } };
+    render(
+      <Tuner
+        shapes={edited}
+        selected="o"
+        onSelect={jest.fn()}
+        onChange={jest.fn()}
+        onReset={jest.fn()}
+      />,
+    );
 
-    expect(screen.queryByText(/viseme,open,width/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/sound,open,width/)).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Copiar tabla de formas' }));
 
     const copied = await navigator.clipboard.readText();
     expect(copied.split('\n')[0]).toBe(SHAPES_PROMPT);
-    expect(copied).toContain('viseme,open,width');
-    expect(copied).toContain('INTERDENTAL');
+    expect(copied).toContain('sound,open,width');
+    expect(copied).toContain('θ,');
     expect(copied).toContain('0.42');
   });
 });

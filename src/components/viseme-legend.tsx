@@ -6,7 +6,7 @@ import {
   VISEME_EXAMPLE,
   soundsFor,
 } from '@/lib/viseme';
-import { SHAPES } from '@/lib/mouth';
+import { shapeOfViseme } from '@/lib/mouth';
 import { ParametricMouth } from './parametric-mouth';
 
 const HEAD = 'px-3 py-2 font-semibold';
@@ -47,7 +47,11 @@ export const VisemeLegend = ({ className }: { readonly className?: string }) => 
             <tr key={viseme} className="border-b border-current/10">
               <td className={CELL}>
                 <span className="flex h-14 w-20 items-center justify-center rounded-lg bg-current/5">
-                  <ParametricMouth shape={SHAPES[viseme]} className="h-12 w-16" />
+                  <ParametricMouth
+                    shape={shapeOfViseme(viseme)}
+                    viewBox="30 25 140 90"
+                    className="h-12 w-16"
+                  />
                 </span>
               </td>
               <th scope="row" className={`${CELL} font-semibold whitespace-nowrap`}>

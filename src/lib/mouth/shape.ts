@@ -158,7 +158,7 @@ export const SHAPES: Readonly<Record<Sound, MouthShape>> = {
     tongueUp: 1,
     nasal: 1,
   }),
-  l: shape({ open: 0.55, width: 0.35, round: 0.7, upperTeeth: 0.5, tongueUp: 1 }),
+  l: shape({ open: 0.34, width: 0.42, round: 0.55, upperTeeth: 0.5, tongueUp: 1 }),
   ɾ: shape({
     open: 0.38,
     width: 0.6,

@@ -14,7 +14,8 @@ import { DEFAULT_SETTINGS, formatSettings, type DebugSettings } from './settings
 import { SHAPES, type ShapeKey, type ShapeTable, type Sound } from '@/lib/mouth';
 import { layersAt } from '@/lib/render';
 import { Alphabet } from './alphabet';
-import { soundLabel, Tuner } from './tuner';
+import { soundLabel } from '@/components/alphabet-chart';
+import { Tuner } from './tuner';
 import { NotationKey, Rich } from './rich-text';
 import { Stage } from './stage';
 
@@ -266,7 +267,7 @@ export const Debugger = () => {
               module="src/lib/viseme"
               fn="toVisemes(words)"
               page="wiki-llm/visemes.md"
-              blurb="Cada sonido recibe uno de los catorce visemas, y dentro del visema su propia postura. Los sonidos de un visema se parecen mucho — /p/, /b/ y /m/ cierran los labios — y esa coincidencia es lo que hace difícil la lectura labial y lo que el juego pone a prueba. Aquí todavía no interviene el tiempo."
+              blurb="Cada sonido pertenece a uno de los catorce visemas y tiene, dentro de él, su propia forma de boca. Los sonidos de un visema se parecen mucho — /p/, /b/ y /m/ cierran los labios — y esa coincidencia es lo que hace difícil la lectura labial y lo que el juego pone a prueba. Aquí todavía no interviene el tiempo."
             >
               <ul aria-label="Sonido a forma" className="flex flex-wrap gap-2">
                 {segments.map((segment, index) => (

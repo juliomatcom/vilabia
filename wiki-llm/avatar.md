@@ -5,7 +5,7 @@
 
 ## Decision
 
-A drawn 2D mouth, parametric. One shape per sound — 26 phonemes plus `REST` — expressed as fifteen numbers each; the renderer interpolates between them. No photographs, no 3D, no asset pipeline.
+A drawn 2D mouth, parametric. One shape per sound — 26 phonemes plus `REST` — expressed as nineteen numbers each; the renderer interpolates between them. No photographs, no 3D, no asset pipeline.
 
 ## Why parametric beats stills
 
@@ -18,9 +18,9 @@ A drawn 2D mouth, parametric. One shape per sound — 26 phonemes plus `REST` �
 
 ## The model
 
-- `src/lib/mouth/shape.ts` — fifteen parameters and one set per sound (`Sound` = phoneme or `REST`), in `SHAPES`. A viseme groups sounds; each sound keeps its own shape (1 viseme → n shapes). That constant is the only copy of the values; the tuner in `/debug` copies the whole table to the clipboard as CSV, live, to paste back into it. The table is never printed on the page.
+- `src/lib/mouth/shape.ts` — nineteen parameters and one set per sound (`Sound` = phoneme or `REST`), in `SHAPES`. A viseme groups sounds; each sound keeps its own shape (1 viseme → n shapes). That constant is the only copy of the values; the tuner in `/debug` copies the whole table to the clipboard as CSV, live, to paste back into it. The table is never printed on the page.
 - Values are drawn after the speech therapist's alphabet chart (`.local/bocas_fonemas.jpg`, not committed): per letter, opening shape, width, teeth and tongue as the chart shows them.
-- `soundsOf(viseme)` lists a viseme's sounds; `shapeOfViseme(viseme)` draws a viseme with its first sound, for places that show one shape per viseme (`VisemeLegend`).
+- `soundsOf(viseme)` lists a viseme's sounds.
 - The same file exports `SMILE_SHAPE`, a closed, wide-corners idle look. It is not a viseme and never appears in `SHAPES` — `REST` stays "closed, neutral" because it also plays mid-utterance, between words. `useArticulation`'s `idleShape` option shows `SMILE_SHAPE` only while the player isn't playing; see [ui.md](ui.md)'s Player section.
 
 | Parameter    | 0                                      | 1                                                   |
@@ -40,8 +40,15 @@ A drawn 2D mouth, parametric. One shape per sound — 26 phonemes plus `REST` �
 | `lipTuck`    | Lower lip in its normal position       | Lower lip rolled under the upper teeth (`/f/`)      |
 | `press`      | Lips resting against each other        | Lips pressed, vermilion thinned, seam sharpened     |
 | `puff`       | —                                      | Cheeks held with air, drawn as arcs (`/p/`)         |
+| `creases`    | —                                      | Pressure lines across the lips (`/p/` `/b/` `/m/`)  |
+| `trill`      | —                                      | Raised tongue tip vibrates (`/r/`)                  |
+| `nasal`      | —                                      | Air lines out of the nose (`/m/` `/n/` `/ɲ/`)       |
+| `airflow`    | —                                      | Air lines below the lips (`/f/` `/s/` `/r/`)        |
 
-- `src/lib/mouth/geometry.ts` — parameters to SVG paths. The opening is its own shape, independent of the lips' outline: two cubic edges that run from a lens (spread sounds) to an ellipse (rounded ones). Teeth are bands with tooth gaps, clipped to the opening; the four tongue parameters each draw their own shape and grow with their value, so a tongue moves in and out instead of popping. Pure, no React.
+- `creases`, `nasal` and `airflow` copy the chart's annotations, not anatomy: drawn marks, faded in by their value. `nasal` sits where the face's nostrils are, so it reads as air from the nose on the face and above the lips on the bare mouth.
+- `trill` is the one moving part: an SVG `animateTransform` on the raised tongue, so it vibrates without React re-rendering.
+
+- `src/lib/mouth/geometry.ts` — parameters to SVG paths, written with a `path` template tag that formats the numbers. Overlays (seam, cheeks, creases, air) are one `Mark` type: a path and an opacity. The opening is its own shape, independent of the lips' outline: two cubic edges that run from a lens (spread sounds) to an ellipse (rounded ones). Teeth are bands with tooth gaps, clipped to the opening; the four tongue parameters each draw their own shape and grow with their value, so a tongue moves in and out instead of popping. Pure, no React.
 - Widths are deliberately modest: only `/i/` `/e/` `/s/` `/ʝ/` are wide on the chart. A mouth tuned wide everywhere was the main complaint of the first speech-therapist review.
 - The mouth is drawn as two lips with a seam between them, not one band. A closed mouth is otherwise indistinguishable from a pressed one: `/m/` differs from rest by compression, which shows as a thinner vermilion and a sharper mouth line, and that needs a seam to show at all.
 - `src/lib/mouth/index.ts` — `shapeAt(timeline, elapsedMs)` reuses the crossfade weights from `src/lib/render/` and blends parameters instead of opacities.
@@ -60,7 +67,9 @@ Anyone reviewing the numbers has to be told four things, or the corrections come
 
 ## The face
 
-- `src/components/face.tsx` — a vector face drawn in code, modelled on `assets/models/woman-animated.jpeg`. Head, hair, ears, brows, eyes, nose, neck and shirt, with gradient shading and a dark outline.
+- `src/components/face.tsx` — a vector face drawn in code, modelled on `assets/models/woman-animated.jpeg`. Head, hair with a wrapped bun, ears with gold studs, brows, eyes, nose, neck and shirt, with gradient shading and a dark outline.
+- Symmetric parts (ears, brows, nostrils, hair strands, collar, cheek shading) are drawn once and mirrored by `BothSides`; edit the left side only.
+- The shadow under the chin is a gradient over the neck that fades downward. A solid band there read as a necklace.
 - Proportions are measured off the model, not eyeballed. Landmarks as a fraction of hairline→chin height: brow 0.32, eye 0.46, nose base 0.66, mouth 0.79, widest 0.53, hair top −0.20, bun centre −0.30.
 - Face width is drawn at 0.82 × that height, not the measured 1.03. Twice the measured width read as a circle. Trust the eye over the tape here: the landmark _positions_ transfer from the model, the width does not. The outline also runs concave between cheekbone and jaw — one convex oval reads round however narrow it is.
 - The brow's inner end must not sit lower than its outer end. That single detail is what made earlier versions look angry.

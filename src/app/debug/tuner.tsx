@@ -12,6 +12,7 @@ import {
 } from '@/lib/mouth';
 import { VISEME_DISPLAY_ORDER, VISEME_NAME_ES } from '@/lib/viseme';
 import { ParametricMouth } from '@/components/parametric-mouth';
+import { soundLabel } from '@/components/alphabet-chart';
 import { CopyButton } from './copy-button';
 import { SHAPES_PROMPT } from './prompts';
 
@@ -31,9 +32,11 @@ const LABELS: Readonly<Record<ShapeKey, string>> = {
   lipTuck: 'labio inferior bajo los dientes',
   press: 'presión de los labios',
   puff: 'mejillas con aire',
+  creases: 'arrugas de los labios',
+  trill: 'vibración de la lengua',
+  nasal: 'aire por la nariz',
+  airflow: 'aire por la boca',
 };
-
-export const soundLabel = (sound: Sound): string => (sound === 'REST' ? 'reposo' : `/${sound}/`);
 
 const TunerPanel = ({
   shapes,

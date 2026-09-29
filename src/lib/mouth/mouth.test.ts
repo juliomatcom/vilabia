@@ -9,7 +9,6 @@ import {
   blend,
   exaggerate,
   shapeAt,
-  shapeOfViseme,
   soundAt,
   soundsOf,
   toCsv,
@@ -48,7 +47,7 @@ describe('the shape table', () => {
     expect(SHAPES.u.width).toBeLessThan(SHAPES.o.width);
     expect(SHAPES.o.width).toBeLessThan(SHAPES.a.width);
     expect(SHAPES.a.width).toBeLessThan(SHAPES.e.width);
-    expect(SHAPES.e.width).toBeLessThan(SHAPES.i.width);
+    expect(SHAPES.a.width).toBeLessThan(SHAPES.i.width);
   });
 
   it('tucks the lower lip only for /f/', () => {
@@ -76,11 +75,6 @@ describe('sounds and visemes', () => {
   it('groups every sound under exactly one viseme', () => {
     const grouped = VISEMES.flatMap((viseme) => soundsOf(viseme));
     expect([...grouped].sort()).toEqual(['REST', ...PHONEMES].sort());
-  });
-
-  it('draws a viseme with its first sound', () => {
-    expect(shapeOfViseme('BILABIAL')).toBe(SHAPES.p);
-    expect(shapeOfViseme('REST')).toBe(REST_SHAPE);
   });
 });
 
@@ -148,6 +142,20 @@ describe('toGeometry', () => {
     expect(toGeometry(SHAPES.k).tongueBack).toBeDefined();
     expect(toGeometry(SHAPES.p).cheeks).toBeDefined();
     expect(toGeometry(SHAPES.m).cheeks).toBeUndefined();
+  });
+
+  it('marks the chart annotations only where the chart has them', () => {
+    expect(toGeometry(SHAPES.p).creases).toBeDefined();
+    expect(toGeometry(SHAPES.a).creases).toBeUndefined();
+    ['m', 'n', 'ɲ'].forEach((sound) =>
+      expect(toGeometry(SHAPES[sound as 'm']).nasal).toBeDefined(),
+    );
+    expect(toGeometry(SHAPES.t).nasal).toBeUndefined();
+    ['f', 's', 'r'].forEach((sound) =>
+      expect(toGeometry(SHAPES[sound as 'f']).airflow).toBeDefined(),
+    );
+    expect(toGeometry(SHAPES.r).trill).toBeGreaterThan(0);
+    expect(toGeometry(SHAPES.ɾ).trill).toBe(0);
   });
 
   it('grows the tongue smoothly instead of popping it in', () => {

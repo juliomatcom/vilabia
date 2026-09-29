@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type RefObject } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from 'react';
 import type { MouthShape } from '@/lib/mouth';
 import { MouthArt } from './mouth-art';
 
@@ -74,6 +74,35 @@ const usePointer = (ref: RefObject<SVGSVGElement | null>, enabled: boolean): Poi
   return pointer;
 };
 
+/** Draws `children` as they are and again mirrored across the face's centre line. */
+const BothSides = ({ children }: { children: ReactNode }) => (
+  <>
+    {children}
+    <g transform={`matrix(-1 0 0 1 ${VIEW_W} 0)`}>{children}</g>
+  </>
+);
+
+const Strand = ({
+  d,
+  color,
+  width,
+  opacity,
+}: {
+  d: string;
+  color: string;
+  width: number;
+  opacity: number;
+}) => (
+  <path
+    d={d}
+    fill="none"
+    stroke={color}
+    strokeWidth={width}
+    strokeLinecap="round"
+    opacity={opacity}
+  />
+);
+
 const Eye = ({ cx, look, blink }: { cx: number; look: Point; blink: boolean }) => {
   const clipId = useId();
   const half = 21;
@@ -139,6 +168,7 @@ export const Face = ({
   const skinId = `${id}-skin`;
   const hairId = `${id}-hair`;
   const cheekId = `${id}-cheek`;
+  const neckId = `${id}-neck`;
   const jaw = shape.open;
   const chin = 348 + jaw * 14;
 
@@ -167,6 +197,17 @@ export const Face = ({
           <stop offset="55%" stopColor={HAIR} />
           <stop offset="100%" stopColor="#5a3318" />
         </linearGradient>
+        <linearGradient
+          id={neckId}
+          gradientUnits="userSpaceOnUse"
+          x1="0"
+          y1={chin - 26}
+          x2="0"
+          y2={chin + 30}
+        >
+          <stop offset="0%" stopColor={SKIN_SHADE} stopOpacity={0.75} />
+          <stop offset="100%" stopColor={SKIN_SHADE} stopOpacity={0} />
+        </linearGradient>
         <radialGradient id={cheekId}>
           <stop offset="0%" stopColor={SKIN_SHADE} stopOpacity={0.5} />
           <stop offset="100%" stopColor={SKIN_SHADE} stopOpacity={0} />
@@ -182,13 +223,14 @@ export const Face = ({
         stroke={LINE}
         strokeWidth={4}
       />
-      <path
-        d="M174 50 C182 32 220 34 228 56"
-        fill="none"
-        stroke={HAIR_DARK}
-        strokeWidth={2.6}
-        opacity={0.5}
-      />
+      {[
+        'M168 60 C170 36 214 28 232 50',
+        'M172 72 C182 52 222 50 234 66',
+        'M178 36 C192 24 218 26 228 38',
+      ].map((d) => (
+        <Strand key={d} d={d} color={HAIR_DARK} width={2.4} opacity={0.5} />
+      ))}
+      <Strand d="M176 40 C186 30 202 28 214 32" color={HAIR_LIGHT} width={4} opacity={0.45} />
 
       <path
         d={`M156 ${chin - 26} C157 366 152 382 146 396 L254 396 C248 382 243 366 244 ${chin - 26} Z`}
@@ -197,9 +239,8 @@ export const Face = ({
         strokeWidth={4}
       />
       <path
-        d={`M158 ${chin - 22} C178 ${chin + 20} 222 ${chin + 20} 242 ${chin - 22} L242 ${chin} C222 ${chin + 32} 178 ${chin + 32} 158 ${chin} Z`}
-        fill={SKIN_SHADE}
-        opacity={0.4}
+        d={`M158 ${chin - 26} C158 366 154 382 148 396 L252 396 C246 382 242 366 242 ${chin - 26} Z`}
+        fill={`url(#${neckId})`}
       />
 
       <path
@@ -209,8 +250,14 @@ export const Face = ({
         strokeWidth={4}
       />
       <path d="M140 392 L200 432 L260 392" fill={SHIRT_DARK} stroke={LINE} strokeWidth={4} />
-      <path d="M140 392 L200 432 L188 378 L162 384 Z" fill={SHIRT} stroke={LINE} strokeWidth={4} />
-      <path d="M260 392 L200 432 L212 378 L238 384 Z" fill={SHIRT} stroke={LINE} strokeWidth={4} />
+      <BothSides>
+        <path
+          d="M140 392 L200 432 L188 378 L162 384 Z"
+          fill={SHIRT}
+          stroke={LINE}
+          strokeWidth={4}
+        />
+      </BothSides>
       <rect
         x={256}
         y={412}
@@ -236,98 +283,43 @@ export const Face = ({
         stroke={LINE}
         strokeWidth={4}
       />
-      <path
-        d="M200 134 C200 116 199 100 198 84"
-        fill="none"
-        stroke={HAIR_DARK}
-        strokeWidth={3}
-        strokeLinecap="round"
-        opacity={0.6}
-      />
-      <path
-        d="M195 88 C172 100 153 124 140 160"
-        fill="none"
-        stroke={HAIR_DARK}
-        strokeWidth={2.6}
-        strokeLinecap="round"
-        opacity={0.45}
-      />
-      <path
-        d="M205 88 C228 100 247 124 260 160"
-        fill="none"
-        stroke={HAIR_DARK}
-        strokeWidth={2.6}
-        strokeLinecap="round"
-        opacity={0.45}
-      />
-      <path
-        d="M191 98 C167 114 145 142 135 186"
-        fill="none"
-        stroke={HAIR_LIGHT}
-        strokeWidth={2.2}
-        strokeLinecap="round"
-        opacity={0.4}
-      />
-      <path
-        d="M209 98 C233 114 255 142 265 186"
-        fill="none"
-        stroke={HAIR_LIGHT}
-        strokeWidth={2.2}
-        strokeLinecap="round"
-        opacity={0.4}
-      />
-      <path
-        d="M188 112 C163 132 142 164 133 210"
-        fill="none"
-        stroke={HAIR_DARK}
-        strokeWidth={2}
-        strokeLinecap="round"
-        opacity={0.3}
-      />
-      <path
-        d="M212 112 C237 132 258 164 267 210"
-        fill="none"
-        stroke={HAIR_DARK}
-        strokeWidth={2}
-        strokeLinecap="round"
-        opacity={0.3}
-      />
+      <Strand d="M200 134 C200 116 199 100 198 84" color={HAIR_DARK} width={3} opacity={0.6} />
+      <BothSides>
+        <Strand d="M195 88 C172 100 153 124 140 160" color={HAIR_DARK} width={2.6} opacity={0.45} />
+        <Strand d="M191 98 C167 114 145 142 135 186" color={HAIR_LIGHT} width={2.2} opacity={0.4} />
+        <Strand d="M188 112 C163 132 142 164 133 210" color={HAIR_DARK} width={2} opacity={0.3} />
+      </BothSides>
+      <Strand d="M146 106 C162 86 182 78 204 77" color={HAIR_LIGHT} width={8} opacity={0.28} />
 
-      <ellipse cx={134} cy={272} rx={24} ry={40} fill={`url(#${cheekId})`} />
-      <ellipse cx={266} cy={272} rx={24} ry={40} fill={`url(#${cheekId})`} />
+      <BothSides>
+        <ellipse cx={134} cy={272} rx={24} ry={40} fill={`url(#${cheekId})`} />
+      </BothSides>
       <ellipse cx={200} cy={334} rx={34} ry={20} fill={`url(#${cheekId})`} opacity={0.5} />
 
-      <path
-        d="M123 216 C110 210 102 227 104 244 C106 261 114 271 123 267 C118 252 118 231 123 216 Z"
-        fill={SKIN}
-        stroke={LINE}
-        strokeWidth={3.5}
-      />
-      <path
-        d="M120 224 C114 232 113 250 117 260"
-        fill="none"
-        stroke={SOFT}
-        strokeWidth={2.4}
-        strokeLinecap="round"
-        opacity={0.8}
-      />
-      <path
-        d="M277 216 C290 210 298 227 296 244 C294 261 286 271 277 267 C282 252 282 231 277 216 Z"
-        fill={SKIN}
-        stroke={LINE}
-        strokeWidth={3.5}
-      />
-      <path
-        d="M280 224 C286 232 287 250 283 260"
-        fill="none"
-        stroke={SOFT}
-        strokeWidth={2.4}
-        strokeLinecap="round"
-        opacity={0.8}
-      />
+      <BothSides>
+        <path
+          d="M123 216 C110 210 102 227 104 244 C106 261 114 271 123 267 C118 252 118 231 123 216 Z"
+          fill={SKIN}
+          stroke={LINE}
+          strokeWidth={3.5}
+        />
+        <path
+          d="M119 230 C112 236 112 250 118 258 C121 250 121 238 119 230 Z"
+          fill={SKIN_SHADE}
+          opacity={0.55}
+        />
+        <Strand
+          d="M121 220 C111 217 106 230 107 244 C108 254 112 260 117 262"
+          color={SOFT}
+          width={2.2}
+          opacity={0.7}
+        />
+        <circle cx={112} cy={266} r={2.8} fill="#e6c16f" stroke="#9c7a33" strokeWidth={1} />
+      </BothSides>
 
-      <path d="M191 189 C177 176 158 176 142 189 C158 183 177 184 191 195 Z" fill={BROW} />
-      <path d="M209 189 C223 176 242 176 258 189 C242 183 223 184 209 195 Z" fill={BROW} />
+      <BothSides>
+        <path d="M191 189 C177 176 158 176 142 189 C158 183 177 184 191 195 Z" fill={BROW} />
+      </BothSides>
 
       <Eye cx={167} look={gazeFrom(gaze, 167)} blink={alive} />
       <Eye cx={233} look={gazeFrom(gaze, 233)} blink={alive} />
@@ -348,24 +340,17 @@ export const Face = ({
         strokeWidth={2.4}
         strokeLinecap="round"
       />
-      <ellipse
-        cx={191}
-        cy={265}
-        rx={3}
-        ry={1.8}
-        fill={LINE}
-        opacity={0.7}
-        transform="rotate(-25 191 265)"
-      />
-      <ellipse
-        cx={209}
-        cy={265}
-        rx={3}
-        ry={1.8}
-        fill={LINE}
-        opacity={0.7}
-        transform="rotate(25 209 265)"
-      />
+      <BothSides>
+        <ellipse
+          cx={191}
+          cy={265}
+          rx={3}
+          ry={1.8}
+          fill={LINE}
+          opacity={0.7}
+          transform="rotate(-25 191 265)"
+        />
+      </BothSides>
 
       <g
         transform={`translate(${MOUTH_X - 100 * MOUTH_SCALE} ${MOUTH_Y + (jaw * 20 - 70) * MOUTH_SCALE}) scale(${MOUTH_SCALE})`}

@@ -23,7 +23,7 @@ export {
 } from './shape';
 export type { MouthShape, ShapeKey, Sound } from './shape';
 export { toGeometry } from './geometry';
-export type { MouthGeometry, Band, Ellipse } from './geometry';
+export type { MouthGeometry, Band, Ellipse, Mark } from './geometry';
 
 export type ShapeTable = Readonly<Record<Sound, MouthShape>>;
 
@@ -32,10 +32,6 @@ export const SOUNDS: readonly Sound[] = ['REST', ...PHONEMES];
 /** The sounds one viseme groups, in inventory order. */
 export const soundsOf = (viseme: Viseme): readonly Sound[] =>
   viseme === 'REST' ? ['REST'] : PHONEMES.filter((phoneme) => VISEME_OF[phoneme] === viseme);
-
-/** The shape that stands for a whole viseme where only one can be shown: its first sound's. */
-export const shapeOfViseme = (viseme: Viseme, table: ShapeTable = SHAPES): MouthShape =>
-  table[soundsOf(viseme)[0]!];
 
 export type MouthOptions = CrossfadeOptions & {
   readonly exaggeration?: number;

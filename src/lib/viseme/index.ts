@@ -6,14 +6,7 @@ export type { Viseme } from './inventory';
 export { visemeDistance } from './distance';
 export { ALPHABET } from './alphabet';
 export type { Letter } from './alphabet';
-export {
-  VISEME_DISPLAY_ORDER,
-  VISEME_NAME_ES,
-  VISEME_LETTERS,
-  VISEME_MOUTH,
-  VISEME_EXAMPLE,
-  soundsFor,
-} from './reference';
+export { VISEME_DISPLAY_ORDER, VISEME_NAME_ES, VISEME_MOUTH } from './reference';
 
 export type VisemeSegment = {
   readonly phoneme: Phoneme;

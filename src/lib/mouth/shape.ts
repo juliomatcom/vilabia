@@ -16,6 +16,10 @@ export const SHAPE_KEYS = [
   'lipTuck',
   'press',
   'puff',
+  'creases',
+  'trill',
+  'nasal',
+  'airflow',
 ] as const;
 
 export type ShapeKey = (typeof SHAPE_KEYS)[number];
@@ -46,6 +50,10 @@ export const REST_SHAPE: MouthShape = {
   lipTuck: 0,
   press: 0,
   puff: 0,
+  creases: 0,
+  trill: 0,
+  nasal: 0,
+  airflow: 0,
 };
 
 export const SMILE_SHAPE: MouthShape = {
@@ -60,7 +68,7 @@ const shape = (overrides: Partial<MouthShape>): MouthShape => ({ ...REST_SHAPE, 
 
 const I = shape({
   open: 0.22,
-  width: 0.95,
+  width: 0.6,
   round: 0,
   cornerLift: 0.25,
   upperLip: 0.35,
@@ -90,7 +98,7 @@ export const SHAPES: Readonly<Record<Sound, MouthShape>> = {
   }),
   e: shape({
     open: 0.45,
-    width: 0.75,
+    width: 0.6,
     round: 0.2,
     cornerLift: 0.1,
     upperLip: 0.45,
@@ -102,11 +110,11 @@ export const SHAPES: Readonly<Record<Sound, MouthShape>> = {
   i: I,
   o: shape({ open: 0.6, width: 0.28, round: 1, upperLip: 0.75, lowerLip: 0.75 }),
   u: U,
-  j: { ...I, open: 0.18, width: 0.85 },
+  j: { ...I, open: 0.18, width: 0.55 },
   w: { ...U, open: 0.22, width: 0.15 },
-  p: shape({ width: 0.4, press: 1, puff: 1, upperLip: 0.35, lowerLip: 0.4 }),
-  b: shape({ width: 0.45, round: 0.3, press: 0.3, upperLip: 0.75, lowerLip: 0.8 }),
-  m: shape({ width: 0.5, press: 0.15, upperLip: 0.6, lowerLip: 0.65 }),
+  p: shape({ width: 0.4, press: 1, puff: 1, creases: 1, upperLip: 0.35, lowerLip: 0.4 }),
+  b: shape({ width: 0.45, round: 0.3, press: 0.3, creases: 0.6, upperLip: 0.75, lowerLip: 0.8 }),
+  m: shape({ width: 0.5, press: 0.15, creases: 0.5, nasal: 1, upperLip: 0.6, lowerLip: 0.65 }),
   f: shape({
     open: 0.2,
     width: 0.6,
@@ -114,6 +122,7 @@ export const SHAPES: Readonly<Record<Sound, MouthShape>> = {
     lowerLip: 0.35,
     upperTeeth: 1,
     lipTuck: 0.8,
+    airflow: 1,
   }),
   θ: shape({
     open: 0.32,
@@ -146,6 +155,7 @@ export const SHAPES: Readonly<Record<Sound, MouthShape>> = {
     upperTeeth: 0.5,
     lowerTeeth: 0.3,
     tongueUp: 0.8,
+    nasal: 1,
   }),
   l: shape({ open: 0.55, width: 0.35, round: 0.7, upperTeeth: 0.5, tongueUp: 1 }),
   ɾ: shape({
@@ -164,6 +174,8 @@ export const SHAPES: Readonly<Record<Sound, MouthShape>> = {
     upperTeeth: 0.8,
     lowerTeeth: 0.75,
     tongueUp: 0.6,
+    trill: 1,
+    airflow: 0.8,
   }),
   s: shape({
     open: 0.2,
@@ -173,6 +185,7 @@ export const SHAPES: Readonly<Record<Sound, MouthShape>> = {
     lowerLip: 0.45,
     upperTeeth: 1,
     lowerTeeth: 1,
+    airflow: 1,
   }),
   tʃ: shape({
     open: 0.22,
@@ -200,7 +213,14 @@ export const SHAPES: Readonly<Record<Sound, MouthShape>> = {
     lowerTeeth: 0.4,
     tongueBack: 0.5,
   }),
-  ɲ: shape({ open: 0.18, width: 0.6, upperLip: 0.45, upperTeeth: 0.8, lowerTeeth: 0.5 }),
+  ɲ: shape({
+    open: 0.18,
+    width: 0.6,
+    upperLip: 0.45,
+    upperTeeth: 0.8,
+    lowerTeeth: 0.5,
+    nasal: 1,
+  }),
   k: shape({ open: 0.5, width: 0.32, round: 0.8, upperTeeth: 0.4, tongueBack: 1 }),
   ɡ: shape({ open: 0.35, width: 0.3, round: 0.75, upperTeeth: 0.2, tongueBack: 0.3 }),
   x: shape({ open: 0.3, width: 0.35, round: 0.5, upperTeeth: 0.5, tongueBack: 0.4 }),

@@ -1,11 +1,29 @@
 'use client';
 
 import { useId } from 'react';
-import { toGeometry, type MouthShape } from '@/lib/mouth';
+import type { MouthShape } from '@/lib/domain/mouth';
+import { toGeometry, type Mark } from '@/lib/presentation/mouth';
+
+const OUTLINE = '#7a3532';
+const TONGUE = '#c9706d';
+const TEETH_GAP = '#cfc8bd';
+
+const Stroke = ({ mark, width = 1.2 }: { mark: Mark | undefined; width?: number }) =>
+  mark === undefined ? null : (
+    <path
+      d={mark.d}
+      fill="none"
+      stroke={OUTLINE}
+      strokeWidth={width}
+      strokeLinecap="round"
+      opacity={mark.opacity}
+    />
+  );
 
 export const MouthArt = ({ shape }: { shape: MouthShape }) => {
   const geometry = toGeometry(shape);
   const clipId = useId();
+  const { upperTeeth, lowerTeeth, tongueBack, tongueUp, trill } = geometry;
 
   return (
     <g>
@@ -15,41 +33,65 @@ export const MouthArt = ({ shape }: { shape: MouthShape }) => {
         </clipPath>
       </defs>
 
-      {geometry.protrusion > 0.25 && (
-        <path
-          d={geometry.upperLip}
-          fill="none"
-          stroke="#ad7768"
-          strokeWidth={2 + geometry.protrusion * 5}
-          opacity={0.25}
-        />
-      )}
-
       <path d={geometry.inner} fill="#3b1416" />
 
       <g clipPath={`url(#${clipId})`}>
-        {geometry.upperTeeth && <rect {...geometry.upperTeeth} rx={2} fill="#f7f6f3" />}
-        {geometry.lowerTeeth && <rect {...geometry.lowerTeeth} rx={2} fill="#eceae4" />}
-        {geometry.tongueInside && <ellipse {...geometry.tongueInside} fill="#bd7a72" />}
+        {tongueBack && (
+          <>
+            <ellipse {...tongueBack} fill={TONGUE} />
+            <path d={tongueBack.groove} stroke="#a3524f" strokeWidth={1.4} strokeLinecap="round" />
+          </>
+        )}
+        {geometry.tongueLow && <ellipse {...geometry.tongueLow} fill={TONGUE} />}
+        {tongueUp && (
+          <path d={tongueUp} fill={TONGUE}>
+            {trill > 0.1 && (
+              <animateTransform
+                attributeName="transform"
+                type="translate"
+                values={`0 0; 0 ${trill}; 0 0`}
+                dur="0.08s"
+                repeatCount="indefinite"
+              />
+            )}
+          </path>
+        )}
+        {upperTeeth && (
+          <>
+            <rect {...upperTeeth} fill="#f7f6f3" />
+            <path d={upperTeeth.gaps} stroke={TEETH_GAP} strokeWidth={0.8} />
+          </>
+        )}
+        {lowerTeeth && (
+          <>
+            <rect {...lowerTeeth} fill="#eceae4" />
+            <path d={lowerTeeth.gaps} stroke={TEETH_GAP} strokeWidth={0.8} />
+          </>
+        )}
+        {geometry.tongueOut && (
+          <ellipse {...geometry.tongueOut} fill={TONGUE} stroke="#a96a63" strokeWidth={1} />
+        )}
       </g>
 
-      <path d={geometry.lowerLip} fill="#c08a7a" />
-      <path d={geometry.upperLip} fill="#ad7768" />
-      {geometry.seam && (
-        <path
-          d={geometry.seam}
-          fill="none"
-          stroke="#7a4a40"
-          strokeWidth={geometry.seamWeight}
-          strokeLinecap="round"
-          opacity={geometry.seamOpacity}
-        />
-      )}
-
-      {geometry.tuckedTeeth && <rect {...geometry.tuckedTeeth} rx={1} fill="#f7f6f3" />}
-      {geometry.tongueOut && (
-        <ellipse {...geometry.tongueOut} fill="#c98079" stroke="#a96a63" strokeWidth={1.5} />
-      )}
+      <path
+        d={geometry.lowerLip}
+        fill="#c9716b"
+        stroke={OUTLINE}
+        strokeWidth={1.1}
+        strokeLinejoin="round"
+      />
+      <path
+        d={geometry.upperLip}
+        fill="#b25c58"
+        stroke={OUTLINE}
+        strokeWidth={1.1}
+        strokeLinejoin="round"
+      />
+      <Stroke mark={geometry.seam} width={geometry.seam?.weight} />
+      <Stroke mark={geometry.creases} width={0.9} />
+      <Stroke mark={geometry.cheeks} width={1.4} />
+      <Stroke mark={geometry.nasal} width={1} />
+      <Stroke mark={geometry.airflow} width={1} />
     </g>
   );
 };

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { GAMES } from '@/lib/games';
+import { GAMES } from '@/lib/application/games';
 import { GameCard } from './game-card';
 
 export const metadata: Metadata = {

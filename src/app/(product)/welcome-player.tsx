@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Face } from '@/components/face';
-import { SMILE_SHAPE } from '@/lib/mouth';
+import { SMILE_SHAPE } from '@/lib/domain/mouth';
 import {
   ChatDotsIcon,
   ChildFaceIcon,

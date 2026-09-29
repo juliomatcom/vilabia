@@ -1,20 +1,17 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { DISTINCION, toPhonemes, type Dialect, type Word } from '@/lib/g2p';
-import { shapeAt, SHAPES, type MouthOptions, type MouthShape } from '@/lib/mouth';
-import { canFit, langFor, MOUTH_LEAD_MS } from '@/lib/speech';
 import {
-  durationMs,
-  speechSpan,
-  spokenMs,
-  toTimeline,
-  toWordSpans,
-  type Span,
-  type TimelineEntry,
-  type WordSpan,
-} from '@/lib/timing';
-import { toVisemes, type Viseme, type VisemeSegment } from '@/lib/viseme';
+  articulate,
+  frameAt,
+  voiceCues,
+  voiceFits,
+  type Clip,
+} from '@/lib/application/articulation';
+import { langFor, MOUTH_LEAD_MS } from '@/lib/application/speech';
+import { DISTINCION, type Dialect } from '@/lib/domain/g2p';
+import { SHAPES, type MouthShape, type ShapeTable, type Sound } from '@/lib/domain/mouth';
+import type { Viseme } from '@/lib/domain/viseme';
 import { usePlayback, type Playback } from './playback';
 import { useVoice, type Voice, type VoiceOptions } from './voice';
 
@@ -22,11 +19,9 @@ export type ArticulationOptions = {
   readonly dialect?: Dialect;
   readonly speed?: number;
   readonly interWordMs?: number;
-  readonly stressFactor?: number;
-  readonly finalFactor?: number;
   readonly crossfadeMs?: number;
   readonly exaggeration?: number;
-  readonly shapes?: Readonly<Record<Viseme, MouthShape>>;
+  readonly shapes?: ShapeTable;
   /** Shown while not playing, instead of the pipeline's own rest/pause shape. Omit for pipeline-accurate output (e.g. `/debug`). */
   readonly idleShape?: MouthShape;
   /** Omit for a silent player. Present means spoken, unless `enabled` says otherwise. */
@@ -35,25 +30,19 @@ export type ArticulationOptions = {
   readonly mouthLeadMs?: number;
 };
 
-export type Articulation = Playback & {
-  readonly words: readonly Word[];
-  readonly segments: readonly VisemeSegment[];
-  readonly timeline: readonly TimelineEntry[];
-  readonly wordSpans: readonly WordSpan[];
-  readonly totalMs: number;
-  readonly speech: Span;
-  /** Time the voice has to fill: the speech span minus the pauses between words. */
-  readonly spokenMs: number;
-  readonly position: number;
-  readonly shape: MouthShape;
-  readonly label: Viseme;
-  readonly voice: Voice;
-  /**
-   * The voice was asked for but will not be heard: no voice available, or this clip is
-   * outside what the engine can stretch to. Silence beats a sound off the lips.
-   */
-  readonly silenced: boolean;
-};
+export type Articulation = Playback &
+  Clip & {
+    readonly position: number;
+    readonly shape: MouthShape;
+    readonly label: Viseme;
+    readonly sound: Sound;
+    readonly voice: Voice;
+    /**
+     * The voice was asked for but will not be heard: no voice available, or this clip is
+     * outside what the engine can stretch to. Silence beats a sound off the lips.
+     */
+    readonly silenced: boolean;
+  };
 
 export const useArticulation = (
   text: string,
@@ -61,8 +50,6 @@ export const useArticulation = (
     dialect = DISTINCION,
     speed = 1,
     interWordMs,
-    stressFactor,
-    finalFactor,
     crossfadeMs,
     exaggeration,
     shapes = SHAPES,
@@ -71,30 +58,11 @@ export const useArticulation = (
     mouthLeadMs = MOUTH_LEAD_MS,
   }: ArticulationOptions = {},
 ): Articulation => {
-  const {
-    words,
-    segments,
-    timeline,
-    wordSpans,
-    totalMs,
-    speech,
-    spokenMs: spoken,
-  } = useMemo(() => {
-    const parsed = toPhonemes(text, dialect);
-    const mapped = toVisemes(parsed);
-    const shaping = { speed, interWordMs, stressFactor, finalFactor };
-    const entries = toTimeline(mapped, shaping);
-    const spans = toWordSpans(mapped, shaping);
-    return {
-      words: parsed,
-      segments: mapped,
-      timeline: entries,
-      wordSpans: spans,
-      totalMs: durationMs(entries),
-      speech: speechSpan(entries),
-      spokenMs: spokenMs(spans),
-    };
-  }, [text, dialect, speed, interWordMs, stressFactor, finalFactor]);
+  const clip = useMemo(
+    () => articulate(text, { dialect, speed, interWordMs }),
+    [text, dialect, speed, interWordMs],
+  );
+  const { totalMs } = clip;
 
   const playback = usePlayback(totalMs);
   const spokenVoice = useVoice({
@@ -110,18 +78,7 @@ export const useArticulation = (
   const latencyMs = spokenVoice.latencyMs;
   const pace = spokenVoice.pace;
 
-  // Every word has to fit, or the clip is spoken with one word out of step with the mouth.
-  const fits = useMemo(
-    () =>
-      wordSpans.every((span, index) =>
-        canFit({
-          syllables: words[index]?.syllables.length ?? 0,
-          targetMs: span.endMs - span.startMs,
-          pace,
-        }),
-      ),
-    [wordSpans, words, pace],
-  );
+  const fits = useMemo(() => voiceFits(clip, pace), [clip, pace]);
   // Still scheduled while unmeasured: that first, silent pass is what measures the voice.
   const voiced = spokenVoice.active && fits;
   const heard = voiced && spokenVoice.pace !== undefined && !spokenVoice.measuring;
@@ -132,46 +89,18 @@ export const useArticulation = (
     timers.current = [];
   }, []);
 
-  /**
-   * The timeline is the clock. Each word's audio is fired when the clock reaches that word,
-   * minus what the engine takes to start speaking. Nothing the voice does moves the clock.
-   */
   const play = useCallback(() => {
     unschedule();
     stopVoice();
-    const from = playback.elapsedMs > 0 && playback.elapsedMs < totalMs ? playback.elapsedMs : 0;
-    const pending = wordSpans
-      .map((span, index) => ({
-        word: words[index],
-        targetMs: span.endMs - span.startMs,
-        heardAt: span.startMs + mouthLeadMs,
-        dueAt: span.startMs + mouthLeadMs - latencyMs,
-      }))
-      .filter((word) => word.word !== undefined && word.heardAt >= from);
-
-    // The clock waits only if the first word could not be launched early enough to be on time.
-    const offset = voiced
-      ? Math.max(0, from - Math.min(...pending.map((word) => word.dueAt), from))
-      : 0;
-
+    const fromMs = playback.elapsedMs > 0 && playback.elapsedMs < totalMs ? playback.elapsedMs : 0;
+    const plan = voiced
+      ? voiceCues(clip, { fromMs, mouthLeadMs, latencyMs })
+      : { cues: [], delayMs: 0 };
     const schedule = (run: () => void, at: number) => setTimeout(run, Math.max(0, at));
 
-    timers.current = voiced
-      ? pending.map((word) =>
-          schedule(
-            () =>
-              say({
-                text: word.word!.text,
-                syllables: word.word!.syllables.length,
-                targetMs: word.targetMs,
-              }),
-            word.dueAt - from + offset,
-          ),
-        )
-      : [];
-
-    if (offset === 0) playFrom(from);
-    else timers.current = [...timers.current, schedule(() => playFrom(from), offset)];
+    timers.current = plan.cues.map(({ atMs, ...cue }) => schedule(() => say(cue), atMs));
+    if (plan.delayMs === 0) playFrom(fromMs);
+    else timers.current = [...timers.current, schedule(() => playFrom(fromMs), plan.delayMs)];
   }, [
     playback.elapsedMs,
     totalMs,
@@ -181,8 +110,7 @@ export const useArticulation = (
     say,
     voiced,
     latencyMs,
-    wordSpans,
-    words,
+    clip,
     mouthLeadMs,
   ]);
 
@@ -208,27 +136,15 @@ export const useArticulation = (
 
   const playing = playback.playing;
   const position = Math.min(playback.elapsedMs, totalMs);
-  const mouthOptions: MouthOptions = {
-    crossfadeMs: crossfadeMs === undefined ? undefined : crossfadeMs / speed,
-    exaggeration,
-    shapes,
-  };
-  const shape =
-    !playing && idleShape !== undefined ? idleShape : shapeAt(timeline, position, mouthOptions);
-  const label =
-    timeline.find((entry) => position >= entry.startMs && position < entry.endMs)?.viseme ?? 'REST';
+  const frame = frameAt(clip, position, { crossfadeMs, speed, exaggeration, shapes });
+  const shape = !playing && idleShape !== undefined ? idleShape : frame.shape;
 
   return {
-    words,
-    segments,
-    timeline,
-    wordSpans,
-    totalMs,
-    speech,
-    spokenMs: spoken,
+    ...clip,
     position,
     shape,
-    label,
+    label: frame.viseme,
+    sound: frame.sound,
     ...playback,
     playing,
     play,

@@ -43,8 +43,8 @@ Goal: the design screen, playable end to end. Built directly against the real wo
 
 ### 4c. Round — DONE
 
-- `src/lib/games/adivina/game.ts` — `answer`/`redraw` reducer-style functions; round rules are pure and tested without rendering.
-- `src/lib/games/adivina/round.ts` draws from the real bank (Step 5), not a hardcoded set.
+- `src/lib/application/games/adivina/game.ts` — `answer`/`redraw` reducer-style functions; round rules are pure and tested without rendering.
+- `src/lib/application/games/adivina/round.ts` draws from the real bank (Step 5), not a hardcoded set.
 
 ### 4d. Controls — DONE
 
@@ -53,7 +53,7 @@ Goal: the design screen, playable end to end. Built directly against the real wo
 ### 4e. Level — DONE
 
 - Level 1 to 10 in `GameState`, in memory, resets on reload. Displayed bottom-right.
-- `src/lib/games/adivina/level.ts` maps level to speed and exaggeration.
+- `src/lib/application/games/adivina/level.ts` maps level to speed and exaggeration.
 
 ## Step 5 — word bank and round generation — DONE, word bank pending Julio's review
 
@@ -61,25 +61,25 @@ Goal: real vocabulary, and four cards that are genuinely as hard as the level cl
 
 ### 5a. Bank — DONE, not yet native-speaker reviewed
 
-- `src/lib/words/` — Spanish words, nothing per word but the spelling.
+- `src/lib/domain/words/` — Spanish words, nothing per word but the spelling.
 - Acceptance open: Julio reviews the list. The current ~115 words are an agent-drafted first pass, not yet vetted.
 
 ### 5b. Grouping — DONE
 
-- `visemeDistance` lives in `src/lib/viseme/distance.ts` (edit distance over viseme codes); `src/lib/words/sequence.ts` computes a word's sequence for it. `src/lib/games/adivina/round.ts` bands the bank by distance and draws from it.
-- `mala` `pala` `bala` land at distance 0; `tala` does not — covered in `src/lib/viseme/distance.test.ts`.
+- `visemeDistance` lives in `src/lib/domain/viseme/distance.ts` (edit distance over viseme codes); `src/lib/domain/words/sequence.ts` computes a word's sequence for it. `src/lib/application/games/adivina/round.ts` bands the bank by distance and draws from it.
+- `mala` `pala` `bala` land at distance 0; `tala` does not — covered in `src/lib/domain/viseme/distance.test.ts`.
 
 ### 5c. Level curve — DONE
 
 - `drawRound` bands eligible distractors by distance and slides the band by level; `DIFICULTAD` offsets the level before banding.
-- Levels 1–9 filter out distance-0 distractors; level 10 allows them — covered in `src/lib/games/adivina/round.test.ts`.
+- Levels 1–9 filter out distance-0 distractors; level 10 allows them — covered in `src/lib/application/games/adivina/round.test.ts`.
 - Repeats are damped by excluding the immediately preceding target (`avoidTarget`), not by tracking a full session history.
 
 ## Step 6 — JUEGOS catalogue portal — DONE
 
 Goal: `/juegos` is a portal, not the game. Games play at their own SEO-friendly routes, metadata driven by data.
 
-- `src/lib/games/index.ts` — `GAMES` holds each game's slug, name, tagline and SEO title/description; `gameBySlug` resolves one.
+- `src/lib/application/games/index.ts` — `GAMES` holds each game's slug, name, tagline and SEO title/description; `gameBySlug` resolves one.
 - `/juegos` renders a card grid over `GAMES`, only built games. `/juegos/<slug>` renders the game via the `[slug]` route and a slug→component map; `dynamicParams = false`.
 - `generateMetadata` and `sitemap.ts` read `GAMES` — no per-route hardcoded title/description/canonical.
 - Adivina's screen moved to `src/app/(product)/juegos/adivina-la-palabra/`.

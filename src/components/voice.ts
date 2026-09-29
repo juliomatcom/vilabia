@@ -13,7 +13,7 @@ import {
   type Pace,
   type Sample,
   type VoiceInfo,
-} from '@/lib/speech';
+} from '@/lib/application/speech';
 
 export type SpeakRequest = {
   readonly text: string;

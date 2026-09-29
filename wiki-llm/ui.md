@@ -63,7 +63,7 @@ Sampled from the design reference. Values are decisions, not approximations of a
 | Route                | Nav item    | State                                                                                                    |
 | :------------------- | :---------- | :------------------------------------------------------------------------------------------------------- |
 | `/`                  | `INICIO`    | Marketing entry point: headline, hero player demo, three benefit cards, link to `JUEGOS`.                |
-| `/formas-de-la-boca` | `FORMAS`    | Public reference: the fourteen viseme shapes for beginners. See anatomy below.                           |
+| `/formas-de-la-boca` | `FORMAS`    | Public reference: the full alphabet, each letter's mouth shapes, for beginners. See anatomy below.       |
 | `/juegos`            | `JUEGOS`    | Catalogue portal: one card per game in `GAMES`, each linking to its own route.                           |
 | `/juegos/<slug>`     | `JUEGOS`    | One game's screen, keyed by slug. `adivina-la-palabra` is the only built game. See [games.md](games.md). |
 | `/progreso`          | `PROGRESO`  | Blank placeholder, `noindex`. Nav item deactivated — reachable only by direct URL. Metrics unspecified.  |
@@ -84,7 +84,7 @@ Sampled from the design reference. Values are decisions, not approximations of a
 - Sound is an option on `useArticulation`, not a prop on `Player`: a caller that passes `voice` is spoken, one that omits it is silent. Only `/debug` passes it today. See [voice.md](voice.md).
 - `Player` takes `silenced`, and draws a struck-through speaker top-right (mirroring the play icon, but always visible) when a caller asked for a voice that will not be heard — no Spanish voice installed, or a clip outside what the engine can stretch to. `useArticulation` computes it; a caller passes it straight through.
 - `Player` takes `muted` + `onMuteToggle`. With `onMuteToggle` it renders a mute toggle top-right instead of the standalone `silenced` indicator, same size and treatment as the play icon, visible while playing: `SoundIcon` unmuted, `MuteIcon` when `muted` or `silenced`, `silenced` reason on its `title`. The learner's mute; backed by `useMuted` in `src/components/voice.ts`. Caller omits `onMuteToggle` where `speechSynthesis` is absent. See [voice.md](voice.md).
-- Idle look: `src/lib/mouth/shape.ts` exports `SMILE_SHAPE`, a closed, wide-corners shape distinct from the `REST` viseme (`REST` stays "closed, neutral" per [visemes.md](visemes.md) — it is also the mid-utterance pause shape, and must not become a smile). `useArticulation`'s `idleShape` option swaps in `SMILE_SHAPE` whenever `playing` is false; the game passes it, `/debug` omits it so the tester keeps showing the pipeline's real rest shape. `INICIO` and the catalogue cards render `SMILE_SHAPE` on a static `Face` directly, no `useArticulation`.
+- Idle look: `src/lib/domain/mouth/shape.ts` exports `SMILE_SHAPE`, a closed, wide-corners shape distinct from the `REST` viseme (`REST` stays "closed, neutral" per [visemes.md](visemes.md) — it is also the mid-utterance pause shape, and must not become a smile). `useArticulation`'s `idleShape` option swaps in `SMILE_SHAPE` whenever `playing` is false; the game passes it, `/debug` omits it so the tester keeps showing the pipeline's real rest shape. `INICIO` and the catalogue cards render `SMILE_SHAPE` on a static `Face` directly, no `useArticulation`.
 
 ## INICIO anatomy
 
@@ -104,13 +104,13 @@ Top to bottom inside the main column:
 ## FORMAS DE LA BOCA anatomy
 
 - `src/app/(product)/formas-de-la-boca/page.tsx` — public, indexed, server component. SEO `metadata` + a `LearningResource` JSON-LD block. Own left-aligned `h1` (like `/`), not `ScreenTitle`. In the sitemap.
-- Beginner reference for the fourteen visemes. Top to bottom: `h1` + subcopy; "Qué lees cuando lees los labios" (`--color-surface` card); "Las catorce formas" (`--color-surface` card holding the shared legend); "Las que se confunden de serie" (`--color-surface` card, a `<dl>` of `--color-panel` rows: p·b·m, r·rr, velars, s·z); "Cómo practicar esto" (`--color-hero` card, ordered list + a `--color-brand` pill to `/juegos`).
-- The fourteen-row table is `src/components/viseme-legend.tsx` (`VisemeLegend`) — the ONE implementation, also rendered on `/debug` inside its `<details>`. Rows in `VISEME_DISPLAY_ORDER` (reposo, the five vowels, then consonants), not `VISEMES` order. Columns: mouth (`ParametricMouth` on `SHAPES[viseme]`), Spanish name (`VISEME_NAME_ES`, not the code), letters (chips), sounds (`/IPA/`), example word, description. All Spanish. Styling rides `currentColor` so it sits on either surface. Data is `src/lib/viseme/reference.ts` — see [visemes.md](visemes.md).
+- Beginner reference, letter by letter. Top to bottom: `h1` + subcopy; "Qué lees cuando lees los labios" (`--color-surface` card); "El alfabeto" (`--color-surface` card holding the shared chart); "Las que se confunden de serie" (`--color-surface` card, a `<dl>` of `--color-panel` rows: p·b·m, r·rr, velars, s·z); "Cómo practicar esto" (`--color-hero` card, ordered list + a `--color-brand` pill to `/juegos`).
+- The chart is `src/components/alphabet-chart.tsx` (`AlphabetChart`) — the ONE implementation, also on `/debug`. One cell per letter of `ALPHABET` (A–Z, Ñ, CH, LL, RR); each sound of the letter gets a cropped `ParametricMouth` and its `/IPA/`; silent H shows the rest mouth as "muda"; hover text is the viseme's Spanish name and `VISEME_MOUTH`. Static here; `onPick` makes each mouth a button on `/debug`. Styling rides `currentColor` so it sits on either surface. See [visemes.md](visemes.md).
 
 ## JUEGOS portal anatomy
 
 - Title `SELECCIÓN DE JUEGOS VILABIA`, centered, uppercase, `--color-ink`.
-- A responsive grid of game cards, one per entry in `GAMES` (`src/lib/games/index.ts`). Only built games appear — no "próximamente" placeholders.
+- A responsive grid of game cards, one per entry in `GAMES` (`src/lib/application/games/index.ts`). Only built games appear — no "próximamente" placeholders.
 - Card: `--color-surface`, rounded, drop shadow; game name centered uppercase, a `--color-tile` preview panel holding the resting `Face`, one line of tagline, a `--color-brand` `JUGAR` pill bottom-right. The whole card links to `/juegos/<slug>`.
 - No level or star stats on the card — no progress store exists.
 - Each game's screen renders under `/juegos/<slug>` via the `[slug]` route; the slug→component map is `src/app/(product)/juegos/[slug]/screens.ts`, `dynamicParams = false` so an unknown slug 404s.

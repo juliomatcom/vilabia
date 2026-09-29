@@ -1,15 +1,16 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { VisemeLegend } from '@/components/viseme-legend';
+import { AlphabetChart } from '@/components/alphabet-chart';
 
 export const metadata: Metadata = {
-  title: 'Las catorce formas de la boca, con sus letras y sus sonidos',
+  title: 'Las formas de la boca, letra a letra: el alfabeto para leer los labios',
   description:
-    'Guía para empezar a leer los labios en español: las 14 formas visibles que hace la boca al hablar, qué letras y sonidos produce cada una, y cuáles se confunden entre sí.',
+    'Guía para empezar a leer los labios en español: la forma que hace la boca con cada letra del alfabeto, qué sonidos tiene cada letra y cuáles se confunden entre sí.',
   keywords: [
     'lectura labial',
     'leer los labios',
     'formas de la boca',
+    'alfabeto labial',
     'visemas',
     'fonemas visibles',
     'lectura labiofacial',
@@ -23,9 +24,9 @@ export const metadata: Metadata = {
 const JSON_LD = {
   '@context': 'https://schema.org',
   '@type': 'LearningResource',
-  name: 'Las catorce formas de la boca',
+  name: 'Las formas de la boca, letra a letra',
   description:
-    'Las 14 formas visibles que hace la boca al hablar español, con sus letras, sus sonidos y una palabra de ejemplo para cada una.',
+    'La forma que hace la boca con cada letra del alfabeto español y con cada uno de sus sonidos.',
   inLanguage: 'es-ES',
   learningResourceType: 'Guía',
   educationalLevel: 'Principiante',
@@ -37,11 +38,11 @@ const JSON_LD = {
 const CONFUSABLE: readonly { readonly pair: string; readonly note: string }[] = [
   {
     pair: 'p · b · m',
-    note: '«pala», «bala» y «mala» son idénticas en los labios. Lo que las separa —la voz y el aire por la nariz— no se ve. Se adivinan por contexto.',
+    note: '«pala», «bala» y «mala» casi no se distinguen: las tres cierran los labios. La /p/ aprieta y retiene aire, la /b/ los junta con más volumen y la /m/ los junta relajados mientras el aire sale por la nariz. Son diferencias finas; el contexto hace el resto.',
   },
   {
     pair: 'r · rr',
-    note: '«pero» y «perro» hacen la misma forma. La vibración de la lengua no llega a los labios.',
+    note: '«pero» y «perro» hacen la misma forma. Solo cambia la duración y la vibración de la lengua, que apenas se ve.',
   },
   {
     pair: 'c · qu · g · j',
@@ -63,11 +64,11 @@ export default function FormasDeLaBoca() {
 
       <div className="flex flex-col gap-2">
         <h1 className="text-2xl font-bold text-ink sm:text-3xl lg:text-4xl">
-          Las catorce formas de la boca
+          Las formas de la boca, letra a letra
         </h1>
         <p className="text-base text-ink-soft">
-          Con sus letras y sus sonidos. Leer los labios empieza aquí: reconocer las formas que hace
-          la boca al hablar.
+          El alfabeto completo, con la forma que hace la boca en cada sonido. Leer los labios
+          empieza aquí: reconocer esas formas.
         </p>
       </div>
 
@@ -75,26 +76,27 @@ export default function FormasDeLaBoca() {
         <h2 className="text-xl font-bold text-ink sm:text-2xl">Qué lees cuando lees los labios</h2>
         <p className="text-sm text-ink-soft sm:text-base">
           No lees letras: lees formas. La boca no dibuja la ortografía, hace un gesto por cada
-          sonido. El español tiene unos veinticuatro sonidos, pero desde fuera solo se distinguen
-          catorce formas. Varios sonidos comparten forma porque el ojo no ve lo que pasa dentro: si
-          vibran las cuerdas vocales, si el aire sale por la nariz, si la lengua trabaja al fondo.
+          sonido, y una misma letra puede tener más de un sonido: la c de «casa» no es la de «cena».
+          Muchos sonidos se parecen desde fuera porque el ojo no ve lo que pasa dentro: si vibran
+          las cuerdas vocales, si el aire sale por la nariz, si la lengua trabaja al fondo.
         </p>
         <p className="text-sm text-ink-soft sm:text-base">
-          Aprender estas catorce es la base. A partir de ahí, el contexto de la conversación, el
-          tema y la expresión de la cara rellenan los huecos que la boca deja sin resolver.
+          Aprender estas formas es la base. A partir de ahí, el contexto de la conversación, el tema
+          y la expresión de la cara rellenan los huecos que la boca deja sin resolver.
         </p>
       </section>
 
       <section className="flex flex-col gap-4 rounded-2xl bg-surface p-6 shadow-sm sm:p-8">
-        <h2 className="text-xl font-bold text-ink sm:text-2xl">Las catorce formas</h2>
+        <h2 className="text-xl font-bold text-ink sm:text-2xl">El alfabeto</h2>
         <p className="text-sm text-ink-soft sm:text-base">
-          Cada fila es una forma. La misma forma la producen varias letras y varios sonidos.{' '}
-          <span className="font-semibold text-ink">Letras</span> es cómo se escribe;{' '}
-          <span className="font-semibold text-ink">Sonidos</span> es cómo se pronuncia, entre barras
-          y en alfabeto fonético; <span className="font-semibold text-ink">Ejemplo</span> es una
-          palabra donde la forma se ve bien.
+          Cada casilla es una letra. Debajo de cada boca va el sonido, entre barras y en alfabeto
+          fonético: las letras con dos sonidos, como la c o la g, muestran las dos bocas. Las rayas
+          junto a la boca marcan el aire: por la nariz en la m, la n y la ñ; por la boca en la f, la
+          s y la r.
         </p>
-        <VisemeLegend className="text-ink" />
+        <div className="text-ink">
+          <AlphabetChart />
+        </div>
       </section>
 
       <section className="flex flex-col gap-4 rounded-2xl bg-surface p-6 shadow-sm sm:p-8">

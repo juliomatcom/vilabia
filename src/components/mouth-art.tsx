@@ -3,7 +3,7 @@
 import { useId } from 'react';
 import { toGeometry, type Mark, type MouthShape } from '@/lib/mouth';
 
-const OUTLINE = '#7a4038';
+const OUTLINE = '#7a3532';
 const TONGUE = '#c9706d';
 const TEETH_GAP = '#cfc8bd';
 
@@ -74,14 +74,14 @@ export const MouthArt = ({ shape }: { shape: MouthShape }) => {
 
       <path
         d={geometry.lowerLip}
-        fill="#c08a7a"
+        fill="#c9716b"
         stroke={OUTLINE}
         strokeWidth={1.1}
         strokeLinejoin="round"
       />
       <path
         d={geometry.upperLip}
-        fill="#ad7768"
+        fill="#b25c58"
         stroke={OUTLINE}
         strokeWidth={1.1}
         strokeLinejoin="round"

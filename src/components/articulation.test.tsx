@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
-import { CALIBRATION_WORDS, MOUTH_LEAD_MS, type VoiceInfo } from '@/lib/speech';
+import { CALIBRATION_WORDS, MOUTH_LEAD_MS, type VoiceInfo } from '@/lib/application/speech';
 import { useArticulation } from './articulation';
 import { forgetVoices, type SpeakRequest, type Speaker } from './voice';
 

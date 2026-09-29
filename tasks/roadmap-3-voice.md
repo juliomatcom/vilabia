@@ -15,14 +15,14 @@ Invariants for the whole step:
 - A missing, blocked, muted or silent voice never degrades the animation.
 - Voice is on by default, everywhere, including in the game. The learner mutes.
 
-### 7a. `lib/speech/` — voice policy, pure — DONE
+### 7a. `lib/application/speech/` — voice policy, pure — DONE
 
 - `langFor(dialect)` → `es-ES` under distinción, `es-419` under seseo.
 - `pickVoice(voices, { lang, gender })` → rank exact `lang`, then any `es-*`, then undefined; prefer `localService`. Takes voice descriptors as plain data, never touches `window`.
 - `rateFor({ syllables, targetMs, voiceRate })` → utterance rate so spoken length ≈ the clip's speech span; clamped to an audible range. `VELOCIDAD` reaches it only through `targetMs`, never as a separate multiplier.
 - ~~`volumeFor(difficultyOffset)` → utterance volume across the `DIFICULTAD` range.~~ Removed in 7g: Chrome renders any fractional `utterance.volume` as silence, so a volume dial is not deliverable. `DIFICULTAD` gates the voice on/off instead.
 - `calibrate(estimate, { syllables, measuredMs })` → fold one measured utterance into a per-voice syllables-per-second estimate, so the second play of a session is tighter than the first.
-- Constants (baseline syllables/s, rate clamps, drift tolerance) in one `src/lib/speech/rates.ts`, mirroring `lib/timing/durations.ts`. It stays the only copy of the tuned numbers from 7d.
+- Constants (baseline syllables/s, rate clamps, drift tolerance) in one `src/lib/application/speech/rates.ts`, mirroring `lib/domain/timing/durations.ts`. It stays the only copy of the tuned numbers from 7d.
 - Table-driven tests, one row per case. No DOM.
 
 ### 7b. `components/voice.ts` — the imperative edge — DONE, except the mute store

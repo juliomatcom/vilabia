@@ -1,7 +1,8 @@
 'use client';
 
-import { SHAPES, type ShapeTable, type Sound } from '@/lib/mouth';
-import { ALPHABET, VISEME_MOUTH, VISEME_NAME_ES, VISEME_OF } from '@/lib/viseme';
+import { SHAPES, type ShapeTable, type Sound } from '@/lib/domain/mouth';
+import { ALPHABET, VISEME_OF } from '@/lib/domain/viseme';
+import { VISEME_MOUTH, VISEME_NAME_ES } from '@/lib/presentation/labels';
 import { ParametricMouth } from './parametric-mouth';
 
 export const soundLabel = (sound: Sound): string => (sound === 'REST' ? 'reposo' : `/${sound}/`);

@@ -1,7 +1,8 @@
 'use client';
 
 import { useId } from 'react';
-import { toGeometry, type Mark, type MouthShape } from '@/lib/mouth';
+import type { MouthShape } from '@/lib/domain/mouth';
+import { toGeometry, type Mark } from '@/lib/presentation/mouth';
 
 const OUTLINE = '#7a3532';
 const TONGUE = '#c9706d';

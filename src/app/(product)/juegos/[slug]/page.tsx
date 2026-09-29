@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { GAMES, gameBySlug } from '@/lib/games';
+import { GAMES, gameBySlug } from '@/lib/application/games';
 import { GAME_SCREENS } from './screens';
 
 export const dynamicParams = false;

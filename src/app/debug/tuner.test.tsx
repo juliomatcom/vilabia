@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { SHAPES } from '@/lib/mouth';
+import { SHAPES } from '@/lib/domain/mouth';
 import { SHAPES_PROMPT } from './prompts';
 import { Tuner } from './tuner';
 

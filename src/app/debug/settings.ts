@@ -1,7 +1,7 @@
 import type { VoiceMeasurement } from '@/components/voice';
-import { CROSSFADE_MS } from '@/lib/render';
-import type { Gender, VoiceInfo } from '@/lib/speech';
-import { INTER_WORD_MS } from '@/lib/timing';
+import { CROSSFADE_MS } from '@/lib/domain/crossfade';
+import type { Gender, VoiceInfo } from '@/lib/application/speech';
+import { INTER_WORD_MS } from '@/lib/domain/timing';
 import { SETTINGS_PROMPT } from './prompts';
 
 export type DebugSettings = {

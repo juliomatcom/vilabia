@@ -1,6 +1,6 @@
 'use client';
 
-import type { MouthShape } from '@/lib/mouth';
+import type { MouthShape } from '@/lib/domain/mouth';
 import { MouthArt } from './mouth-art';
 
 export const ParametricMouth = ({

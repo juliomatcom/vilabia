@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from 'react';
-import type { MouthShape } from '@/lib/mouth';
+import type { MouthShape } from '@/lib/domain/mouth';
 import { MouthArt } from './mouth-art';
 
 const SKIN = '#c8926b';

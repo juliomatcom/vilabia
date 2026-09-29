@@ -11,7 +11,7 @@
 | ¡Adivina la palabra! | `adivina-la-palabra` | MVP, built        | Forced choice: avatar articulates a word, learner picks one of four. |
 | —                    | —                    | Not yet specified | More games planned. Add a row before adding a section.               |
 
-- `src/lib/games/index.ts` — `GAMES`, the single source for each game's slug, display name, card tagline and SEO title/description. `gameBySlug` resolves one. Never hardcode a game's metadata in a route; read it from here.
+- `src/lib/application/games/index.ts` — `GAMES`, the single source for each game's slug, display name, card tagline and SEO title/description. `gameBySlug` resolves one. Never hardcode a game's metadata in a route; read it from here.
 - `/juegos` is a portal listing `GAMES`; each game plays at `/juegos/<slug>`. Only built games are listed. See [ui.md](ui.md).
 
 ## Shared contract
@@ -55,16 +55,16 @@
 - Level 25 is the only level allowed to draw pure homophenes. Its floor is chance, and that is the point — it is the ceiling of lipreading itself.
 - Prohibit a level whose set is unreadable by construction below 25. A learner who cannot possibly see the difference reads the round as broken, not as hard.
 - Decided for the MVP: a correct answer advances the level by one; a wrong answer holds it. A level cannot be lost. Simplest rule that satisfies the guarantees above — revisit if playtesting says otherwise.
-- `src/lib/games/adivina/level.ts` — `levelExaggeration(level)` maps level to the exaggeration factor on a straight line from clinical (level 1) to natural (level 25); `levelConfusion(level)` maps it to the share of the target's visemes a distractor should differ in, 0.9 at level 1 down to 0.05 at level 25.
+- `src/lib/application/games/adivina/level.ts` — `levelExaggeration(level)` maps level to the exaggeration factor on a straight line from clinical (level 1) to natural (level 25); `levelConfusion(level)` maps it to the share of the target's visemes a distractor should differ in, 0.9 at level 1 down to 0.05 at level 25.
 - The band applies to EVERY PAIR of the four cards, not just target-to-distractor. A set whose distractors are each close to the target but far from each other has an odd one out, and a learner who spots it has cut the round from four cards to three without reading a mouth. `drawRound` grows the set one card at a time, admitting a candidate only if it is in band with every card already chosen.
-- `src/lib/games/adivina/round.ts` — `drawRound(bank, { level, difficultyOffset, rng, avoidTarget })` implements the word axis. Per draw: keep bank words within one viseme of the target's length, score each by `visemeDistance` (see [visemes.md](visemes.md)), keep those whose distance is within 1 of `levelConfusion(level) × target length` — the raw distance the level is asking for — then grow the quad pairwise, picking each card at random from the sixteen best-ranked still in band. The same target yields a different set each time.
+- `src/lib/application/games/adivina/round.ts` — `drawRound(bank, { level, difficultyOffset, rng, avoidTarget })` implements the word axis. Per draw: keep bank words within one viseme of the target's length, score each by `visemeDistance` (see [visemes.md](visemes.md)), keep those whose distance is within 1 of `levelConfusion(level) × target length` — the raw distance the level is asking for — then grow the quad pairwise, picking each card at random from the sixteen best-ranked still in band. The same target yields a different set each time.
 - The target is drawn by rejection sampling, not uniformly: `drawRound` retries up to twenty-four random targets until one anchors a full quad, then falls back to its three nearest. This is what makes a high level bite — a word with no mutually confusable trio behind it cannot honour level 25, so it is passed over rather than served with whatever happened to be nearest.
 - ~13ms per top-level draw, the cost of the retries. It runs off the render path (a redraw is already behind a 1.4s answer delay), so it buys difficulty rather than paying for it.
 - `avoidTarget` keeps the immediately preceding round from repeating.
 
 ### Word bank
 
-- `src/lib/words/words.json` — the spelling list, plain JSON so it can be edited without touching TypeScript, alphabetical because grouping is derived and the file order carries no meaning. `src/lib/words/index.ts` re-exports it as `WORDS`, adds `sequenceOf(word)` (peninsular, distinción), and exports `BANK` — every word paired with its viseme sequence, computed once at module load. `drawRound` takes `BANK`, never the raw strings: re-running G2P over the bank on every draw costs ~15ms, precomputing costs that once.
+- `src/lib/domain/words/words.json` — the spelling list, plain JSON so it can be edited without touching TypeScript, alphabetical because grouping is derived and the file order carries no meaning. `src/lib/domain/words/index.ts` re-exports it as `WORDS`, adds `sequenceOf(word)` (peninsular, distinción), and exports `BANK` — every word paired with its viseme sequence, computed once at module load. `drawRound` takes `BANK`, never the raw strings: re-running G2P over the bank on every draw costs ~15ms, precomputing costs that once.
 - ~2100 words. Large enough that a level rarely repeats a set, and dense enough that ~1000 of them have three or more look-alikes at viseme distance ≤ 1 — the supply the top levels draw on. 414 words have at least one exact homophene.
 - High levels skew short by construction, not by rule: near-homophenous quadruples exist mostly among 3–5 viseme words. Growing the bank raises the top levels' ceiling; adding long words does not.
 - Cards are text only. No illustrations — decided, not deferred work blocking the bank.

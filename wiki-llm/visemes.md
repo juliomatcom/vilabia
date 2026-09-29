@@ -1,6 +1,6 @@
 # Visemes
 
-> **Maintenance Invariant:** The inventory table is canonical — `src/lib/viseme/inventory.ts` follows it, not the reverse. Update in the SAME commit as any code added, removed, or re-assigned.
+> **Maintenance Invariant:** The inventory table is canonical — `src/lib/domain/viseme/inventory.ts` follows it, not the reverse. Update in the SAME commit as any code added, removed, or re-assigned.
 > **Answers:** What are Vilabia's viseme codes, which phonemes map to each, what does the mapping deliberately lose?
 
 ## Design principle
@@ -30,7 +30,7 @@ Fourteen codes. Peninsular Spanish. Reviewed by a native speaker, and checked ag
 
 ## Reference data
 
-- `src/lib/viseme/reference.ts` — beginner-facing labels that mirror this table, one entry per code: `VISEME_NAME_ES` (Spanish display name — `REST` → `Reposo`, etc.; the code stays the internal id) and `VISEME_MOUTH` (short "qué hace la boca" line, therapist-reviewed copy).
+- `src/lib/presentation/labels/index.ts` — beginner-facing labels that mirror this table, one entry per code: `VISEME_NAME_ES` (Spanish display name — `REST` → `Reposo`, etc.; the code stays the internal id) and `VISEME_MOUTH` (short "qué hace la boca" line, therapist-reviewed copy).
 - `VISEME_DISPLAY_ORDER` (same file) is the legend's reading order — `REST`, then the five vowels, then consonants front to back — a permutation of `VISEMES`, not a reordering of it. `VISEMES` stays canonical.
 - Consumed by `src/components/alphabet-chart.tsx` (hover text on each mouth) and the `/debug` tuner. Letters live in `ALPHABET`, not per viseme.
 
@@ -38,11 +38,11 @@ Fourteen codes. Peninsular Spanish. Reviewed by a native speaker, and checked ag
 
 - Input: `Word[]` from [g2p.md](g2p.md). Output: one segment per phoneme — `{ phoneme, viseme, stressed }`.
 - `toVisemeCodes(words)` drops to bare codes for tests and comparisons.
-- `visemeDistance(a, b)` in `src/lib/viseme/distance.ts` — edit distance between two code sequences, 0 for homophenous words. Consumed by `src/lib/games/adivina/round.ts` to draw distractor sets; see [games.md](games.md).
+- `visemeDistance(a, b)` in `src/lib/domain/viseme/distance.ts` — edit distance between two code sequences, 0 for homophenous words. Consumed by `src/lib/application/games/adivina/round.ts` to draw distractor sets; see [games.md](games.md).
 - Pure lookup. No timing, no durations, no merging of repeats — that is the timing stage.
 - `REST` exists in the inventory but is never emitted here. Silence is a timing decision.
-- A code is not a drawing: each sound under it has its own shape (`SHAPES` in `src/lib/mouth/`). The code groups sounds for games and scoring; the renderer draws sounds. See [avatar.md](avatar.md).
-- `src/lib/viseme/alphabet.ts` — `ALPHABET`: each letter (A–Z, Ñ, CH, LL, RR) with the sounds it can stand for, after the speech therapist's chart. Rendered on `/debug`.
+- A code is not a drawing: each sound under it has its own shape (`SHAPES` in `src/lib/domain/mouth/`). The code groups sounds for games and scoring; the renderer draws sounds. See [avatar.md](avatar.md).
+- `src/lib/domain/viseme/alphabet.ts` — `ALPHABET`: each letter (A–Z, Ñ, CH, LL, RR) with the sounds it can stand for, after the speech therapist's chart. Rendered on `/debug`.
 
 ## Why the contentious groupings hold
 

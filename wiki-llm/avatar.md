@@ -1,6 +1,6 @@
 # Avatar
 
-> **Maintenance Invariant:** Rendering approach, the shape model, risks. Update in the SAME commit as any change to `src/lib/mouth/` or the components that draw it.
+> **Maintenance Invariant:** Rendering approach, the shape model, risks. Update in the SAME commit as any change to `src/lib/domain/mouth/` or the components that draw it.
 > **Answers:** How is the face rendered, what drives the mouth, how does it join a face, what can go wrong?
 
 ## Decision
@@ -18,7 +18,7 @@ A drawn 2D mouth, parametric. One shape per sound — 26 phonemes plus `REST` �
 
 ## The model
 
-- `src/lib/mouth/shape.ts` — nineteen parameters and one set per sound (`Sound` = phoneme or `REST`), in `SHAPES`. A viseme groups sounds; each sound keeps its own shape (1 viseme → n shapes). That constant is the only copy of the values; the tuner in `/debug` copies the whole table to the clipboard as CSV, live, to paste back into it. The table is never printed on the page.
+- `src/lib/domain/mouth/shape.ts` — nineteen parameters and one set per sound (`Sound` = phoneme or `REST`), in `SHAPES`. A viseme groups sounds; each sound keeps its own shape (1 viseme → n shapes). That constant is the only copy of the values; the tuner in `/debug` copies the whole table to the clipboard as CSV, live, to paste back into it. The table is never printed on the page.
 - Values are drawn after the speech therapist's alphabet chart (`.local/bocas_fonemas.jpg`, not committed): per letter, opening shape, width, teeth and tongue as the chart shows them.
 - `soundsOf(viseme)` lists a viseme's sounds.
 - The same file exports `SMILE_SHAPE`, a closed, wide-corners idle look. It is not a viseme and never appears in `SHAPES` — `REST` stays "closed, neutral" because it also plays mid-utterance, between words. `useArticulation`'s `idleShape` option shows `SMILE_SHAPE` only while the player isn't playing; see [ui.md](ui.md)'s Player section.
@@ -48,10 +48,10 @@ A drawn 2D mouth, parametric. One shape per sound — 26 phonemes plus `REST` �
 - `creases`, `nasal` and `airflow` copy the chart's annotations, not anatomy: drawn marks, faded in by their value. `nasal` sits where the face's nostrils are, so it reads as air from the nose on the face and above the lips on the bare mouth.
 - `trill` is the one moving part: an SVG `animateTransform` on the raised tongue, so it vibrates without React re-rendering.
 
-- `src/lib/mouth/geometry.ts` — parameters to SVG paths, written with a `path` template tag that formats the numbers. Overlays (seam, cheeks, creases, air) are one `Mark` type: a path and an opacity. The opening is its own shape, independent of the lips' outline: two cubic edges that run from a lens (spread sounds) to an ellipse (rounded ones). Teeth are bands with tooth gaps, clipped to the opening; the four tongue parameters each draw their own shape and grow with their value, so a tongue moves in and out instead of popping. Pure, no React.
+- `src/lib/presentation/mouth/geometry.ts` — parameters to SVG paths, written with a `path` template tag that formats the numbers. Overlays (seam, cheeks, creases, air) are one `Mark` type: a path and an opacity. The opening is its own shape, independent of the lips' outline: two cubic edges that run from a lens (spread sounds) to an ellipse (rounded ones). Teeth are bands with tooth gaps, clipped to the opening; the four tongue parameters each draw their own shape and grow with their value, so a tongue moves in and out instead of popping. Pure, no React.
 - Widths are deliberately modest: only `/i/` `/e/` `/s/` `/ʝ/` are wide on the chart. A mouth tuned wide everywhere was the main complaint of the first speech-therapist review.
 - The mouth is drawn as two lips with a seam between them, not one band. A closed mouth is otherwise indistinguishable from a pressed one: `/m/` differs from rest by compression, which shows as a thinner vermilion and a sharper mouth line, and that needs a seam to show at all.
-- `src/lib/mouth/index.ts` — `shapeAt(timeline, elapsedMs)` reuses the crossfade weights from `src/lib/render/` and blends parameters instead of opacities.
+- `src/lib/domain/mouth/index.ts` — `shapeAt(timeline, elapsedMs)` reuses the crossfade weights from `src/lib/domain/crossfade/` and blends parameters instead of opacities.
 - The blend straddles each boundary rather than following it: half the movement happens in the outgoing block, half in the incoming one, so a posture is whole in the middle of its own block. Starting the blend at the boundary makes the mouth lag the timeline by half a transition.
 - `src/components/mouth-art.tsx` — draws it: cavity, tongue, teeth, lips with an outline, seam, cheek arcs. `parametric-mouth.tsx` wraps it in its own `<svg>`; its `viewBox` prop crops in for thumbnails.
 - Values were redrawn after the first speech-therapist review, against her chart. They have not yet been re-reviewed by her.

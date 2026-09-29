@@ -10,9 +10,9 @@ import {
   redraw,
   setDifficultyOffset,
   type GameState,
-} from '@/lib/games/adivina/game';
-import { DIFFICULTY_RANGE, levelExaggeration } from '@/lib/games/adivina/level';
-import { SMILE_SHAPE } from '@/lib/mouth';
+} from '@/lib/application/games/adivina/game';
+import { DIFFICULTY_RANGE, levelExaggeration } from '@/lib/application/games/adivina/level';
+import { SMILE_SHAPE } from '@/lib/domain/mouth';
 import { Player } from '@/components/player';
 import { Tip } from '@/components/tip';
 import { useMuted } from '@/components/voice';

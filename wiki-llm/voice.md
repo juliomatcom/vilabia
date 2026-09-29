@@ -1,6 +1,6 @@
 # Voice
 
-> **Maintenance Invariant:** How the avatar's voice is chosen, timed and synced. Update in the SAME commit as any change to `src/lib/speech/` or `src/components/voice.ts`. Terms are defined once, in [glossary.md](glossary.md).
+> **Maintenance Invariant:** How the avatar's voice is chosen, timed and synced. Update in the SAME commit as any change to `src/lib/application/speech/` or `src/components/voice.ts`. Terms are defined once, in [glossary.md](glossary.md).
 > **Answers:** How does the avatar speak, how does the voice stay on the lips, what breaks it?
 
 ## Contract
@@ -13,11 +13,11 @@
 
 ## Modules
 
-- `src/lib/speech/` — pure policy. No DOM, no React. `langFor`, `pickVoice`, `spanishVoices`, `rateFor`, `calibrate`, `canFit`, `fitPace`; constants in `rates.ts`.
+- `src/lib/application/speech/` — pure policy. No DOM, no React. `langFor`, `pickVoice`, `spanishVoices`, `rateFor`, `calibrate`, `canFit`, `fitPace`; constants in `rates.ts`.
 - `src/components/voice.ts` — the imperative edge. `browserSpeaker()` wraps `window.speechSynthesis` behind the `Speaker` port; `useVoices` subscribes to it; `useVoice` turns an utterance request into a spoken one. Options: `gender`, `name`, `volume`, `pitch`, `rate`, `syllablesPerSecond`.
 - One app-wide store holds what is known about the engine's voices — pace, start latency, whether a pass is running — over `useSyncExternalStore`, published by `measureVoice` and read by every `useVoice`. Nothing about a voice is component state: it belongs to the engine, not to a player.
 - `forgetVoices()` drops all of it, in-flight pass included. `/debug` calls it through `voice.forget` when the pinned voice changes.
-- `src/lib/timing`'s `speechSpan(timeline)` gives the span the voice has to fill: the clip minus its lead-in and tail rest.
+- `src/lib/domain/timing`'s `speechSpan(timeline)` gives the span the voice has to fill: the clip minus its lead-in and tail rest.
 
 ## Mute
 
@@ -41,7 +41,7 @@
 
 - `langFor(dialect)` → `es-ES` under distinción, `es-419` under seseo, so voice and visemes agree.
 - `pickVoice` ranks language first, then gender, then local over network — an `es-ES` male voice beats an `es-419` female one, because the language is what the visemes were built for. An explicit name beats the ranking outright; that is how `/debug` pins one voice.
-- Gender defaults to `mujer`: the avatar is a woman, and `GÉNERO` is the only thing that should change it. The Web Speech API exposes no gender, so `genderOf` reads the given name out of the platform's voice label against a table in `src/lib/speech/`. An unlisted voice is simply unknown and ranks without the bonus — extend the table when a platform ships a name it does not know.
+- Gender defaults to `mujer`: the avatar is a woman, and `GÉNERO` is the only thing that should change it. The Web Speech API exposes no gender, so `genderOf` reads the given name out of the platform's voice label against a table in `src/lib/application/speech/`. An unlisted voice is simply unknown and ranks without the bonus — extend the table when a platform ships a name it does not know.
 - No Spanish voice installed → nothing is spoken, and the clip plays silently.
 - Voices arrive asynchronously: `getVoices()` is empty on the first synchronous call in Chrome. `useVoices` re-reads on `voiceschanged`.
 

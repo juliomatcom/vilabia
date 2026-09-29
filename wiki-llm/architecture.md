@@ -23,9 +23,9 @@ The MVP is a single forced-choice game — see [games.md](games.md). It exists t
 1. Normalize — casing, punctuation, accents preserved. OPEN: numbers and abbreviations.
 2. G2P — text → IPA phonemes, syllabified and stressed. Specified in [g2p.md](g2p.md).
 3. Phrase pass — sinalefa and cross-word linking over the phoneme stream. OPEN.
-4. Viseme mapping — phonemes → viseme codes, many-to-one. Specified in [visemes.md](visemes.md), implemented in `src/lib/viseme/`.
-5. Timing — per-viseme durations, stress-weighted, merged and framed by rest. Specified in [timing.md](timing.md), implemented in `src/lib/timing/`. `toWordSpans` derives per-word start/end times from the same segments, for anything that needs word-level sync instead of viseme-level.
-6. Render — each entry's sound selects a parameter set, blended across boundaries for coarticulation. Shape model and geometry in `src/lib/mouth/`, blend weights in `src/lib/render/`, painting in `src/components/`. See [avatar.md](avatar.md).
+4. Viseme mapping — phonemes → viseme codes, many-to-one. Specified in [visemes.md](visemes.md), implemented in `src/lib/domain/viseme/`.
+5. Timing — per-viseme durations, stress-weighted, merged and framed by rest. Specified in [timing.md](timing.md), implemented in `src/lib/domain/timing/`. `toWordSpans` derives per-word start/end times from the same segments, for anything that needs word-level sync instead of viseme-level.
+6. Render — each entry's sound selects a parameter set, blended across boundaries for coarticulation. Shape model in `src/lib/domain/mouth/`, blend weights in `src/lib/domain/crossfade/`, SVG geometry in `src/lib/presentation/mouth/`, painting in `src/components/`. `src/lib/application/articulation/` runs stages 2–6 for one text. See [avatar.md](avatar.md).
 
 Two consumers hang off stage 4, not off the renderer: distractor generation groups words by viseme sequence, and `PROGRESO` scores accuracy per viseme class. See [games.md](games.md).
 
@@ -35,9 +35,9 @@ Stages 2, 4 and 5 are specified and built. Fill in each section here as its stag
 
 ## Current state
 
-Stages 2, 4, 5 and 6 are implemented and tested in `src/lib/g2p/`, `src/lib/viseme/`, `src/lib/timing/`, `src/lib/render/` and `src/lib/mouth/` — text in, timed viseme clip out, drawn as an interpolated mouth inside a vector face. Stages 1 and 3 are unbuilt and the parameter values are untuned. `/debug` renders the library end to end.
+Stages 2, 4, 5 and 6 are implemented and tested in `src/lib/domain/g2p/`, `src/lib/domain/viseme/`, `src/lib/domain/timing/`, `src/lib/domain/crossfade/` and `src/lib/domain/mouth/` — text in, timed viseme clip out, drawn as an interpolated mouth inside a vector face. Stages 1 and 3 are unbuilt and the parameter values are untuned. `/debug` renders the library end to end.
 
-The product shell and all four screens are built — see [ui.md](ui.md). `JUEGOS` is a catalogue portal; its one built game, ¡Adivina la palabra!, plays at `/juegos/adivina-la-palabra`, end to end on a real (agent-drafted, not yet native-speaker-reviewed) word bank — see [games.md](games.md). `INICIO` is a marketing/intro screen with a static avatar and greeting (see SEO below); `PROGRESO` and `MI PERFIL` are still blank placeholders. Speech output is built and wired — `src/lib/speech/` and `src/components/voice.ts`, live on `/debug` and in ¡Adivina la palabra! (voice on by default, `DIFICULTAD` gates it off at Difícil, mute on the `Player` icon via `useMuted`); INICIO stays silent. See [voice.md](voice.md). `SpeechRecognition` is decided and unbuilt; the mic pill is inert.
+The product shell and all four screens are built — see [ui.md](ui.md). `JUEGOS` is a catalogue portal; its one built game, ¡Adivina la palabra!, plays at `/juegos/adivina-la-palabra`, end to end on a real (agent-drafted, not yet native-speaker-reviewed) word bank — see [games.md](games.md). `INICIO` is a marketing/intro screen with a static avatar and greeting (see SEO below); `PROGRESO` and `MI PERFIL` are still blank placeholders. Speech output is built and wired — `src/lib/application/speech/` and `src/components/voice.ts`, live on `/debug` and in ¡Adivina la palabra! (voice on by default, `DIFICULTAD` gates it off at Difícil, mute on the `Player` icon via `useMuted`); INICIO stays silent. See [voice.md](voice.md). `SpeechRecognition` is decided and unbuilt; the mic pill is inert.
 
 ## App shell
 
@@ -65,9 +65,50 @@ The product shell and all four screens are built — see [ui.md](ui.md). `JUEGOS
 - `src/app/opengraph-image.tsx` — 1200×630 OG/Twitter image generated at build with `next/og` `ImageResponse`, inherited by every route. No external font.
 - `/` and `/juegos` set their own static `metadata` in `page.tsx`; `/` adds its own `keywords`. Each `/juegos/<slug>` builds its `metadata` in `generateMetadata` from that game's `seo` block in `GAMES` — title, description and canonical are never hardcoded per route. `/` also emits `WebApplication` + `FAQPage` JSON-LD (one array), the `FAQPage` mirroring the on-page "Preguntas frecuentes" `<details>` list.
 
+## Layers
+
+Clean Architecture's dependency rule, kept simple: five rings, and imports only point inward. The names matter less than the direction.
+
+```mermaid
+flowchart TB
+  subgraph drivers["Frameworks & drivers — src/app/ (Next.js routes, pages, SEO), browser APIs"]
+    subgraph adapters["Interface adapters — src/components/ (React views, hooks, speechSynthesis gateway)"]
+      subgraph presentation["Presentation — src/lib/presentation/ (SVG mouth geometry, CSV export, Spanish labels)"]
+        subgraph application["Application — src/lib/application/ (articulation, games, speech pacing)"]
+          subgraph domain["Domain — src/lib/domain/ (g2p, viseme, timing, crossfade, mouth shapes, words)"]
+            core(("pure rules"))
+          end
+        end
+      end
+    end
+  end
+```
+
+```mermaid
+flowchart LR
+  app["src/app"] --> components["src/components"]
+  app --> presentation
+  app --> application
+  app --> domain
+  components --> presentation["lib/presentation"]
+  components --> application["lib/application"]
+  components --> domain["lib/domain"]
+  presentation --> application
+  presentation --> domain
+  application --> domain
+```
+
+- `src/lib/domain/` — what is true of Spanish speech and mouths, whatever screen shows it. `g2p` (spelling → phonemes), `viseme` (inventory, alphabet, distance), `timing` (durations → timeline), `crossfade` (blend weights across a boundary), `mouth` (shape table, `shapeAt`), `words` (the word bank).
+- `src/lib/application/` — what the product does with the domain. `articulation` (text → `Clip`, `frameAt`, `voiceFits`, `voiceCues`), `games` (catalogue and per-game rules), `speech` (voice pacing and choice).
+- `src/lib/presentation/` — domain data turned into something a screen can draw or a person can read. `mouth` (`toGeometry` SVG paths, `toCsv`), `labels` (Spanish viseme names and descriptions).
+- `src/components/` — React: views, hooks that wire the application to time and the browser (`useArticulation`, `usePlayback`, `useVoice`), and the only `window.speechSynthesis` access (`voice.ts`).
+- `src/app/` — Next.js routes and anything used by one route only.
+- Enforced by `no-restricted-imports` in `eslint.config.mjs`: `pnpm lint` fails on an outward import. `src/lib/` also never imports React or Next, and never climbs out of its layer with `../`.
+- Decide where new code goes by asking what it would still mean without this UI: a Spanish-speech fact → domain; a product behaviour → application; a way of drawing or wording → presentation; React or browser → components.
+- A hook holds state and timers only. Anything computable from its inputs is a pure function in `lib/application/` and is tested there.
+
 ## Module boundary
 
-- `src/app/` — routes and route-specific UI. Calls into `src/lib/`, never holds pipeline logic.
-- `src/components/` — UI shared between routes: the mouth art, the mouth on its own, the face that nests it, `alphabet-chart.tsx` (every letter's mouths; static on `/formas-de-la-boca`, clickable on `/debug`), the sidebar/wordmark/icons, `player.tsx` (the one click-to-play/pause stage shell), `tip.tsx` (a `--color-panel` hint card with a "Consejo:" label), and the `useArticulation`/`usePlayback`/`useVoice` hooks. `voice.ts` is the only place `window.speechSynthesis` is touched. `/debug` and each game stage render the same `Player` around their own children; `INICIO` renders a bare static `Face` with no `Player` — see [ui.md](ui.md)'s Player section. Takes data as props; does not reach into the pipeline itself.
-- `src/lib/<concern>/` — pure, framework-agnostic domain modules. Built: `lib/g2p/`, `lib/viseme/`, `lib/timing/`, `lib/render/`, `lib/mouth/`, `lib/words/`, `lib/speech/`. See `src/lib/README.md`.
-- Game rules are domain code, not UI: one `lib/games/<game>/` per game, with `src/app/` rendering it. Keeps a second game from forking the first game's screens. Built: `lib/games/adivina/` (round draw, level curve, round/answer state).
+- `src/app/` — routes and route-specific UI. Never holds pipeline logic.
+- `src/components/` — UI shared between routes: the mouth art, the mouth on its own, the face that nests it, `alphabet-chart.tsx` (every letter's mouths; static on `/formas-de-la-boca`, clickable on `/debug`), the sidebar/wordmark/icons, `player.tsx` (the one click-to-play/pause stage shell), `tip.tsx` (a `--color-panel` hint card with a "Consejo:" label), and the `useArticulation`/`usePlayback`/`useVoice` hooks. `/debug` and each game stage render the same `Player` around their own children; `INICIO` renders a bare static `Face` with no `Player` — see [ui.md](ui.md)'s Player section.
+- Game rules are application code, not UI: one `lib/application/games/<game>/` per game, with `src/app/` rendering it. Keeps a second game from forking the first game's screens. Built: `lib/application/games/adivina/` (round draw, level curve, round/answer state).

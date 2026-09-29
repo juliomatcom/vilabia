@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import { Face } from '@/components/face';
 import { PlayIcon } from '@/components/icons';
-import type { GameMeta } from '@/lib/games';
-import { SMILE_SHAPE } from '@/lib/mouth';
+import type { GameMeta } from '@/lib/application/games';
+import { SMILE_SHAPE } from '@/lib/domain/mouth';
 
 export const GameCard = ({ game }: { readonly game: GameMeta }) => (
   <Link

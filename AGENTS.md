@@ -17,7 +17,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 - **Explain Plainly:** State the point first, in plain language. Short sentences. Prefer a short list over a dense paragraph. Cut hedging and restatement.
 - **Functional Over Imperative:** Compose small pure functions; prefer `map`/`filter`/`reduce`/`flatMap` over loops with accumulators. Prohibit classes, inheritance, and `this`. Data is immutable — `const`, `readonly`, no mutation of arguments. Use a loop only where it is measurably clearer or faster; justify it in the PR, not in a comment.
-- **`lib/` Stays Pure:** Code under `src/lib/` is framework-agnostic — no `next/*` or React imports. Only `src/app/` (routes, layouts, components) calls into it.
+- **Dependency Rule:** Imports point inward only: `src/app` → `src/components` → `src/lib/presentation` → `src/lib/application` → `src/lib/domain`. `src/lib/` never imports React or Next. Put computable logic in `lib/` as pure functions; hooks hold only state and timers. `pnpm lint` enforces it; layer map in `wiki-llm/architecture.md`.
 - **Code Comments (default: none):** Assume the reader reads code. Write a comment ONLY for a true edge case — a WHY the code cannot express (external bug workaround, non-obvious constraint, deliberately counterintuitive logic). Prohibit comments that narrate an edit, restate the code, or describe what a name already says. When editing a line, delete adjacent obsolete comments.
 - **No Raw `console.*`:** Use it only for intentional server-side logging, never left over from debugging.
 - **Silent Operations:** Prohibit status chatter or progress narration in commits/PRs. State results, not process.

@@ -1,6 +1,6 @@
 # G2P — Spanish grapheme-to-phoneme
 
-> **Maintenance Invariant:** Rules and stage contract only. Update in the SAME commit as any change to `src/lib/g2p/`. Terms are defined once, in [glossary.md](glossary.md).
+> **Maintenance Invariant:** Rules and stage contract only. Update in the SAME commit as any change to `src/lib/domain/g2p/`. Terms are defined once, in [glossary.md](glossary.md).
 > **Answers:** Why convert spelling to sound first? Which Spanish rules must the converter cover? What is dialect-configurable?
 
 ## Why it exists
@@ -17,7 +17,7 @@
 - Output: IPA phoneme sequence, syllabified, with lexical stress marked.
 - Downstream stages consume phonemes only. Never letters.
 - Pure and deterministic. Dialect settings are explicit arguments, never globals.
-- Entry point: `toPhonemes(text, dialect)` in `src/lib/g2p/`, returning words → syllables → phonemes, each syllable flagged `stressed`. `toIpa(words)` renders them for debugging and tests.
+- Entry point: `toPhonemes(text, dialect)` in `src/lib/domain/g2p/`, returning words → syllables → phonemes, each syllable flagged `stressed`. `toIpa(words)` renders them for debugging and tests.
 - Dialect presets: `SESEO` (default) and `DISTINCION`, each also carrying `yeismo`.
 
 ## Modules
@@ -64,7 +64,7 @@ Digraphs consumed as one grapheme: `ch` `ll` `rr` `qu` `gu`(+`e`/`i`).
 - Seseo stays supported as a setting for Latin American learners. Passing `SESEO` merges /θ/ into /s/.
 - /s/ and /θ/ are different visemes — the tongue between the teeth is visible — so the setting changes what is on screen, not just the audio.
 - Yeísmo vs lleísmo — default yeísmo, standard in most of Spain. Marginal viseme difference; low priority.
-- Presets: `DISTINCION` (default) and `SESEO`, both exported from `src/lib/g2p/`.
+- Presets: `DISTINCION` (default) and `SESEO`, both exported from `src/lib/domain/g2p/`.
 
 ## Open questions
 

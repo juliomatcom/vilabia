@@ -1,5 +1,10 @@
 import { act, renderHook } from '@testing-library/react';
-import { CALIBRATION_WORDS, MEASURE_TIMEOUT_MS, rateFor, type VoiceInfo } from '@/lib/speech';
+import {
+  CALIBRATION_WORDS,
+  MEASURE_TIMEOUT_MS,
+  rateFor,
+  type VoiceInfo,
+} from '@/lib/application/speech';
 import {
   SILENT_SPEAKER,
   forgetVoices,

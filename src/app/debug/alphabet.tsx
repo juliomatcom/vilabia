@@ -1,7 +1,7 @@
 'use client';
 
 import { memo } from 'react';
-import type { ShapeTable, Sound } from '@/lib/mouth';
+import type { ShapeTable, Sound } from '@/lib/domain/mouth';
 import { AlphabetChart } from '@/components/alphabet-chart';
 
 const AlphabetPanel = ({

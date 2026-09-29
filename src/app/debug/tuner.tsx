@@ -5,12 +5,12 @@ import {
   SHAPE_KEYS,
   SHAPE_RANGE,
   soundsOf,
-  toCsv,
   type ShapeKey,
   type ShapeTable,
   type Sound,
-} from '@/lib/mouth';
-import { VISEME_DISPLAY_ORDER, VISEME_NAME_ES } from '@/lib/viseme';
+} from '@/lib/domain/mouth';
+import { toCsv } from '@/lib/presentation/mouth';
+import { VISEME_DISPLAY_ORDER, VISEME_NAME_ES } from '@/lib/presentation/labels';
 import { ParametricMouth } from '@/components/parametric-mouth';
 import { soundLabel } from '@/components/alphabet-chart';
 import { CopyButton } from './copy-button';

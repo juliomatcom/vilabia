@@ -1,5 +1,9 @@
 # lib/
 
-Internal shared modules, one subfolder per concern (e.g. `lib/viseme/`, `lib/phonemes/`). This is a single app, not a monorepo — no per-folder `package.json`, no workspace boundaries. Import via `@/lib/<folder>`.
+Framework-agnostic code, in three layers. Imports point inward only: `presentation` → `application` → `domain`.
 
-Each subfolder owns its own tests (colocated `*.test.ts`) and stays framework-agnostic — no Next.js imports (`next/*`, `next/navigation`, React) inside `lib/`. Route handlers and components in `src/app/` are the only callers.
+- `domain/` — Spanish speech and mouth rules: `g2p`, `viseme`, `timing`, `crossfade`, `mouth`, `words`.
+- `application/` — what the product does with them: `articulation`, `games`, `speech`.
+- `presentation/` — domain data made drawable or readable: `mouth` (SVG geometry, CSV), `labels`.
+
+No React or Next imports anywhere here; `src/components/` and `src/app/` are the callers. Import via `@/lib/<layer>/<module>`. Each module colocates its tests (`*.test.ts`). `pnpm lint` enforces the direction. Layer map: `wiki-llm/architecture.md`.

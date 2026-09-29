@@ -7,12 +7,18 @@ import { PauseIcon, PlayIcon } from '@/components/icons';
 import { Player } from '@/components/player';
 import { Face } from '@/components/face';
 import { ParametricMouth } from '@/components/parametric-mouth';
-import { DISTINCION, SESEO, toIpa } from '@/lib/g2p';
-import { DRIFT_TOLERANCE_MS, genderOf, langFor, spanishVoices, type Gender } from '@/lib/speech';
+import { DISTINCION, SESEO, toIpa } from '@/lib/domain/g2p';
+import {
+  DRIFT_TOLERANCE_MS,
+  genderOf,
+  langFor,
+  spanishVoices,
+  type Gender,
+} from '@/lib/application/speech';
 import { CopyButton } from './copy-button';
 import { DEFAULT_SETTINGS, formatSettings, type DebugSettings } from './settings';
-import { SHAPES, type ShapeKey, type ShapeTable, type Sound } from '@/lib/mouth';
-import { layersAt } from '@/lib/render';
+import { SHAPES, type ShapeKey, type ShapeTable, type Sound } from '@/lib/domain/mouth';
+import { layersAt } from '@/lib/domain/crossfade';
 import { Alphabet } from './alphabet';
 import { soundLabel } from '@/components/alphabet-chart';
 import { Tuner } from './tuner';

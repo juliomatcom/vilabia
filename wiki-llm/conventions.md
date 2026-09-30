@@ -32,7 +32,7 @@
 - `.github/workflows/ci.yml` — runs on push to `main` and every PR.
 - One `validate` job: `pnpm install --frozen-lockfile`, then `typecheck`, `lint`, `format:check`, `test`.
 - No deploy step.
-- `.github/workflows/codex-review.yml` — Codex review on every non-draft PR to `main` from this repo (`juliomatcom/gtp-reviewer`, pinned to `v0.2.3`). Runs via `pull_request_target`, so workflow and prompt come from `main`; a PR cannot change its own review. Prompt: `.github/codex/review.md`. Needs the `OPENAI_API_KEY` repo secret.
+- `.github/workflows/codex-review.yml` — Codex review on every non-draft PR to `main` from this repo (`juliomatcom/gtp-reviewer`, pinned to `v1.0.0`). Runs via `pull_request_target`, so workflow and prompt come from `main`; a PR cannot change its own review. Prompt: `.github/codex/review.md`. Needs the `OPENAI_API_KEY` repo secret.
 
 ## Deployment
 

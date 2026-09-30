@@ -43,6 +43,20 @@ export const shapeAt = (
   return exaggeration === 1 ? shape : exaggerate(shape, exaggeration);
 };
 
+/** How long the mouth takes to ease between its idle shape and speech. */
+export const IDLE_BLEND_MS = 150;
+
+/** A weight easing from `from` to `to`, `elapsedMs` into a `durationMs` move: smoothstep, clamped. */
+export const easeWeight = (
+  from: number,
+  to: number,
+  elapsedMs: number,
+  durationMs: number = IDLE_BLEND_MS,
+): number => {
+  const t = durationMs <= 0 ? 1 : Math.min(1, Math.max(0, elapsedMs / durationMs));
+  return from + (to - from) * t * t * (3 - 2 * t);
+};
+
 export const soundAt = (timeline: readonly TimelineEntry[], elapsedMs: number): Sound =>
   timeline.find((entry) => elapsedMs >= entry.startMs && elapsedMs < entry.endMs)?.phoneme ??
   'REST';

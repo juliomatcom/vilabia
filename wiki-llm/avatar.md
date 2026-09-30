@@ -22,7 +22,8 @@ A drawn 2D mouth, parametric. One shape per sound — 26 phonemes plus `REST` �
 - Values are drawn after the speech therapist's alphabet chart (`.local/bocas_fonemas.jpg`, not committed): per letter, opening shape, width, teeth and tongue as the chart shows them.
 - The definitive reference is her photo set, one photo per letter: [articulemas.md](articulemas.md). Where the chart and the photos disagree, the photos win.
 - `soundsOf(viseme)` lists a viseme's sounds.
-- The same file exports `SMILE_SHAPE`, a closed, wide-corners idle look. It is not a viseme and never appears in `SHAPES` — `REST` stays "closed, neutral" because it also plays mid-utterance, between words. `useArticulation`'s `idleShape` option shows `SMILE_SHAPE` only while the player isn't playing; see [ui.md](ui.md)'s Player section.
+- The same file exports `SMILE_SHAPE`, a closed, wide-corners idle look. It is not a viseme and never appears in `SHAPES` — `REST` stays "closed, neutral" because it also plays mid-utterance, between words. `useArticulation`'s `idleShape` option shows `SMILE_SHAPE` only while the player isn't playing, eased in and out over `IDLE_BLEND_MS` (150 ms) by `useIdleWeight`; see [ui.md](ui.md)'s Player section.
+- No instant mouth change, anywhere: between sounds the crossfade meets at weight 0.5 on each boundary; into and out of idle `useIdleWeight` eases; every drawn part grows from zero or fades by opacity. `mouth.test.ts` samples whole words at 1 ms and fails on any step of 0.1 or more.
 
 | Parameter    | 0                                      | 1                                                                                    |
 | :----------- | :------------------------------------- | :----------------------------------------------------------------------------------- |
@@ -56,7 +57,7 @@ A drawn 2D mouth, parametric. One shape per sound — 26 phonemes plus `REST` �
 - The blend straddles each boundary rather than following it: half the movement happens in the outgoing block, half in the incoming one, so a posture is whole in the middle of its own block. Starting the blend at the boundary makes the mouth lag the timeline by half a transition.
 - `src/components/mouth-art.tsx` — draws it: cavity, tongue, teeth, lips with an outline, seam, cheek arcs. `parametric-mouth.tsx` wraps it in its own `<svg>`; its `viewBox` prop crops in for thumbnails.
 - Values were redrawn after the first speech-therapist review, against her chart, then corrected after her second review (29-09) against [articulemas.md](articulemas.md). Not yet re-reviewed by her.
-- `tongueOut` is drawn behind the teeth, so the gap between the rows sets how much shows: a thin line for `/t/`, a band for `/d/`. Past 0.6 the tongue comes out of the opening as one piece and drapes over the lower lip, under the upper lip (`/θ/`). The band between the teeth is capped in thickness and rests on the lower teeth; uncapped, a blend from `/θ/` into an open vowel filled the mouth with tongue.
+- `tongueOut` is drawn behind the teeth, so the gap between the rows sets how much shows: a thin line for `/t/`, a band for `/d/`. Past 0.6 the tongue comes out of the opening as one piece and drapes over the lower lip, under the upper lip (`/θ/`); it grows from nothing at 0.6, so it slides out instead of appearing. The band between the teeth is capped in thickness and rests on the lower teeth; uncapped, a blend from `/θ/` into an open vowel filled the mouth with tongue.
 - Cheek arcs bend toward the mouth. Bent away they read as smile lines.
 - Below `open` 0.15 the opening narrows toward the centre, so nearly closed lips part in the middle first (`/b/`).
 - Rounded, narrow shapes pucker: the opening shrinks toward a circle as `round` nears 1 and `width` nears 0 (`/u/`).

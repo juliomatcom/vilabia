@@ -7,6 +7,7 @@ import {
   SHAPE_KEYS,
   SHAPE_RANGE,
   blend,
+  easeWeight,
   exaggerate,
   shapeAt,
   soundAt,
@@ -114,6 +115,33 @@ describe('shapeAt', () => {
   it('names the sound being held', () => {
     expect(soundAt(timeline, (bilabial!.startMs + bilabial!.endMs) / 2)).toBe('p');
     expect(soundAt(timeline, 0)).toBe('REST');
+  });
+});
+
+describe('continuity', () => {
+  const words = ['pala', 'cazo', 'zumo', 'bota', 'llueve', 'perro', 'mano'];
+  const largestStep = (text: string, speed: number): number => {
+    const steps = toTimeline(toVisemes(toPhonemes(text)), { speed });
+    const endMs = steps[steps.length - 1]!.endMs;
+    const frames = Array.from({ length: Math.ceil(endMs) + 1 }, (_, ms) => shapeAt(steps, ms));
+    return frames
+      .slice(1)
+      .flatMap((frame, i) => SHAPE_KEYS.map((key) => Math.abs(frame[key] - frames[i]![key])))
+      .reduce((max, step) => Math.max(max, step), 0);
+  };
+
+  it.each(words)('never jumps within "%s", even at double speed', (text) => {
+    expect(largestStep(text, 1)).toBeLessThan(0.1);
+    expect(largestStep(text, 2)).toBeLessThan(0.1);
+  });
+});
+
+describe('easeWeight', () => {
+  it('starts where it was, ends on target, and moves in between', () => {
+    expect(easeWeight(1, 0, 0)).toBe(1);
+    expect(easeWeight(1, 0, 75, 150)).toBeCloseTo(0.5);
+    expect(easeWeight(1, 0, 400, 150)).toBe(0);
+    expect(easeWeight(0.3, 1, 0, 150)).toBe(0.3);
   });
 });
 

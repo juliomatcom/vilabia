@@ -48,6 +48,15 @@ describe('toGeometry', () => {
     expect(toGeometry(SHAPES.t).tongueOut).toBeDefined();
   });
 
+  it('slides the tongue out past the lips from nothing, not in one frame', () => {
+    const tipWidth = (tongueOut: number) =>
+      100 -
+      Number(toGeometry({ ...SHAPES.θ, tongueOut }).tongueTip?.match(/^M ([\d.]+)/)?.[1] ?? 100);
+    expect(toGeometry({ ...SHAPES.θ, tongueOut: 0.6 }).tongueTip).toBeUndefined();
+    expect(tipWidth(0.601)).toBeLessThan(1.5);
+    expect(tipWidth(0.7)).toBeLessThan(tipWidth(0.85));
+  });
+
   it('bends the cheek arcs toward the mouth', () => {
     const [left] = toGeometry(SHAPES.p).cheeks!.d.split(' M');
     const [, startX, controlX] = left!.match(/M ([\d.]+) [\d.]+ Q ([\d.]+)/) ?? [];

@@ -38,7 +38,7 @@ const JSON_LD = {
 const CONFUSABLE: readonly { readonly pair: string; readonly note: string }[] = [
   {
     pair: 'p · b · m',
-    note: '«pala», «bala» y «mala» casi no se distinguen: las tres cierran los labios. La /p/ aprieta y retiene aire, la /b/ los junta con más volumen y la /m/ los junta relajados mientras el aire sale por la nariz. Son diferencias finas; el contexto hace el resto.',
+    note: '«pala», «bala» y «mala» se parecen mucho: los labios se juntan en las tres. La /p/ los aprieta y retiene aire, la /b/ deja un pequeño hueco por donde pasa el aire y la /m/ los junta relajados mientras el aire sale por la nariz. Son diferencias finas; el contexto hace el resto.',
   },
   {
     pair: 'r · rr',

@@ -30,11 +30,15 @@ export type MouthGeometry = {
   readonly upperTeeth?: Band;
   readonly lowerTeeth?: Band;
   readonly tongueLow?: Ellipse;
-  readonly tongueUp?: string;
+  /** The raised tongue seen from below, and the frenulum and folds on its underside. */
+  readonly tongueUp?: { readonly d: string; readonly frenulum: string };
   /** How far the raised tip travels while it trills, in drawing units. */
   readonly trill: number;
   readonly tongueBack?: Ellipse & { readonly groove: string };
+  /** The tongue between the teeth, drawn behind them so only the gap shows it. */
   readonly tongueOut?: Ellipse;
+  /** The tongue out of the mouth and over the lower lip, as one path. */
+  readonly tongueTip?: string;
   readonly cheeks?: Mark;
   readonly creases?: Mark;
   readonly nasal?: Mark;
@@ -69,9 +73,12 @@ const frameOf = (shape: MouthShape): Frame => {
   const halfWidth = 20 + 32 * shape.width + 2 * shape.puff;
   const height = shape.open * 44;
   const fuller = 1 + 0.2 * shape.round;
+  const flatHalf = halfWidth * (1 - 0.22 * shape.round) - 2.5;
+  const pucker = shape.round ** 4 * (1 - shape.width);
+  const parting = lerp(0.3, 1, Math.min(1, shape.open / 0.15));
   return {
     halfWidth,
-    innerHalf: Math.max(4, halfWidth * (1 - 0.22 * shape.round) - 2.5),
+    innerHalf: Math.max(4, lerp(flatHalf, Math.min(flatHalf, height * 0.6), pucker) * parting),
     cornerY: CY - 6 * shape.cornerLift,
     top: CY - height * 0.45,
     bottom: CY + height * 0.55,
@@ -167,10 +174,18 @@ export const toGeometry = (shape: MouthShape): MouthGeometry => {
   const height = bottom - top;
   const upperHeight = shape.upperTeeth * Math.min(height * 0.6 + 3, 12);
   const lowerHeight = shape.lowerTeeth * Math.min(height * 0.5 + 3, 9);
-  const contact = Math.max(0, 1 - shape.open / 0.08);
-  const tipY = lerp(bottom, top + upperHeight + 1, shape.tongueUp);
-  const tongueBase = innerHalf * (0.55 + 0.35 * shape.tongueUp);
-  const tongueTip = innerHalf * 0.22;
+  const contact = Math.max(0, 1 - shape.open / 0.12);
+  const tipY = lerp(bottom, top + upperHeight * 0.6, shape.tongueUp);
+  const tongueBase = innerHalf * (0.7 + 0.5 * shape.tongueUp);
+  const raisedTip = innerHalf * (0.25 + 0.55 * shape.tongueUp);
+  const tongueAt = (share: number) => lerp(bottom, tipY, share);
+  const gapTop = top + upperHeight;
+  const gapBottom = bottom - lowerHeight;
+  const tipOut = Math.max(0, (shape.tongueOut - 0.6) / 0.4);
+  const bandRy = Math.min(Math.max(1, gapBottom - gapTop) / 2 + 2, 4.5);
+  const tipReach = 1 - (1 - tipOut) ** 2;
+  const tipHalf = innerHalf * 0.85 * tipReach;
+  const tipLow = lerp(gapTop, bottom + frame.lowerThickness * 0.65, tipReach);
   const inside = height > 2;
   const band = (gaps: readonly number[], y: number, bandHeight: number): Band => ({
     x: CX - innerHalf,
@@ -210,14 +225,18 @@ export const toGeometry = (shape: MouthShape): MouthGeometry => {
       rx: innerHalf * 0.7 * Math.sqrt(shape.tongueLow),
       ry: height * 0.35 * shape.tongueLow,
     })),
-    tongueUp: when(shape.tongueUp > 0.02 && inside, () =>
-      [
+    tongueUp: when(shape.tongueUp > 0.02 && inside, () => ({
+      d: [
         path`M ${CX - tongueBase} ${bottom + 2}`,
-        path`C ${CX - tongueBase * 0.7} ${lerp(bottom, tipY, 0.6)} ${CX - tongueTip * 1.4} ${tipY} ${CX} ${tipY}`,
-        path`C ${CX + tongueTip * 1.4} ${tipY} ${CX + tongueBase * 0.7} ${lerp(bottom, tipY, 0.6)} ${CX + tongueBase} ${bottom + 2}`,
+        path`C ${CX - tongueBase * 0.9} ${tongueAt(0.7)} ${CX - raisedTip * 1.3} ${tipY} ${CX} ${tipY}`,
+        path`C ${CX + raisedTip * 1.3} ${tipY} ${CX + tongueBase * 0.9} ${tongueAt(0.7)} ${CX + tongueBase} ${bottom + 2}`,
         'Z',
       ].join(' '),
-    ),
+      frenulum: [
+        path`M ${CX} ${bottom + 2} L ${CX} ${tongueAt(0.55)}`,
+        path`M ${CX - raisedTip * 0.9} ${tongueAt(0.3)} L ${CX} ${tongueAt(0.6)} L ${CX + raisedTip * 0.9} ${tongueAt(0.3)}`,
+      ].join(' '),
+    })),
     trill: 2.5 * shape.trill,
     tongueBack: when(shape.tongueBack > 0.02 && inside, () => ({
       ...back,
@@ -225,14 +244,22 @@ export const toGeometry = (shape: MouthShape): MouthGeometry => {
     })),
     tongueOut: when(shape.tongueOut > 0.02 && height > 1, () => ({
       cx: CX,
-      cy: (top + bottom) / 2 + height * 0.08,
-      rx: innerHalf * 0.55 * (0.4 + 0.6 * shape.tongueOut),
-      ry: Math.max(1.5, height * 0.32) * shape.tongueOut,
+      cy: Math.max((gapTop + gapBottom) / 2, gapBottom + 2 - bandRy),
+      rx: innerHalf * (0.5 + 0.6 * shape.tongueOut),
+      ry: bandRy * Math.min(1, shape.tongueOut * 2),
     })),
+    tongueTip: when(tipOut > 0 && height > 1, () =>
+      [
+        path`M ${CX - tipHalf} ${gapTop}`,
+        path`C ${CX - tipHalf} ${lerp(gapTop, tipLow, 0.85)} ${CX - tipHalf * 0.55} ${tipLow} ${CX} ${tipLow}`,
+        path`C ${CX + tipHalf * 0.55} ${tipLow} ${CX + tipHalf} ${lerp(gapTop, tipLow, 0.85)} ${CX + tipHalf} ${gapTop}`,
+        'Z',
+      ].join(' '),
+    ),
     cheeks: mark(shape.puff * 0.8, () =>
       [-1, 1]
         .flatMap((side) => [0, 5].map((step) => ({ side, x: CX + side * (halfWidth + 7 + step) })))
-        .map(({ side, x }) => path`M ${x} ${CY - 10} Q ${x + side * 5} ${CY} ${x} ${CY + 10}`)
+        .map(({ side, x }) => path`M ${x} ${CY - 10} Q ${x - side * 5} ${CY} ${x} ${CY + 10}`)
         .join(' '),
     ),
     creases: mark(shape.creases, () =>

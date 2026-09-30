@@ -10,8 +10,9 @@ import {
 } from '@/lib/application/articulation';
 import { langFor, MOUTH_LEAD_MS } from '@/lib/application/speech';
 import { DISTINCION, type Dialect } from '@/lib/domain/g2p';
-import { SHAPES, type MouthShape, type ShapeTable, type Sound } from '@/lib/domain/mouth';
+import { SHAPES, blend, type MouthShape, type ShapeTable, type Sound } from '@/lib/domain/mouth';
 import type { Viseme } from '@/lib/domain/viseme';
+import { useIdleWeight } from './idle-weight';
 import { usePlayback, type Playback } from './playback';
 import { useVoice, type Voice, type VoiceOptions } from './voice';
 
@@ -137,7 +138,11 @@ export const useArticulation = (
   const playing = playback.playing;
   const position = Math.min(playback.elapsedMs, totalMs);
   const frame = frameAt(clip, position, { crossfadeMs, speed, exaggeration, shapes });
-  const shape = !playing && idleShape !== undefined ? idleShape : frame.shape;
+  const idleWeight = useIdleWeight(!playing && idleShape !== undefined);
+  const shape =
+    idleShape === undefined || idleWeight === 0
+      ? frame.shape
+      : blend(frame.shape, idleShape, idleWeight);
 
   return {
     ...clip,

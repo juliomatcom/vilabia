@@ -14,6 +14,7 @@ Vilabia is a Spanish lipreading trainer: a set of games over one viseme pipeline
 | [avatar.md](avatar.md)             | How is the face rendered, what drives the mouth, how does it join a face, what can go wrong?          |
 | [voice.md](voice.md)               | How does the avatar speak, how does the voice stay on the lips, what breaks it?                       |
 | [visemes.md](visemes.md)           | What are the viseme codes, which phonemes map to each, what does the mapping lose?                    |
+| [articulemas.md](articulemas.md)   | What does each Spanish sound look like on a real mouth (speech therapist's reference photos)?         |
 | [timing.md](timing.md)             | How do viseme codes become a timed clip, what are the durations, what does speed change?              |
 | [g2p.md](g2p.md)                   | Why convert spelling to sound first, which Spanish rules apply, what is dialect-configurable?         |
 | [glossary.md](glossary.md)         | What does this domain term mean?                                                                      |

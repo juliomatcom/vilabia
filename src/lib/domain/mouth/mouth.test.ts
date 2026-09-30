@@ -7,6 +7,7 @@ import {
   SHAPE_KEYS,
   SHAPE_RANGE,
   blend,
+  easeWeight,
   exaggerate,
   shapeAt,
   soundAt,
@@ -29,12 +30,15 @@ describe('the shape table', () => {
     );
   });
 
-  it('closes the lips for every bilabial and opens them widest for /a/', () => {
-    ['p', 'b', 'm'].forEach((sound) => expect(SHAPES[sound as 'p'].open).toBe(0));
+  it('closes the lips for /p/ /m/, leaves /b/ a small hole, and opens widest for /a/', () => {
+    ['p', 'm'].forEach((sound) => expect(SHAPES[sound as 'p'].open).toBe(0));
+    expect(SHAPES.b.open).toBeGreaterThan(0);
+    expect(SHAPES.b.open).toBeLessThan(0.15);
     PHONEMES.forEach((sound) => expect(SHAPES.a.open).toBeGreaterThanOrEqual(SHAPES[sound].open));
   });
 
-  it('tells /p/ /b/ /m/ apart: /p/ puffs the cheeks, /b/ has the fullest lips', () => {
+  it('tells /p/ /b/ /m/ apart: /p/ puffs the cheeks, /b/ lets air through the fullest lips', () => {
+    expect(SHAPES.b.airflow).toBeGreaterThan(0.5);
     expect(SHAPES.p.puff).toBeGreaterThan(0.5);
     expect(SHAPES.b.puff + SHAPES.m.puff).toBe(0);
     expect(SHAPES.b.upperLip).toBeGreaterThan(SHAPES.m.upperLip);
@@ -55,11 +59,18 @@ describe('the shape table', () => {
     expect(SHAPES.f.upperTeeth).toBe(1);
   });
 
-  it('shows the tongue between the teeth only for /θ/, and raised for /l/', () => {
-    PHONEMES.filter((sound) => sound !== 'θ').forEach((sound) =>
+  it('shows the tongue between the teeth only for /t/ /d/ /θ/, furthest out for /θ/', () => {
+    PHONEMES.filter((sound) => !['t', 'd', 'θ'].includes(sound)).forEach((sound) =>
       expect(SHAPES[sound].tongueOut).toBe(0),
     );
+    expect(SHAPES.t.tongueOut).toBeLessThan(SHAPES.d.tongueOut);
+    expect(SHAPES.d.tongueOut).toBeLessThan(SHAPES.θ.tongueOut);
+  });
+
+  it('raises the tongue for /l/ and /n/, with /n/ the wider', () => {
     expect(SHAPES.l.tongueUp).toBe(1);
+    expect(SHAPES.n.tongueUp).toBe(1);
+    expect(SHAPES.n.width).toBeGreaterThan(SHAPES.l.width);
   });
 
   it('shows both rows of teeth for /s/ and none for the rounded vowels', () => {
@@ -104,6 +115,33 @@ describe('shapeAt', () => {
   it('names the sound being held', () => {
     expect(soundAt(timeline, (bilabial!.startMs + bilabial!.endMs) / 2)).toBe('p');
     expect(soundAt(timeline, 0)).toBe('REST');
+  });
+});
+
+describe('continuity', () => {
+  const words = ['pala', 'cazo', 'zumo', 'bota', 'llueve', 'perro', 'mano'];
+  const largestStep = (text: string, speed: number): number => {
+    const steps = toTimeline(toVisemes(toPhonemes(text)), { speed });
+    const endMs = steps[steps.length - 1]!.endMs;
+    const frames = Array.from({ length: Math.ceil(endMs) + 1 }, (_, ms) => shapeAt(steps, ms));
+    return frames
+      .slice(1)
+      .flatMap((frame, i) => SHAPE_KEYS.map((key) => Math.abs(frame[key] - frames[i]![key])))
+      .reduce((max, step) => Math.max(max, step), 0);
+  };
+
+  it.each(words)('never jumps within "%s", even at double speed', (text) => {
+    expect(largestStep(text, 1)).toBeLessThan(0.1);
+    expect(largestStep(text, 2)).toBeLessThan(0.1);
+  });
+});
+
+describe('easeWeight', () => {
+  it('starts where it was, ends on target, and moves in between', () => {
+    expect(easeWeight(1, 0, 0)).toBe(1);
+    expect(easeWeight(1, 0, 75, 150)).toBeCloseTo(0.5);
+    expect(easeWeight(1, 0, 400, 150)).toBe(0);
+    expect(easeWeight(0.3, 1, 0, 150)).toBe(0.3);
   });
 });
 

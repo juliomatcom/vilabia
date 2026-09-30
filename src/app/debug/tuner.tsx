@@ -105,7 +105,9 @@ const TunerPanel = ({
         <div className="flex flex-col gap-2">
           {SHAPE_KEYS.map((key) => (
             <label key={key} className="flex items-center gap-3 text-xs">
-              <span className="w-48 shrink-0">{LABELS[key]}</span>
+              <span className="w-64 shrink-0">
+                {LABELS[key]} <span className="font-mono opacity-60">({key})</span>
+              </span>
               <input
                 aria-label={LABELS[key]}
                 type="range"

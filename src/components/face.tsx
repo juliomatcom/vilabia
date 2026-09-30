@@ -152,6 +152,7 @@ export const Face = ({
   speaking = false,
   label,
   className,
+  airOpacity,
 }: {
   shape: MouthShape;
   /** Idle liveliness: blink and pointer-follow gaze. Only an active game turns it on. */
@@ -159,6 +160,7 @@ export const Face = ({
   speaking?: boolean;
   label?: string;
   className?: string;
+  airOpacity?: number;
 }) => {
   const id = useId();
   const svgRef = useRef<SVGSVGElement>(null);
@@ -355,7 +357,7 @@ export const Face = ({
       <g
         transform={`translate(${MOUTH_X - 100 * MOUTH_SCALE} ${MOUTH_Y + (jaw * 20 - 70) * MOUTH_SCALE}) scale(${MOUTH_SCALE})`}
       >
-        <MouthArt shape={shape} />
+        <MouthArt shape={shape} airOpacity={airOpacity} />
       </g>
     </svg>
   );

@@ -48,6 +48,7 @@ A drawn 2D mouth, parametric. One shape per sound — 26 phonemes plus `REST` �
 | `airflow`    | —                                      | Air lines below the lips (`/f/` `/s/` `/r/` `/b/` `/tʃ/` `/θ/`)                      |
 
 - `creases`, `nasal` and `airflow` copy the chart's annotations, not anatomy: drawn marks, faded in by their value. `nasal` sits where the face's nostrils are, so it reads as air from the nose on the face and above the lips on the bare mouth.
+- Games fade the air marks (`nasal`, `airflow`) to 0.35 through `Face`'s `airOpacity`: at full strength they give the answer away. `/debug` and `FORMAS DE LA BOCA` keep them at full strength, as reference.
 - `trill` is the one moving part: an SVG `animateTransform` on the raised tongue, so it vibrates without React re-rendering.
 
 - `src/lib/presentation/mouth/geometry.ts` — parameters to SVG paths, written with a `path` template tag that formats the numbers. Overlays (seam, cheeks, creases, air) are one `Mark` type: a path and an opacity. The opening is its own shape, independent of the lips' outline: two cubic edges that run from a lens (spread sounds) to an ellipse (rounded ones). Teeth are bands with tooth gaps, clipped to the opening; the four tongue parameters each draw their own shape and grow with their value, so a tongue moves in and out instead of popping. Pure, no React.

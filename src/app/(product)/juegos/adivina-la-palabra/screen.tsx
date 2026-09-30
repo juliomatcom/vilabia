@@ -24,6 +24,7 @@ const ANSWER_ADVANCE_MS = 1400;
 // on each one is pure friction. First round still waits for a click ("escucha a la logopeda").
 const AUTOPLAY_DELAY_MS = 1000;
 const NATURAL_SPEED = 1;
+const GAME_AIR_OPACITY = 0.35;
 
 const cardStateFor = (game: GameState, word: string): CardState => {
   if (game.phase === 'playing') return 'idle';
@@ -125,6 +126,7 @@ export const AdivinaScreen = () => {
             <div className="overflow-hidden rounded-4xl border border-edge bg-[radial-gradient(125%_125%_at_50%_16%,var(--color-stage),var(--color-stage-edge))] px-6 pt-6 shadow-md">
               <Face
                 shape={articulation.shape}
+                airOpacity={GAME_AIR_OPACITY}
                 alive
                 speaking={playing}
                 label={articulation.label}

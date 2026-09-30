@@ -11,7 +11,15 @@ const TONGUE_TIP = '#e0928c';
 const TONGUE_EDGE = '#a96a63';
 const TEETH_GAP = '#cfc8bd';
 
-const Stroke = ({ mark, width = 1.2 }: { mark: Mark | undefined; width?: number }) =>
+const Stroke = ({
+  mark,
+  width = 1.2,
+  fade = 1,
+}: {
+  mark: Mark | undefined;
+  width?: number;
+  fade?: number;
+}) =>
   mark === undefined ? null : (
     <path
       d={mark.d}
@@ -19,11 +27,18 @@ const Stroke = ({ mark, width = 1.2 }: { mark: Mark | undefined; width?: number 
       stroke={OUTLINE}
       strokeWidth={width}
       strokeLinecap="round"
-      opacity={mark.opacity}
+      opacity={mark.opacity * fade}
     />
   );
 
-export const MouthArt = ({ shape }: { shape: MouthShape }) => {
+export const MouthArt = ({
+  shape,
+  airOpacity = 1,
+}: {
+  shape: MouthShape;
+  /** Scales the air marks (mouth and nose); games lower it so the marks hint rather than give the answer. */
+  airOpacity?: number;
+}) => {
   const geometry = toGeometry(shape);
   const clipId = useId();
   const { upperTeeth, lowerTeeth, tongueBack, tongueUp, trill } = geometry;
@@ -103,8 +118,8 @@ export const MouthArt = ({ shape }: { shape: MouthShape }) => {
       <Stroke mark={geometry.seam} width={geometry.seam?.weight} />
       <Stroke mark={geometry.creases} width={0.9} />
       <Stroke mark={geometry.cheeks} width={1.4} />
-      <Stroke mark={geometry.nasal} width={1} />
-      <Stroke mark={geometry.airflow} width={1} />
+      <Stroke mark={geometry.nasal} width={1} fade={airOpacity} />
+      <Stroke mark={geometry.airflow} width={1} fade={airOpacity} />
     </g>
   );
 };

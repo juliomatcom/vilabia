@@ -6,6 +6,9 @@ import { toGeometry, type Mark } from '@/lib/presentation/mouth';
 
 const OUTLINE = '#7a3532';
 const TONGUE = '#c9706d';
+const TONGUE_UNDER = '#b75a5a';
+const TONGUE_TIP = '#e0928c';
+const TONGUE_EDGE = '#a96a63';
 const TEETH_GAP = '#cfc8bd';
 
 const Stroke = ({ mark, width = 1.2 }: { mark: Mark | undefined; width?: number }) =>
@@ -44,7 +47,16 @@ export const MouthArt = ({ shape }: { shape: MouthShape }) => {
         )}
         {geometry.tongueLow && <ellipse {...geometry.tongueLow} fill={TONGUE} />}
         {tongueUp && (
-          <path d={tongueUp} fill={TONGUE}>
+          <g>
+            <path d={tongueUp.d} fill={TONGUE_UNDER} />
+            <path
+              d={tongueUp.frenulum}
+              fill="none"
+              stroke="#8e3f40"
+              strokeWidth={1}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
             {trill > 0.1 && (
               <animateTransform
                 attributeName="transform"
@@ -54,8 +66,9 @@ export const MouthArt = ({ shape }: { shape: MouthShape }) => {
                 repeatCount="indefinite"
               />
             )}
-          </path>
+          </g>
         )}
+        {geometry.tongueOut && <ellipse {...geometry.tongueOut} fill={TONGUE_TIP} />}
         {upperTeeth && (
           <>
             <rect {...upperTeeth} fill="#f7f6f3" />
@@ -68,9 +81,6 @@ export const MouthArt = ({ shape }: { shape: MouthShape }) => {
             <path d={lowerTeeth.gaps} stroke={TEETH_GAP} strokeWidth={0.8} />
           </>
         )}
-        {geometry.tongueOut && (
-          <ellipse {...geometry.tongueOut} fill={TONGUE} stroke="#a96a63" strokeWidth={1} />
-        )}
       </g>
 
       <path
@@ -80,6 +90,9 @@ export const MouthArt = ({ shape }: { shape: MouthShape }) => {
         strokeWidth={1.1}
         strokeLinejoin="round"
       />
+      {geometry.tongueTip && (
+        <path d={geometry.tongueTip} fill={TONGUE_TIP} stroke={TONGUE_EDGE} strokeWidth={1} />
+      )}
       <path
         d={geometry.upperLip}
         fill="#b25c58"

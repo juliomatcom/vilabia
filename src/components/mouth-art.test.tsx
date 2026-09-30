@@ -1,39 +1,31 @@
 import { render } from '@testing-library/react';
-import { SHAPES } from '@/lib/domain/mouth';
-import { toGeometry } from '@/lib/presentation/mouth';
+import { SHAPES, type MouthShape } from '@/lib/domain/mouth';
+import { toGeometry, type Mark } from '@/lib/presentation/mouth';
 import { MouthArt } from './mouth-art';
 
-const opacityOf = (container: HTMLElement, d: string): number =>
-  Number(container.querySelector(`path[d="${d}"]`)?.getAttribute('opacity'));
+const drawnOpacity = (shape: MouthShape, mark: Mark, airOpacity?: number): number =>
+  Number(
+    render(
+      <svg>
+        <MouthArt shape={shape} airOpacity={airOpacity} />
+      </svg>,
+    )
+      .container.querySelector(`path[d="${mark.d}"]`)
+      ?.getAttribute('opacity'),
+  );
 
 describe('MouthArt', () => {
-  const { airflow, nasal, creases } = {
-    ...toGeometry(SHAPES.f),
-    nasal: toGeometry(SHAPES.m).nasal,
-    creases: toGeometry(SHAPES.p).creases,
-  };
+  const airflow = toGeometry(SHAPES.f).airflow!;
+  const nasal = toGeometry(SHAPES.m).nasal!;
+  const creases = toGeometry(SHAPES.p).creases!;
 
   it('draws the air marks at full strength by default', () => {
-    const { container } = render(
-      <svg>
-        <MouthArt shape={SHAPES.f} />
-      </svg>,
-    );
-    expect(opacityOf(container, airflow!.d)).toBe(airflow!.opacity);
+    expect(drawnOpacity(SHAPES.f, airflow)).toBe(airflow.opacity);
   });
 
   it('fades only the air marks, mouth and nose, by airOpacity', () => {
-    const faded = (shape: typeof SHAPES.f, d: string) =>
-      opacityOf(
-        render(
-          <svg>
-            <MouthArt shape={shape} airOpacity={0.35} />
-          </svg>,
-        ).container,
-        d,
-      );
-    expect(faded(SHAPES.f, airflow!.d)).toBeCloseTo(airflow!.opacity * 0.35);
-    expect(faded(SHAPES.m, nasal!.d)).toBeCloseTo(nasal!.opacity * 0.35);
-    expect(faded(SHAPES.p, creases!.d)).toBe(creases!.opacity);
+    expect(drawnOpacity(SHAPES.f, airflow, 0.35)).toBeCloseTo(airflow.opacity * 0.35);
+    expect(drawnOpacity(SHAPES.m, nasal, 0.35)).toBeCloseTo(nasal.opacity * 0.35);
+    expect(drawnOpacity(SHAPES.p, creases, 0.35)).toBe(creases.opacity);
   });
 });

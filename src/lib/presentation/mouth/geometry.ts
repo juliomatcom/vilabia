@@ -177,7 +177,7 @@ export const toGeometry = (shape: MouthShape): MouthGeometry => {
   const contact = Math.max(0, 1 - shape.open / 0.12);
   const tipY = lerp(bottom, top + upperHeight * 0.6, shape.tongueUp);
   const tongueBase = innerHalf * (0.7 + 0.5 * shape.tongueUp);
-  const tongueTip = innerHalf * (0.25 + 0.55 * shape.tongueUp);
+  const raisedTip = innerHalf * (0.25 + 0.55 * shape.tongueUp);
   const tongueAt = (share: number) => lerp(bottom, tipY, share);
   const gapTop = top + upperHeight;
   const gapBottom = bottom - lowerHeight;
@@ -228,13 +228,13 @@ export const toGeometry = (shape: MouthShape): MouthGeometry => {
     tongueUp: when(shape.tongueUp > 0.02 && inside, () => ({
       d: [
         path`M ${CX - tongueBase} ${bottom + 2}`,
-        path`C ${CX - tongueBase * 0.9} ${tongueAt(0.7)} ${CX - tongueTip * 1.3} ${tipY} ${CX} ${tipY}`,
-        path`C ${CX + tongueTip * 1.3} ${tipY} ${CX + tongueBase * 0.9} ${tongueAt(0.7)} ${CX + tongueBase} ${bottom + 2}`,
+        path`C ${CX - tongueBase * 0.9} ${tongueAt(0.7)} ${CX - raisedTip * 1.3} ${tipY} ${CX} ${tipY}`,
+        path`C ${CX + raisedTip * 1.3} ${tipY} ${CX + tongueBase * 0.9} ${tongueAt(0.7)} ${CX + tongueBase} ${bottom + 2}`,
         'Z',
       ].join(' '),
       frenulum: [
         path`M ${CX} ${bottom + 2} L ${CX} ${tongueAt(0.55)}`,
-        path`M ${CX - tongueTip * 0.9} ${tongueAt(0.3)} L ${CX} ${tongueAt(0.6)} L ${CX + tongueTip * 0.9} ${tongueAt(0.3)}`,
+        path`M ${CX - raisedTip * 0.9} ${tongueAt(0.3)} L ${CX} ${tongueAt(0.6)} L ${CX + raisedTip * 0.9} ${tongueAt(0.3)}`,
       ].join(' '),
     })),
     trill: 2.5 * shape.trill,

@@ -22,8 +22,8 @@ jobs:
     if: github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
-      # Pinned to a reviewed commit: this job holds OPENAI_API_KEY and pull-requests write.
-      - uses: juliomatcom/gtp-reviewer@54028259114b3d4c727fc16048ff0857f4a25727
+      # Pinned to a release: this job holds OPENAI_API_KEY and pull-requests write.
+      - uses: juliomatcom/gtp-reviewer@v0.2.0
         with:
           openai-api-key: ${{ secrets.OPENAI_API_KEY }}
           model: gpt-6-luna

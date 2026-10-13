@@ -65,7 +65,10 @@
 ### Word bank
 
 - `src/lib/domain/words/words.json` — the spelling list, plain JSON so it can be edited without touching TypeScript, alphabetical because grouping is derived and the file order carries no meaning. `src/lib/domain/words/index.ts` re-exports it as `WORDS`, adds `sequenceOf(word)` (peninsular, distinción), and exports `BANK` — every word paired with its viseme sequence, computed once at module load. `drawRound` takes `BANK`, never the raw strings: re-running G2P over the bank on every draw costs ~15ms, precomputing costs that once.
-- ~2100 words. Large enough that a level rarely repeats a set, and dense enough that ~1000 of them have three or more look-alikes at viseme distance ≤ 1 — the supply the top levels draw on. 414 words have at least one exact homophene.
+- ~2080 words. Large enough that a level rarely repeats a set, and dense enough that ~1000 of them have three or more look-alikes at viseme distance ≤ 1 — the supply the top levels draw on. 414 words have at least one exact homophene.
+- Minimal pairs (distinción, one phoneme swapped, same length): 1,380 pairs over 749 words; 224 are homophene pairs. 163 words sit in a frame with four distinct visemes in the swapped slot (`_ala`: `bala cala gala mala pala sala tala`) — the visible-contrast paradigms.
+- No two words sound the same under distinción (`words.test.ts`). `ala`/`hala`, `hola`/`ola`, `valla`/`vaya`, `carne`/`carné` were such pairs: the voice says both identically, so no card is the answer. Under seseo `casa`/`caza`, `tasa`/`taza` and seven more pairs collide; the game plays distinción only.
+- Foreign spellings the Spanish g2p mis-articulates (`short`, `surf`, `hockey`) stay out. Candidates left for the native reviewer: conjugated or rare forms (`besa`, `pesa`, `mima`, `rala`, `romo`, `riza`).
 - High levels skew short by construction, not by rule: near-homophenous quadruples exist mostly among 3–5 viseme words. Growing the bank raises the top levels' ceiling; adding long words does not.
 - Cards are text only. No illustrations — decided, not deferred work blocking the bank.
 - Nothing but phonetics constrains the vocabulary, so the bank grows as far as the viseme groups allow. Words need only be Spanish and known to the learner.

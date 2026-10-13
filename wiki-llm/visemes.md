@@ -56,6 +56,7 @@ Fourteen codes. Peninsular Spanish. Reviewed by a native speaker, and checked ag
 
 - /k/ /ɡ/ /x/ produce no lip activity of their own. The mouth takes the shape of the adjacent vowel.
 - The absence of movement is the cue. Prohibit inventing a lip gesture for velars in any renderer — a fake movement destroys the only real signal a lipreader has here.
+- Exception: the therapist's `/k/` photo is open and spread with both rows of teeth, and `SHAPES.k` follows it (06-10). Her photos outrank this rule.
 - Strongest candidate for a context variant, since `VELAR` has no shape of its own. See Open below.
 
 ## Rounding is the vowel cue, not aperture

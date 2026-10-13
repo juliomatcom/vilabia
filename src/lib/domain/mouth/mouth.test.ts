@@ -67,10 +67,20 @@ describe('the shape table', () => {
     expect(SHAPES.d.tongueOut).toBeLessThan(SHAPES.θ.tongueOut);
   });
 
-  it('raises the tongue for /l/ and /n/, with /n/ the wider', () => {
-    expect(SHAPES.l.tongueUp).toBe(1);
-    expect(SHAPES.n.tongueUp).toBe(1);
+  it('raises the tongue for /l/ and /n/, with /n/ the wider and /rr/ the highest', () => {
+    expect(SHAPES.l.tongueUp).toBeGreaterThanOrEqual(0.8);
+    expect(SHAPES.l.tongueUp).toBeLessThan(SHAPES.n.tongueUp);
     expect(SHAPES.n.width).toBeGreaterThan(SHAPES.l.width);
+    expect(SHAPES.r.tongueUp).toBe(1);
+    expect(SHAPES.r.tongueUp).toBeGreaterThan(SHAPES.ɾ.tongueUp);
+  });
+
+  it('draws /s/ with thinner lips than /i/, and /i/ the widest smile', () => {
+    expect(SHAPES.s.upperLip).toBeLessThan(0.4);
+    expect(SHAPES.s.lowerLip).toBeLessThan(0.4);
+    PHONEMES.filter((sound) => sound !== 'i' && sound !== 'j').forEach((sound) =>
+      expect(SHAPES.i.width).toBeGreaterThan(SHAPES[sound].width),
+    );
   });
 
   it('shows both rows of teeth for /s/ and none for the rounded vowels', () => {

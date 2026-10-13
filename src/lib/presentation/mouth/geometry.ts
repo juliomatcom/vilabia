@@ -175,14 +175,14 @@ export const toGeometry = (shape: MouthShape): MouthGeometry => {
   const upperHeight = shape.upperTeeth * Math.min(height * 0.6 + 3, 12);
   const lowerHeight = shape.lowerTeeth * Math.min(height * 0.5 + 3, 9);
   const contact = Math.max(0, 1 - shape.open / 0.12);
-  const tipY = lerp(bottom, top + upperHeight * 0.6, shape.tongueUp);
-  const tongueBase = innerHalf * (0.7 + 0.5 * shape.tongueUp);
+  const tipY = lerp(bottom, top + upperHeight * 0.6, Math.min(1, shape.tongueUp / 0.8));
+  const tongueBase = innerHalf * Math.max(0.3, 2 * shape.tongueUp - 0.8);
   const raisedTip = innerHalf * (0.25 + 0.55 * shape.tongueUp);
   const tongueAt = (share: number) => lerp(bottom, tipY, share);
   const gapTop = top + upperHeight;
   const gapBottom = bottom - lowerHeight;
   const tipOut = Math.max(0, (shape.tongueOut - 0.6) / 0.4);
-  const bandRy = Math.min(Math.max(1, gapBottom - gapTop) / 2 + 2, 4.5);
+  const bandRy = Math.min(Math.max(1, gapBottom - gapTop) / 2 + 2, 6.5);
   const tipReach = 1 - (1 - tipOut) ** 2;
   const tipHalf = innerHalf * 0.85 * tipReach;
   const tipLow = lerp(gapTop, bottom + frame.lowerThickness * 0.65, tipReach);
@@ -245,7 +245,7 @@ export const toGeometry = (shape: MouthShape): MouthGeometry => {
     tongueOut: when(shape.tongueOut > 0.02 && height > 1, () => ({
       cx: CX,
       cy: Math.max((gapTop + gapBottom) / 2, gapBottom + 2 - bandRy),
-      rx: innerHalf * (0.5 + 0.6 * shape.tongueOut),
+      rx: innerHalf * (0.85 + 0.3 * shape.tongueOut),
       ry: bandRy * Math.min(1, shape.tongueOut * 2),
     })),
     tongueTip: when(tipOut > 0 && height > 1, () =>

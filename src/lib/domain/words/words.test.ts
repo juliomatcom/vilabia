@@ -1,4 +1,4 @@
-import { DISTINCION, toPhonemes } from '@/lib/domain/g2p';
+import { DISTINCION, toIpa, toPhonemes } from '@/lib/domain/g2p';
 import { WORDS, sequenceOf } from './index';
 
 describe('word bank', () => {
@@ -20,10 +20,7 @@ describe('word bank', () => {
 });
 
 describe('word bank sound', () => {
-  const soundOf = (word: string): string =>
-    toPhonemes(word, DISTINCION)
-      .flatMap((entry) => entry.syllables.flatMap((syllable) => syllable.phonemes))
-      .join('');
+  const soundOf = (word: string): string => toIpa(toPhonemes(word, DISTINCION));
 
   it('holds no two words that sound the same', () => {
     const bySound = WORDS.reduce<Record<string, readonly string[]>>(

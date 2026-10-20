@@ -8,10 +8,13 @@ import {
   createOrdena,
   isFull,
   isPlaced,
+  lengthSteps,
   nextOrdena,
   ORDENA_LEVELS,
+  wordCount,
   place,
   slotMarks,
+  startAt,
   tokenById,
   unplace,
   type OrdenaState,
@@ -26,6 +29,36 @@ const CORRECT_ADVANCE_MS = 2400;
 const CHIP_TINTS = ['bg-tile', 'bg-card-2', 'bg-card-3', 'bg-card-4'] as const;
 const CHIP =
   'inline-flex min-h-14 min-w-14 items-center justify-center rounded-2xl px-4 py-2 text-xl font-bold shadow-sm transition';
+
+const STEPS = lengthSteps();
+
+const LengthPicker = ({
+  words,
+  onSelect,
+}: {
+  readonly words: number;
+  readonly onSelect: (level: number) => void;
+}) => (
+  <nav aria-label="Elige cuántas palabras" className="flex flex-col items-center gap-2">
+    <span className="text-sm font-semibold text-ink-soft">Palabras por frase</span>
+    <div className="flex flex-wrap justify-center gap-2">
+      {STEPS.map((step) => (
+        <button
+          key={step.words}
+          type="button"
+          onClick={() => onSelect(step.level)}
+          aria-pressed={step.words === words}
+          aria-label={`Frases de ${step.words} palabras`}
+          className={`min-w-12 cursor-pointer rounded-full px-3 py-2 text-base font-bold shadow-sm transition ${
+            step.words === words ? 'bg-brand text-white' : 'bg-surface text-ink hover:bg-panel'
+          }`}
+        >
+          {step.words}
+        </button>
+      ))}
+    </div>
+  </nav>
+);
 
 const Feedback = ({ game }: { readonly game: OrdenaState }) => {
   if (game.phase === 'correct')
@@ -146,7 +179,7 @@ export const OrdenaScreen = () => {
       instruction="Mira la boca de la logopeda. Después toca las palabras en el orden en que las dijo."
       progress={`Nivel: ${game.level} de ${ORDENA_LEVELS}`}
       tip="Puedes volver a ver a la logopeda todas las veces que quieras: toca su cara."
-      credit={PHRASE_CREDITS.ordena}
+      credit={`${PHRASE_CREDITS.porSilaba}; ${PHRASE_CREDITS.ordena}`}
       settings={
         <SettingsPanel
           genero="mujer"
@@ -159,6 +192,13 @@ export const OrdenaScreen = () => {
         />
       }
     >
+      <div className="mb-6">
+        <LengthPicker
+          words={wordCount(game.sentence)}
+          onSelect={(level) => setGame((current) => startAt(current, level))}
+        />
+      </div>
+
       <RoundStage
         player={player}
         silencedLabel="Ahora mismo no hay voz para esta frase"

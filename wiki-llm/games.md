@@ -106,7 +106,7 @@ Three follow-ups to ¡Adivina la palabra! for the same learners, over sentences 
 
 ### Phrase data
 
-- `src/lib/domain/phrases/phrases.json` — tracked, editable without touching TypeScript. Keys: `credits`, `porSilaba` (21 groups of `syllables` + `sentences`, document order), `encuentraFrase.frases_1|frases_2` (`slide`, `target`, four `cards`, deck order), `ordena` (20 sentences).
+- `src/lib/domain/phrases/phrases.json` — tracked, editable without touching TypeScript. Keys: `credits`, `porSilaba` (21 groups of `syllables` + `sentences`, document order), `encuentraFrase.frases_1|frases_2` (`slide`, `target`, four `cards`, deck order), `ordena` (20 sentences; Ordena la frase also plays `porSilaba`'s).
 - Sources: `.local/frases/` (untracked) — Alberto Abarca's «Frases 1» and «Frases 2» slides (`encuentraFrase`, `ordena`); Cristina Vega and Goretti Rodríguez's «Frases por sílabas» (`porSilaba`). Text kept as authored, typos included (`Lola esta sola`, `rie`, `Pepé`).
 - `src/lib/domain/phrases/index.ts` — `SYLLABLE_GROUPS`, `FIND_SENTENCES` (both decks flattened, `frases_1` first, tagged with `deck`), `ORDER_SENTENCES`, `PHRASE_CREDITS`.
 - `phrases.test.ts` — no empty entry, no duplicate sentence within a card set, every `encuentraFrase` target among its four cards. `src/lib/application/games/frases/articulates.test.ts` — every sentence in every set articulates.
@@ -127,8 +127,10 @@ Three follow-ups to ¡Adivina la palabra! for the same learners, over sentences 
 
 ## Ordena la frase — recognition and memory
 
-- Source: `ordena`. One sentence per level, 20 levels, in deck order.
-- Words are split on spaces with punctuation stripped and the first word lowercased, so no capital letter gives the start away (`tokenize`); the solved sentence is then shown as authored. No `ordena` sentence has a capital past its first word.
+- Source: every authored sentence of three words or more from both documents — `porSilaba` (short, 3–7 words) and `ordena` (the slides, 6–11 words) — one per level, 123 levels (`ORDENA_SENTENCES` in `ordena.ts`).
+- Order: fewest words first, authored order within a length (`byLength`), so the game opens on `El abuelo bebe.` and ends on the slides. Reorders and filters only; never writes or edits a sentence. Two-word sentences (`Lola suma.`) are left out: their only wrong order is a swap.
+- A row of word-count pills (`3` … `11`) above the stage jumps to the first sentence of that length (`lengthSteps`, `startAt`); the pill of the current sentence's length is pressed.
+- Words are split on spaces, punctuation stripped, every word lowercased (`tokenize`) — a capital singles a chip out, whether the first word or a name (`Lola`). The solved sentence is then shown as authored.
 - The chips are shown in an order that never equals the answer (`shuffleTokens`: random shuffles, then a guaranteed swap of two different words).
 - Tap a chip to put it in the next empty slot; tap a placed word to send it back. `Borrar` empties every slot not yet confirmed. Replay the avatar at any time.
 - `Comprobar` (once every slot is full) scores words in the right place, matching by text so a repeated word (`de … de`) counts in either of its places. All right passes the round and advances the level; otherwise the right words lock green and the wrong ones return to the pile, with `n de m palabras en su sitio`.

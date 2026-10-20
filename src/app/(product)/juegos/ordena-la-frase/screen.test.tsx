@@ -1,7 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { tokenize } from '@/lib/application/games/frases/ordena';
-import { ORDER_SENTENCES } from '@/lib/domain/phrases';
+import { ORDENA_SENTENCES, tokenize } from '@/lib/application/games/frases/ordena';
 import { OrdenaScreen } from './screen';
 
 const pileButton = (word: string): HTMLElement => {
@@ -16,7 +15,7 @@ const pileButton = (word: string): HTMLElement => {
 describe('Ordena la frase screen', () => {
   it('locks the words until the learner plays the avatar', async () => {
     render(<OrdenaScreen />);
-    const [first] = tokenize(ORDER_SENTENCES[0] ?? '');
+    const [first] = tokenize(ORDENA_SENTENCES[0] ?? '');
     expect(
       within(screen.getByRole('list', { name: 'Palabras' })).getByRole('button', {
         name: first?.text,
@@ -28,7 +27,7 @@ describe('Ordena la frase screen', () => {
   it('passes the round once the words are in the order heard', async () => {
     render(<OrdenaScreen />);
     await userEvent.click(screen.getByRole('button', { name: 'Reproducir' }));
-    for (const token of tokenize(ORDER_SENTENCES[0] ?? '')) {
+    for (const token of tokenize(ORDENA_SENTENCES[0] ?? '')) {
       await userEvent.click(pileButton(token.text));
     }
     await userEvent.click(screen.getByRole('button', { name: 'Comprobar' }));
@@ -38,12 +37,28 @@ describe('Ordena la frase screen', () => {
   it('scores a wrong order and sends the misplaced words back', async () => {
     render(<OrdenaScreen />);
     await userEvent.click(screen.getByRole('button', { name: 'Reproducir' }));
-    const [a, b, ...rest] = tokenize(ORDER_SENTENCES[0] ?? '');
+    const [a, b, ...rest] = tokenize(ORDENA_SENTENCES[0] ?? '');
     for (const token of [b, a, ...rest]) {
       await userEvent.click(pileButton(token?.text ?? ''));
     }
     await userEvent.click(screen.getByRole('button', { name: 'Comprobar' }));
     expect(screen.getByRole('status')).toHaveTextContent(`${rest.length} de ${rest.length + 2}`);
     expect(pileButton(a?.text ?? '')).toBeEnabled();
+  });
+
+  it('opens on a short sentence and jumps to any length', async () => {
+    render(<OrdenaScreen />);
+    expect(screen.getByRole('button', { name: 'Frases de 3 palabras' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Frases de 8 palabras' }));
+    expect(screen.getByRole('button', { name: 'Frases de 8 palabras' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(
+      within(screen.getByRole('list', { name: 'Palabras' })).getAllByRole('button'),
+    ).toHaveLength(8);
   });
 });

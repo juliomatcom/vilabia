@@ -1,7 +1,9 @@
-import { ORDER_SENTENCES } from '@/lib/domain/phrases';
+import { ORDER_SENTENCES, SYLLABLE_GROUPS } from '@/lib/domain/phrases';
 import { shuffle, type Rng } from './shared';
 
 const SHUFFLE_ATTEMPTS = 12;
+// Two words have one wrong order only: a swap, not a puzzle.
+const MIN_WORDS = 3;
 
 /** One word of the sentence. `id` tells apart repeated words (`de … de`). */
 export type Token = {
@@ -30,15 +32,47 @@ export type OrdenaState = {
   readonly finished: boolean;
 };
 
-export const ORDENA_LEVELS = ORDER_SENTENCES.length;
-
-/** The first word is lowercased: its capital letter would give away where the sentence starts. */
+/** Every word lowercased: a capital letter singles a chip out (the first word, a name). */
 export const tokenize = (sentence: string): readonly Token[] =>
   sentence
     .split(/\s+/u)
     .map((word) => word.replace(/[.,;:¿?¡!«»"]/gu, ''))
     .filter((word) => word.length > 0)
-    .map((text, id) => ({ id, text: id === 0 ? text.toLocaleLowerCase('es') : text }));
+    .map((word, id) => ({ id, text: word.toLocaleLowerCase('es') }));
+
+export const wordCount = (sentence: string): number => tokenize(sentence).length;
+
+/**
+ * Fewest words first, so the game opens on short sentences. Equal lengths keep their
+ * authored order. Only reorders and filters authored sentences; never writes one.
+ */
+export const byLength = (sentences: readonly string[]): readonly string[] =>
+  sentences
+    .filter((sentence, index) => sentences.indexOf(sentence) === index)
+    .map((sentence, index) => ({ sentence, index, words: wordCount(sentence) }))
+    .filter(({ words }) => words >= MIN_WORDS)
+    .sort((a, b) => a.words - b.words || a.index - b.index)
+    .map(({ sentence }) => sentence);
+
+/** The syllable document's short sentences, then the slides' long ones, by length. */
+export const ORDENA_SENTENCES: readonly string[] = byLength([
+  ...SYLLABLE_GROUPS.flatMap((group) => group.sentences),
+  ...ORDER_SENTENCES,
+]);
+
+export const ORDENA_LEVELS = ORDENA_SENTENCES.length;
+
+/** Where each sentence length starts: one entry point per length. */
+export type LengthStep = { readonly words: number; readonly level: number };
+
+export const lengthSteps = (
+  sentences: readonly string[] = ORDENA_SENTENCES,
+): readonly LengthStep[] =>
+  sentences.flatMap((sentence, index) =>
+    index > 0 && wordCount(sentences[index - 1] as string) === wordCount(sentence)
+      ? []
+      : [{ words: wordCount(sentence), level: index + 1 }],
+  );
 
 const sameOrder = (a: readonly Token[], b: readonly Token[]): boolean =>
   a.length === b.length && a.every((token, index) => token.text === b[index]?.text);
@@ -84,7 +118,7 @@ const roundAt = (
 
 export const createOrdena = (
   rng: Rng = Math.random,
-  { level = 1, difficultyOffset = 0, sentences = ORDER_SENTENCES } = {},
+  { level = 1, difficultyOffset = 0, sentences = ORDENA_SENTENCES } = {},
 ): OrdenaState => roundAt(level, difficultyOffset, rng, sentences);
 
 export const isPlaced = (state: OrdenaState, id: number): boolean => state.slots.includes(id);
@@ -138,7 +172,7 @@ export const slotMarks = (state: OrdenaState): readonly boolean[] =>
  */
 export const check = (
   state: OrdenaState,
-  sentences: readonly string[] = ORDER_SENTENCES,
+  sentences: readonly string[] = ORDENA_SENTENCES,
 ): OrdenaState => {
   if (state.phase === 'correct' || !isFull(state)) return state;
   const marks = slotMarks(state);
@@ -165,11 +199,12 @@ export const check = (
 export const nextOrdena = (
   state: OrdenaState,
   rng: Rng = Math.random,
-  sentences: readonly string[] = ORDER_SENTENCES,
+  sentences: readonly string[] = ORDENA_SENTENCES,
 ): OrdenaState =>
   state.finished || state.phase !== 'correct'
     ? state
     : roundAt(state.level + 1, state.difficultyOffset, rng, sentences);
 
-export const restartOrdena = (state: OrdenaState, rng: Rng = Math.random): OrdenaState =>
-  createOrdena(rng, { difficultyOffset: state.difficultyOffset });
+/** Jump to a level, e.g. the first sentence of a given length. */
+export const startAt = (state: OrdenaState, level: number, rng: Rng = Math.random): OrdenaState =>
+  createOrdena(rng, { level, difficultyOffset: state.difficultyOffset });

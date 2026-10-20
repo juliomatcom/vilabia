@@ -29,7 +29,15 @@ const texts = (tokens: readonly { readonly text: string }[]): string =>
 
 describe('Ordena la frase', () => {
   it('splits a sentence into words without punctuation', () => {
-    expect(texts(tokenize('¿Has visto, Ana, la tele?'))).toBe('Has visto Ana la tele');
+    expect(texts(tokenize('¿Has visto, Ana, la tele?'))).toBe('has visto Ana la tele');
+  });
+
+  it('gives no capital letter away: no word of any sentence starts uppercase', () => {
+    expect(
+      ORDER_SENTENCES.flatMap((sentence) => tokenize(sentence)).filter((token) =>
+        /^\p{Lu}/u.test(token.text),
+      ),
+    ).toEqual([]);
   });
 
   it('never offers the words already in order', () => {

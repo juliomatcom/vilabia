@@ -32,12 +32,13 @@ export type OrdenaState = {
 
 export const ORDENA_LEVELS = ORDER_SENTENCES.length;
 
+/** The first word is lowercased: its capital letter would give away where the sentence starts. */
 export const tokenize = (sentence: string): readonly Token[] =>
   sentence
     .split(/\s+/u)
     .map((word) => word.replace(/[.,;:¿?¡!«»"]/gu, ''))
     .filter((word) => word.length > 0)
-    .map((text, id) => ({ id, text }));
+    .map((text, id) => ({ id, text: id === 0 ? text.toLocaleLowerCase('es') : text }));
 
 const sameOrder = (a: readonly Token[], b: readonly Token[]): boolean =>
   a.length === b.length && a.every((token, index) => token.text === b[index]?.text);

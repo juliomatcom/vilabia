@@ -23,11 +23,11 @@ export const GAMES: readonly GameMeta[] = [
     slug: 'frases-por-silaba',
     name: 'Frases por sílaba',
     tagline:
-      'Frases cortas que repiten un mismo sonido. El avatar dice una y tú eliges cuál ha sido.',
+      'Frases cortas para practicar una sílaba: ba, pa, ma… El avatar dice una y tú eliges cuál ha sido.',
     seo: {
       title: 'Frases por sílaba — Lectura labial de frases cortas',
       description:
-        'Ejercicio de lectura labial con frases cortas agrupadas por sonido (ba, ma, pa, ta…), preparadas por logopedas. El avatar articula una frase y eliges cuál ha dicho.',
+        'Ejercicio de lectura labial con frases cortas agrupadas por sílabas (ba, ma, pa, ta…), preparadas por logopedas. El avatar articula una frase y eliges cuál ha dicho.',
     },
   },
   {

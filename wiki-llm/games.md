@@ -128,7 +128,8 @@ Three follow-ups to ¡Adivina la palabra! for the same learners, over sentences 
 ## Ordena la frase — recognition and memory
 
 - Source: `ordena`. One sentence per level, 20 levels, in deck order.
-- Words are split on spaces with punctuation stripped (`tokenize`), shown as chips in an order that never equals the answer (`shuffleTokens`: random shuffles, then a guaranteed swap of two different words).
+- Words are split on spaces with punctuation stripped and the first word lowercased, so no capital letter gives the start away (`tokenize`); the solved sentence is then shown as authored. No `ordena` sentence has a capital past its first word.
+- The chips are shown in an order that never equals the answer (`shuffleTokens`: random shuffles, then a guaranteed swap of two different words).
 - Tap a chip to put it in the next empty slot; tap a placed word to send it back. `Borrar` empties every slot not yet confirmed. Replay the avatar at any time.
 - `Comprobar` (once every slot is full) scores words in the right place, matching by text so a repeated word (`de … de`) counts in either of its places. All right passes the round and advances the level; otherwise the right words lock green and the wrong ones return to the pile, with `n de m palabras en su sitio`.
 

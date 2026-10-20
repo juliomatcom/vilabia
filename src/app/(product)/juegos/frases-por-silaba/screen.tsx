@@ -77,7 +77,7 @@ export const PorSilabaScreen = () => {
   return (
     <SentenceGameLayout
       title="Frases por sílaba"
-      instruction="Mira la boca de la logopeda y elige la frase que dice. Todas tienen el mismo sonido."
+      instruction="Mira la boca de la logopeda y elige la frase que dice."
       progress={`Sonido ${game.group + 1} de ${SYLLABLE_GROUPS.length} · Frase ${sentenceNumber} de ${group.sentences.length}`}
       tip="Toca un sonido de arriba para practicar solo ese grupo de frases."
       credit={PHRASE_CREDITS.porSilaba}

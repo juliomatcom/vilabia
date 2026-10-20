@@ -11,6 +11,7 @@ import {
 } from '@/lib/application/games/adivina/game';
 import { levelExaggeration } from '@/lib/application/games/adivina/level';
 import { Tip } from '@/components/tip';
+import { GameHeading } from '../shared/game-heading';
 import { RoundStage, useRoundPlayer, useSeededGame } from '../shared/round-player';
 import { SettingsPanel } from '../shared/settings-panel';
 import { WordCard, type CardState } from '../shared/word-card';
@@ -40,9 +41,7 @@ export const AdivinaScreen = () => {
 
   return (
     <div className="flex flex-1 flex-col gap-8">
-      <h1 className="text-center text-2xl font-bold tracking-wide text-ink uppercase">
-        ¡Adivina la palabra!
-      </h1>
+      <GameHeading title="¡Adivina la palabra!" />
 
       <div className="flex w-full flex-col items-start gap-6 lg:flex-row">
         <div className="w-full lg:flex-1">

@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { CheckIcon, RefreshIcon } from '@/components/icons';
 import { Tip } from '@/components/tip';
 import type { ChoicePhase, ChoiceRound } from '@/lib/application/games/frases/shared';
+import { GameHeading } from './game-heading';
 import { WordCard, type CardState } from './word-card';
 
 /** The frame every sentence game shares: title, one-line instruction, play area, settings, credit. */
@@ -25,10 +26,9 @@ export const SentenceGameLayout = ({
   readonly children: ReactNode;
 }) => (
   <div className="flex flex-1 flex-col gap-8">
-    <header className="flex flex-col items-center gap-2 text-center">
-      <h1 className="text-2xl font-bold tracking-wide text-ink uppercase">{title}</h1>
+    <GameHeading title={title}>
       <p className="max-w-xl text-base text-ink-soft">{instruction}</p>
-    </header>
+    </GameHeading>
 
     <div className="flex w-full flex-col items-start gap-6 lg:flex-row">
       <div className="w-full lg:flex-1">{children}</div>

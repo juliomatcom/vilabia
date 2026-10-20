@@ -120,7 +120,7 @@ Top to bottom inside the main column:
 
 Top to bottom inside the main column:
 
-1. Title `¡ADIVINA LA PALABRA!`, centered, uppercase, `--color-ink`.
+1. Title `¡ADIVINA LA PALABRA!`, uppercase, `--color-ink`, centered over the play column (stage and cards), not the whole main column: `juegos/shared/game-heading.tsx` adds a `lg:w-64` spacer matching the settings panel. Every game screen uses it.
 2. A two-column row spanning the full main column — same width as every other screen, nothing here is capped narrower. Left column (`lg:flex-1`): the stage, then the card row. Right column: the settings panel, a fixed `lg:w-64`, not absolutely positioned — a normal flex sibling, so it can never overlap the stage. Both columns top-align. Below `lg` the row is `flex-col`: stage, then card row, then the full-width settings panel — the learner reaches the avatar and the cards before the panel.
 3. Stage — a wide rounded card filling the left column, holding the player. Background is a `--color-stage`→`--color-stage-edge` radial wash (halo behind the face), hairline `--color-edge` border, soft shadow — a teal zone that the white cards below read against. No bottom padding: the avatar fills the frame and its shoulders meet the bottom edge (`overflow-hidden` clips them to the corners). See [avatar.md](avatar.md).
 4. Play button — a translucent white circle with a `--color-brand` ring and a solid triangle, top-left with a margin from the stage's edge (`Player`, see above — same position on every screen). Toggles play/pause; clicking anywhere on the stage does the same. Fades out while playing, back in on pause or at the end. The first manual play arms autoplay: from then on each new round starts itself `AUTOPLAY_DELAY_MS` (1s) after it renders, unless the learner plays it first (`juegos/shared/round-player.tsx`, shared with the sentence games).
@@ -156,7 +156,7 @@ Top to bottom inside the main column:
 
 Frases por sílaba, ¿Qué frase dijo? and Ordena la frase share one frame (`juegos/shared/sentence-game.tsx`, `SentenceGameLayout`); stage, settings panel and two-column row are the word game's. Rules in [games.md](games.md).
 
-1. Title, centered uppercase, then ONE plain instruction line in `--color-ink-soft` ("Mira la boca de la logopeda y…"). Written for children: one action per sentence, no jargon.
+1. Title, uppercase, centered over the play column (`GameHeading`, as in the word game), then ONE plain instruction line in `--color-ink-soft` ("Mira la boca de la logopeda y…"). Written for children: one action per sentence, no jargon.
 2. Stage and settings panel as in ¡Adivina la palabra!, same lock line under the stage until the sentence has played.
 3. Choice games: four sentence cards stacked in one column at every width (`WordCard` `size="sentence"`: sentence case, `text-lg sm:text-xl`, wraps instead of shrinking). A long sentence never shares a row.
 4. Answer line above the cards (`role="status"`): `¡Muy bien!` or "Casi. La frase con ✓ es la que dijo."; idle cards fade to `opacity-40` meanwhile.

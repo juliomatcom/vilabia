@@ -1,0 +1,49 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { tokenize } from '@/lib/application/games/frases/ordena';
+import { ORDER_SENTENCES } from '@/lib/domain/phrases';
+import { OrdenaScreen } from './screen';
+
+const pileButton = (word: string): HTMLElement => {
+  const pile = screen.getByRole('list', { name: 'Palabras' });
+  const match = within(pile)
+    .getAllByRole('button', { name: word })
+    .find((button) => !(button as HTMLButtonElement).disabled);
+  if (!match) throw new Error(`no free chip for ${word}`);
+  return match;
+};
+
+describe('Ordena la frase screen', () => {
+  it('locks the words until the learner plays the avatar', async () => {
+    render(<OrdenaScreen />);
+    const [first] = tokenize(ORDER_SENTENCES[0] ?? '');
+    expect(
+      within(screen.getByRole('list', { name: 'Palabras' })).getByRole('button', {
+        name: first?.text,
+      }),
+    ).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Comprobar' })).toBeDisabled();
+  });
+
+  it('passes the round once the words are in the order heard', async () => {
+    render(<OrdenaScreen />);
+    await userEvent.click(screen.getByRole('button', { name: 'Reproducir' }));
+    for (const token of tokenize(ORDER_SENTENCES[0] ?? '')) {
+      await userEvent.click(pileButton(token.text));
+    }
+    await userEvent.click(screen.getByRole('button', { name: 'Comprobar' }));
+    expect(screen.getByRole('status')).toHaveTextContent('¡Muy bien!');
+  });
+
+  it('scores a wrong order and sends the misplaced words back', async () => {
+    render(<OrdenaScreen />);
+    await userEvent.click(screen.getByRole('button', { name: 'Reproducir' }));
+    const [a, b, ...rest] = tokenize(ORDER_SENTENCES[0] ?? '');
+    for (const token of [b, a, ...rest]) {
+      await userEvent.click(pileButton(token?.text ?? ''));
+    }
+    await userEvent.click(screen.getByRole('button', { name: 'Comprobar' }));
+    expect(screen.getByRole('status')).toHaveTextContent(`${rest.length} de ${rest.length + 2}`);
+    expect(pileButton(a?.text ?? '')).toBeEnabled();
+  });
+});

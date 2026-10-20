@@ -65,7 +65,7 @@ Sampled from the design reference. Values are decisions, not approximations of a
 | `/`                  | `INICIO`    | Marketing entry point: headline, hero player demo, three benefit cards, link to `JUEGOS`.                |
 | `/formas-de-la-boca` | `FORMAS`    | Public reference: the full alphabet, each letter's mouth shapes, for beginners. See anatomy below.       |
 | `/juegos`            | `JUEGOS`    | Catalogue portal: one card per game in `GAMES`, each linking to its own route.                           |
-| `/juegos/<slug>`     | `JUEGOS`    | One game's screen, keyed by slug. `adivina-la-palabra` is the only built game. See [games.md](games.md). |
+| `/juegos/<slug>`     | `JUEGOS`    | One game's screen, keyed by slug. Four built games. See [games.md](games.md).                            |
 | `/progreso`          | `PROGRESO`  | Blank placeholder, `noindex`. Nav item deactivated — reachable only by direct URL. Metrics unspecified.  |
 | `/perfil`            | `MI PERFIL` | Blank placeholder, `noindex`. Nav item deactivated — reachable only by direct URL. Identity unspecified. |
 | `/debug`             | —           | Library tester, local-only, outside the shell.                                                           |
@@ -122,7 +122,7 @@ Top to bottom inside the main column:
 1. Title `¡ADIVINA LA PALABRA!`, centered, uppercase, `--color-ink`.
 2. A two-column row spanning the full main column — same width as every other screen, nothing here is capped narrower. Left column (`lg:flex-1`): the stage, then the card row. Right column: the settings panel, a fixed `lg:w-64`, not absolutely positioned — a normal flex sibling, so it can never overlap the stage. Both columns top-align. Below `lg` the row is `flex-col`: stage, then card row, then the full-width settings panel — the learner reaches the avatar and the cards before the panel.
 3. Stage — a wide rounded card filling the left column, holding the player. Background is a `--color-stage`→`--color-stage-edge` radial wash (halo behind the face), hairline `--color-edge` border, soft shadow — a teal zone that the white cards below read against. No bottom padding: the avatar fills the frame and its shoulders meet the bottom edge (`overflow-hidden` clips them to the corners). See [avatar.md](avatar.md).
-4. Play button — a translucent white circle with a `--color-brand` ring and a solid triangle, top-left with a margin from the stage's edge (`Player`, see above — same position on every screen). Toggles play/pause; clicking anywhere on the stage does the same. Fades out while playing, back in on pause or at the end. The first manual play arms autoplay: from then on each new round starts itself `AUTOPLAY_DELAY_MS` (1s) after it renders, unless the learner plays it first (`screen.tsx`).
+4. Play button — a translucent white circle with a `--color-brand` ring and a solid triangle, top-left with a margin from the stage's edge (`Player`, see above — same position on every screen). Toggles play/pause; clicking anywhere on the stage does the same. Fades out while playing, back in on pause or at the end. The first manual play arms autoplay: from then on each new round starts itself `AUTOPLAY_DELAY_MS` (1s) after it renders, unless the learner plays it first (`juegos/shared/round-player.tsx`, shared with the sentence games).
 5. Settings panel — `CUSTOMIZAR MODELO`, `--color-edge` header band, `--color-panel` body, rounded, `lg:mt-6` to sit a little below the stage's own top edge on the two-column layout.
 6. Card row — four word cards under the stage: a `grid`, two columns by default, four across from `xl` (only where the column is wide enough for the longest words). While the cards are still locked, a line above them reads "Para elegir una palabra, primero escucha a la logopeda." (`role="status"`), gone once the word has been played (by the learner or by autoplay).
 7. `HABLAR PALABRA` — a white pill with a mic glyph, centered under the main column. Deactivated (`disabled`, `text-ink-soft/50`, `cursor-not-allowed`) — speech input is unbuilt.
@@ -150,3 +150,16 @@ Top to bottom inside the main column:
 
 - A refresh control re-rolls the four cards at the current level. It does not change the level and does not count as an answer.
 - Placement is unspecified in the design. Nearest free corner of the card row.
+
+## Sentence game anatomy
+
+Frases por sílaba, ¿Qué frase dijo? and Ordena la frase share one frame (`juegos/shared/sentence-game.tsx`, `SentenceGameLayout`); stage, settings panel and two-column row are the word game's. Rules in [games.md](games.md).
+
+1. Title, centered uppercase, then ONE plain instruction line in `--color-ink-soft` ("Mira la boca de la logopeda y…"). Written for children: one action per sentence, no jargon.
+2. Stage and settings panel as in ¡Adivina la palabra!, same lock line under the stage until the sentence has played.
+3. Choice games: four sentence cards stacked in one column at every width (`WordCard` `size="sentence"`: sentence case, `text-lg sm:text-xl`, wraps instead of shrinking). A long sentence never shares a row.
+4. Answer line above the cards (`role="status"`): `¡Muy bien!` or "Casi. La frase con ✓ es la que dijo."; idle cards fade to `opacity-40` meanwhile.
+5. Frases por sílaba only: a wrapping row of syllable pills above the stage (current one `--color-brand`, `aria-pressed`), the group's full syllables under it in `--color-brand-deep`.
+6. Ordena la frase only: a white slot tray (dashed `--color-panel` boxes for empty slots, filled slots `--color-brand`-bordered, confirmed ones `--color-correct` with a check), the score line, the word pile in the card tints (placed words leave the pile), then `Borrar` (white pill) and `COMPROBAR` (`--color-brand` pill, disabled until the tray is full). Chips are ≥56px tall for small fingers.
+7. Progress line bottom-right (`Nivel: n de N`, or `Sonido n de 21 · Frase k de m`), the `Tip`, then the sentence set's credit in small `--color-ink-soft` text.
+8. After the last entry the choice/word area becomes a `--color-correct` panel: check badge, "¡Lo has conseguido!", one line, `VOLVER A EMPEZAR`.

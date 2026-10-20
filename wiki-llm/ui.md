@@ -111,7 +111,8 @@ Top to bottom inside the main column:
 
 - Title `SELECCIÓN DE JUEGOS VILABIA`, centered, uppercase, `--color-ink`.
 - A responsive grid of game cards, one per entry in `GAMES` (`src/lib/application/games/index.ts`). Only built games appear — no "próximamente" placeholders.
-- Card: `--color-surface`, rounded, drop shadow; game name centered uppercase, a `--color-tile` preview panel holding the resting `Face`, one line of tagline, a `--color-brand` `JUGAR` pill bottom-right. The whole card links to `/juegos/<slug>`.
+- Card: `--color-surface`, rounded, drop shadow; game name centered uppercase, a preview panel, one line of tagline, a `--color-brand` `JUGAR` pill bottom-right. The whole card links to `/juegos/<slug>`.
+- Preview panel — different per game, drawn in code (`juegos/game-previews.tsx`, keyed by slug): its own tile tint (`--color-tile`, `--color-card-3/2/4`), the `Face` frozen on a different sound (`a`, `o`, `e`, `u`) and a small scene of the game's own move — four word cards with one ✓, syllable bubbles over a sentence, three sentence cards with one ✓, shuffled words falling into numbered slots. Decorative (`aria-hidden`). A slug with no preview falls back to the resting `Face` on `--color-tile`; every game in `GAMES` must have one (tested).
 - No level or star stats on the card — no progress store exists.
 - Each game's screen renders under `/juegos/<slug>` via the `[slug]` route; the slug→component map is `src/app/(product)/juegos/[slug]/screens.ts`, `dynamicParams = false` so an unknown slug 404s.
 

@@ -50,6 +50,17 @@ export const GAMES: readonly GameMeta[] = [
         'Ejercicio de lectura labial y memoria: mira cómo el avatar articula una frase y ordena sus palabras desordenadas. Logopedia online para niños y adultos.',
     },
   },
+  {
+    slug: 'construye-la-frase',
+    name: 'Construye la frase',
+    tagline:
+      'Como Ordena la frase, pero con palabras de más: elige solo las que dijo el avatar y ponlas en orden.',
+    seo: {
+      title: 'Construye la frase — Lectura labial con palabras parecidas',
+      description:
+        'Ejercicio de lectura labial: el avatar articula una frase y la construyes eligiendo sus palabras entre otras que se parecen en los labios. Logopedia online con dificultad progresiva.',
+    },
+  },
 ];
 
 export const gameBySlug = (slug: string): GameMeta | undefined =>

@@ -10,10 +10,7 @@ describe('game card previews', () => {
 
   it('links every game from the portal', () => {
     render(<Juegos />);
-    GAMES.forEach((game) =>
-      expect(
-        screen.getByRole('link', { name: new RegExp(game.name.replace(/[?¿¡!]/gu, '.')) }),
-      ).toHaveAttribute('href', `/juegos/${game.slug}`),
-    );
+    const hrefs = screen.getAllByRole('link').map((link) => link.getAttribute('href'));
+    expect(hrefs).toEqual(GAMES.map((game) => `/juegos/${game.slug}`));
   });
 });

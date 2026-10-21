@@ -51,6 +51,10 @@ Invariants for the whole step:
 - `wiki-llm/games.md`: catalogue rows and one section per game, rules only. `wiki-llm/architecture.md` and `index.md` status lines where they change. Phrase data documented where the word bank is.
 - Record in the wiki what was decided on sentence articulation (stress of function words, no cross-word linking) if the implementer touches either.
 
+### 8f. Construye la frase — added on the speech therapist's request
+
+- Ordena la frase with extra words in the pile that are not in the sentence; the learner leaves them out.
+
 ## Open for the implementer
 
 - Route, component and file layout; how `lib/application/games/` shares round state between the three.
@@ -61,6 +65,6 @@ Invariants for the whole step:
 ## Not in this roadmap
 
 - Speech input of any kind.
-- A fourth game, or editing the therapist's sentences.
+- A further game beyond 8f, or editing the therapist's sentences.
 - Native-speaker review of the sentence sets: authored by a speech therapist, treated as reviewed.
 - Confirming slide order as easy to hard: assumed from deck order, to be confirmed with the speech therapist.

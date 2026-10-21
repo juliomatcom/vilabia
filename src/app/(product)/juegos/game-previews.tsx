@@ -106,11 +106,44 @@ const WordOrder = () => (
   </div>
 );
 
+const WordBag = () => (
+  <div className="flex flex-col items-center gap-2">
+    <div className="flex max-w-36 flex-wrap justify-center gap-1">
+      {['pato', 'gato', 'mi', 'gata', 'come'].map((word) => (
+        <Chip
+          key={word}
+          className={
+            word === 'pato' || word === 'gata'
+              ? 'bg-wrong text-wrong-ink line-through decoration-2'
+              : 'bg-card-4 text-ink'
+          }
+        >
+          {word}
+        </Chip>
+      ))}
+    </div>
+    <span aria-hidden="true" className="text-lg leading-none font-black text-brand-deep">
+      ↓
+    </span>
+    <div className="flex gap-1 rounded-xl bg-surface p-1.5 shadow-sm">
+      {['mi', 'gato', 'come'].map((word) => (
+        <span
+          key={word}
+          className="rounded-lg border-2 border-correct-edge bg-correct px-1.5 py-0.5 text-xs font-bold text-correct-ink"
+        >
+          {word}
+        </span>
+      ))}
+    </div>
+  </div>
+);
+
 const PREVIEWS: Readonly<Record<string, Preview>> = {
   'adivina-la-palabra': { tile: 'bg-tile', shape: SHAPES.a, scene: <WordGrid /> },
   'frases-por-silaba': { tile: 'bg-card-3', shape: SHAPES.o, scene: <SyllableBubbles /> },
   'que-frase-dijo': { tile: 'bg-card-2', shape: SHAPES.e, scene: <SentenceChoices /> },
   'ordena-la-frase': { tile: 'bg-card-4', shape: SHAPES.u, scene: <WordOrder /> },
+  'construye-la-frase': { tile: 'bg-hero', shape: SHAPES.i, scene: <WordBag /> },
 };
 
 export const hasPreview = (slug: string): boolean => slug in PREVIEWS;

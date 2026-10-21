@@ -12,6 +12,7 @@
 | Frases por sílaba    | `frases-por-silaba`  | Built             | Forced choice inside one sound group: pick the sentence said.        |
 | ¿Qué frase dijo?     | `que-frase-dijo`     | Built             | Forced choice: pick the sentence said among four near-identical.     |
 | Ordena la frase      | `ordena-la-frase`    | Built             | Arrange the shuffled words of the sentence said, in order.           |
+| Construye la frase   | `construye-la-frase` | Built             | As Ordena, with look-alike extra words in the pile to leave out.     |
 | —                    | —                    | Not yet specified | More games planned. Add a row before adding a section.               |
 
 - `src/lib/application/games/index.ts` — `GAMES`, the single source for each game's slug, display name, card tagline and SEO title/description. `gameBySlug` resolves one. Never hardcode a game's metadata in a route; read it from here.
@@ -134,6 +135,15 @@ Three follow-ups to ¡Adivina la palabra! for the same learners, over sentences 
 - The chips are shown in an order that never equals the answer (`shuffleTokens`: random shuffles, then a guaranteed swap of two different words).
 - Tap a chip to put it in the next empty slot; tap a placed word to send it back. `Borrar` empties every slot not yet confirmed. Replay the avatar at any time.
 - `Comprobar` (once every slot is full) scores words in the right place, matching by text so a repeated word (`de … de`) counts in either of its places. All right passes the round and advances the level; otherwise the right words lock green and the wrong ones return to the pile, with `n de m palabras en su sitio`.
+
+## Construye la frase — recognition, memory and discrimination
+
+- Ordena la frase with extra words in the pile that are not in the sentence: the learner picks only the words said and orders them. Asked for by the speech therapist as the harder step after Ordena.
+- Same rules and screen as Ordena (`WordOrderGame`, `ordena.ts`): a level is a `WordRound` — sentence, `extras` pool, `extraCount` dealt. Ordena's rounds deal none (`plainRounds`).
+- Source: every `porSilaba` sentence of 3+ words and every `encuentraFrase` target, one per level, fewest words first, 141 levels (`CONSTRUYE_ROUNDS`, `construye.ts`). A target in both decks is one level, its extras merged.
+- Extras are words of authored sentences, never written by rule (`extrasFor`): a slide target takes the words of its look-alike cards it lacks (`roca` → `foca`, `su`, `cabía`); a syllable sentence takes words of its group-mates (`El abuelo bebe.` → `abuela`, `bebé`, `bola`…). A word the sentence has is never an extra.
+- Extras dealt per round grow with length (`extraCountFor`): 2 up to four words, 3 up to six, 4 from seven — capped by the pool. Drawn at random each round, dropped among the shuffled words (`dealPile`), which still never read in order.
+- One slot per sentence word. An extra placed in a slot is wrong at `Comprobar` and goes back to the pile; the round passes with only the sentence's words, in order. Same word-count pills as Ordena.
 
 ## Audio
 

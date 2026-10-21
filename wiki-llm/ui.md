@@ -65,7 +65,7 @@ Sampled from the design reference. Values are decisions, not approximations of a
 | `/`                  | `INICIO`    | Marketing entry point: headline, hero player demo, three benefit cards, link to `JUEGOS`.                |
 | `/formas-de-la-boca` | `FORMAS`    | Public reference: the full alphabet, each letter's mouth shapes, for beginners. See anatomy below.       |
 | `/juegos`            | `JUEGOS`    | Catalogue portal: one card per game in `GAMES`, each linking to its own route.                           |
-| `/juegos/<slug>`     | `JUEGOS`    | One game's screen, keyed by slug. Four built games. See [games.md](games.md).                            |
+| `/juegos/<slug>`     | `JUEGOS`    | One game's screen, keyed by slug. Five built games. See [games.md](games.md).                            |
 | `/progreso`          | `PROGRESO`  | Blank placeholder, `noindex`. Nav item deactivated — reachable only by direct URL. Metrics unspecified.  |
 | `/perfil`            | `MI PERFIL` | Blank placeholder, `noindex`. Nav item deactivated — reachable only by direct URL. Identity unspecified. |
 | `/debug`             | —           | Library tester, local-only, outside the shell.                                                           |
@@ -161,6 +161,6 @@ Frases por sílaba, ¿Qué frase dijo? and Ordena la frase share one frame (`jue
 3. Choice games: four sentence cards stacked in one column at every width (`WordCard` `size="sentence"`: sentence case, `text-lg sm:text-xl`, wraps instead of shrinking). A long sentence never shares a row.
 4. Answer line above the cards (`role="status"`): `¡Muy bien!` or "Casi. La frase con ✓ es la que dijo."; idle cards fade to `opacity-40` meanwhile.
 5. Frases por sílaba only: a wrapping row of syllable pills above the stage (current one `--color-brand`, `aria-pressed`), the group's full syllables under it in `--color-brand-deep`.
-6. Ordena la frase only: a `Palabras por frase` row of word-count pills above the stage (same pill style as the syllable picker), then under the stage a white slot tray (dashed `--color-panel` boxes for empty slots, filled slots `--color-brand`-bordered, confirmed ones `--color-correct` with a check), the score line, the word pile in the card tints (placed words leave the pile), then `Borrar` (white pill) and `COMPROBAR` (`--color-brand` pill, disabled until the tray is full). Chips are ≥56px tall for small fingers.
+6. Ordena la frase and Construye la frase (one screen, `juegos/shared/word-order-game.tsx`, `WordOrderGame`, configured per game): a `Palabras por frase` row of word-count pills above the stage (same pill style as the syllable picker), then under the stage a white slot tray (dashed `--color-panel` boxes for empty slots, filled slots `--color-brand`-bordered, confirmed ones `--color-correct` with a check), the score line, the word pile in the card tints (placed words leave the pile), then `Borrar` (white pill) and `COMPROBAR` (`--color-brand` pill, disabled until the tray is full). Chips are ≥56px tall for small fingers.
 7. Progress line bottom-right (`Nivel: n de N`, or `Sonido n de 21 · Frase k de m`), the `Tip`, then the sentence set's credit in small `--color-ink-soft` text.
 8. After the last entry the choice/word area becomes a `--color-correct` panel: check badge, "¡Lo has conseguido!", one line, `VOLVER A EMPEZAR`.

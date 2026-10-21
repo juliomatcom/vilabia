@@ -20,7 +20,10 @@ export type OrdenaState = {
   readonly sentence: string;
   /** The words in the order they were said. */
   readonly answer: readonly Token[];
-  /** The words as offered to the learner: never in the answer's order. */
+  /**
+   * The pile as offered to the learner: the sentence's words never in the answer's order,
+   * plus any extra words that are not in the sentence (ids after the answer's).
+   */
   readonly shuffled: readonly Token[];
   /** One slot per word; `undefined` is an empty slot. */
   readonly slots: readonly (number | undefined)[];
@@ -60,7 +63,22 @@ export const ORDENA_SENTENCES: readonly string[] = byLength([
   ...ORDER_SENTENCES,
 ]);
 
-export const ORDENA_LEVELS = ORDENA_SENTENCES.length;
+/**
+ * One level of a word-order game: the sentence, and words from authored sentences that are
+ * not in it. `extraCount` of them are dealt into the pile; Ordena la frase deals none.
+ */
+export type WordRound = {
+  readonly sentence: string;
+  readonly extras: readonly string[];
+  readonly extraCount: number;
+};
+
+export const plainRounds = (sentences: readonly string[]): readonly WordRound[] =>
+  sentences.map((sentence) => ({ sentence, extras: [], extraCount: 0 }));
+
+export const ORDENA_ROUNDS: readonly WordRound[] = plainRounds(ORDENA_SENTENCES);
+
+export const ORDENA_LEVELS = ORDENA_ROUNDS.length;
 
 /** Where each sentence length starts: one entry point per length. */
 export type LengthStep = { readonly words: number; readonly level: number };
@@ -92,23 +110,41 @@ export const shuffleTokens = (tokens: readonly Token[], rng: Rng): readonly Toke
   return attempts.find((order) => !sameOrder(order, tokens)) ?? forceDifferent(tokens);
 };
 
-const sentenceAt = (level: number, sentences: readonly string[]): string =>
-  sentences[Math.min(sentences.length, Math.max(1, level)) - 1] as string;
+const roundAtLevel = (level: number, rounds: readonly WordRound[]): WordRound =>
+  rounds[Math.min(rounds.length, Math.max(1, level)) - 1] as WordRound;
+
+/**
+ * The sentence's words shuffled, with the extras dropped in at random places. The
+ * sentence's own words keep their shuffled relative order, so the pile still never reads
+ * as the answer.
+ */
+export const dealPile = (
+  answer: readonly Token[],
+  extras: readonly string[],
+  rng: Rng,
+): readonly Token[] => {
+  const words = shuffleTokens(answer, rng).map((token, index) => ({ token, key: index }));
+  const extraTokens = extras.map((text, index) => ({
+    token: { id: answer.length + index, text },
+    key: rng() * answer.length,
+  }));
+  return [...words, ...extraTokens].sort((a, b) => a.key - b.key).map(({ token }) => token);
+};
 
 const roundAt = (
   level: number,
   difficultyOffset: number,
   rng: Rng,
-  sentences: readonly string[],
+  rounds: readonly WordRound[],
 ): OrdenaState => {
-  const sentence = sentenceAt(level, sentences);
-  const answer = tokenize(sentence);
+  const round = roundAtLevel(level, rounds);
+  const answer = tokenize(round.sentence);
   return {
     level,
     difficultyOffset,
-    sentence,
+    sentence: round.sentence,
     answer,
-    shuffled: shuffleTokens(answer, rng),
+    shuffled: dealPile(answer, shuffle(round.extras, rng).slice(0, round.extraCount), rng),
     slots: answer.map(() => undefined),
     locked: [],
     phase: 'arranging',
@@ -118,13 +154,13 @@ const roundAt = (
 
 export const createOrdena = (
   rng: Rng = Math.random,
-  { level = 1, difficultyOffset = 0, sentences = ORDENA_SENTENCES } = {},
-): OrdenaState => roundAt(level, difficultyOffset, rng, sentences);
+  { level = 1, difficultyOffset = 0, rounds = ORDENA_ROUNDS } = {},
+): OrdenaState => roundAt(level, difficultyOffset, rng, rounds);
 
 export const isPlaced = (state: OrdenaState, id: number): boolean => state.slots.includes(id);
 
 export const tokenById = (state: OrdenaState, id: number): Token | undefined =>
-  state.answer.find((token) => token.id === id);
+  state.shuffled.find((token) => token.id === id);
 
 /** Puts a word in the first empty slot. A check that found mistakes is cleared by any move. */
 export const place = (state: OrdenaState, id: number): OrdenaState => {
@@ -172,13 +208,13 @@ export const slotMarks = (state: OrdenaState): readonly boolean[] =>
  */
 export const check = (
   state: OrdenaState,
-  sentences: readonly string[] = ORDENA_SENTENCES,
+  rounds: readonly WordRound[] = ORDENA_ROUNDS,
 ): OrdenaState => {
   if (state.phase === 'correct' || !isFull(state)) return state;
   const marks = slotMarks(state);
   const score = marks.filter(Boolean).length;
   if (score === state.answer.length) {
-    const last = state.level >= sentences.length;
+    const last = state.level >= rounds.length;
     return {
       ...state,
       score,
@@ -199,12 +235,16 @@ export const check = (
 export const nextOrdena = (
   state: OrdenaState,
   rng: Rng = Math.random,
-  sentences: readonly string[] = ORDENA_SENTENCES,
+  rounds: readonly WordRound[] = ORDENA_ROUNDS,
 ): OrdenaState =>
   state.finished || state.phase !== 'correct'
     ? state
-    : roundAt(state.level + 1, state.difficultyOffset, rng, sentences);
+    : roundAt(state.level + 1, state.difficultyOffset, rng, rounds);
 
 /** Jump to a level, e.g. the first sentence of a given length. */
-export const startAt = (state: OrdenaState, level: number, rng: Rng = Math.random): OrdenaState =>
-  createOrdena(rng, { level, difficultyOffset: state.difficultyOffset });
+export const startAt = (
+  state: OrdenaState,
+  level: number,
+  rng: Rng = Math.random,
+  rounds: readonly WordRound[] = ORDENA_ROUNDS,
+): OrdenaState => createOrdena(rng, { level, difficultyOffset: state.difficultyOffset, rounds });

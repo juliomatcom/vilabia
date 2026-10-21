@@ -148,7 +148,6 @@ const PREVIEWS: Readonly<Record<string, Preview>> = {
 
 export const hasPreview = (slug: string): boolean => slug in PREVIEWS;
 
-/** Each game's card art: the avatar mid-word beside a glimpse of how that game is played. */
 export const GamePreview = ({ slug }: { readonly slug: string }) => {
   const preview = PREVIEWS[slug];
   if (preview === undefined)

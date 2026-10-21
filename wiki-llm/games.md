@@ -91,7 +91,7 @@
 
 ## Sentence games — shared rules
 
-Three follow-ups to ¡Adivina la palabra! for the same learners, over sentences authored by speech therapists.
+Four follow-ups to ¡Adivina la palabra! for the same learners, over sentences authored by speech therapists.
 
 - Watch-and-respond only. No speech input; no mic pill on these screens.
 - Sentences go through `articulate` unchanged: one g2p pass per word, every word keeps its own lexical stress (function words included), no cross-word linking — pipeline stage 3 is still OPEN. Decided for the MVP; revisit if the speech therapist flags a sentence.

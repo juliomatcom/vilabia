@@ -7,7 +7,6 @@ import type { ChoicePhase, ChoiceRound } from '@/lib/application/games/frases/sh
 import { GameHeading } from './game-heading';
 import { WordCard, type CardState } from './word-card';
 
-/** The frame every sentence game shares: title, one-line instruction, play area, settings, credit. */
 export const SentenceGameLayout = ({
   title,
   instruction,
@@ -55,7 +54,7 @@ const choiceCardState = (
   return 'idle';
 };
 
-/** The authored sentences as one large card each, stacked so a long one never squeezes. */
+// One column at every width: a long sentence never shares a row and squeezes.
 export const SentenceChoices = ({
   round,
   phase,

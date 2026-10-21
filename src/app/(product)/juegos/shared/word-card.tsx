@@ -4,7 +4,6 @@ import { CheckIcon } from '@/components/icons';
 
 export type CardState = 'idle' | 'correct' | 'wrong';
 
-/** `sentence` sets a whole sentence in sentence case and lets it wrap on narrow screens. */
 export type CardSize = 'word' | 'sentence';
 
 const LABEL_SIZES: Record<CardSize, string> = {
@@ -31,7 +30,6 @@ export const WordCard = ({
   readonly disabled: boolean;
   readonly onSelect: () => void;
   readonly size?: CardSize;
-  /** Fades an idle card once the round is answered, so only the right and wrong ones stand out. */
   readonly dimmed?: boolean;
 }) => {
   const card =

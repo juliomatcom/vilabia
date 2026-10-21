@@ -1,9 +1,6 @@
 import type { ReactNode } from 'react';
 
-/**
- * Title (and optional instruction) centred over the play column, not the whole screen: from
- * `lg` a spacer as wide as the settings panel keeps it above the avatar and the answers.
- */
+// The spacer matches the settings panel, so the title centres over the avatar, not the screen.
 export const GameHeading = ({
   title,
   children,

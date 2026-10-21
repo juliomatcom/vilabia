@@ -112,7 +112,7 @@ Top to bottom inside the main column:
 - Title `SELECCIÓN DE JUEGOS VILABIA`, centered, uppercase, `--color-ink`.
 - A responsive grid of game cards, one per entry in `GAMES` (`src/lib/application/games/index.ts`). Only built games appear — no "próximamente" placeholders.
 - Card: `--color-surface`, rounded, drop shadow; game name centered uppercase, a preview panel, one line of tagline, a `--color-brand` `JUGAR` pill bottom-right. The whole card links to `/juegos/<slug>`.
-- Preview panel — different per game, drawn in code (`juegos/game-previews.tsx`, keyed by slug): its own tile tint (`--color-tile`, `--color-card-3/2/4`), the `Face` frozen on a different sound (`a`, `o`, `e`, `u`) and a small scene of the game's own move — four word cards with one ✓, syllable bubbles over a sentence, three sentence cards with one ✓, shuffled words falling into numbered slots. Decorative (`aria-hidden`). A slug with no preview falls back to the resting `Face` on `--color-tile`; every game in `GAMES` must have one (tested).
+- Preview panel — different per game, drawn in code (`juegos/game-previews.tsx`, keyed by slug): its own tile tint (`--color-tile`, `--color-card-3/2/4`, `--color-hero`), the `Face` frozen on a different sound (`a`, `o`, `e`, `u`, `i`) and a small scene of the game's own move — four word cards with one ✓, syllable bubbles over a sentence, three sentence cards with one ✓, shuffled words falling into numbered slots, a word bag with look-alikes struck out. Decorative (`aria-hidden`). A slug with no preview falls back to the resting `Face` on `--color-tile`; every game in `GAMES` must have one (tested).
 - No level or star stats on the card — no progress store exists.
 - Each game's screen renders under `/juegos/<slug>` via the `[slug]` route; the slug→component map is `src/app/(product)/juegos/[slug]/screens.ts`, `dynamicParams = false` so an unknown slug 404s.
 
@@ -154,7 +154,7 @@ Top to bottom inside the main column:
 
 ## Sentence game anatomy
 
-Frases por sílaba, ¿Qué frase dijo? and Ordena la frase share one frame (`juegos/shared/sentence-game.tsx`, `SentenceGameLayout`); stage, settings panel and two-column row are the word game's. Rules in [games.md](games.md).
+Frases por sílaba, ¿Qué frase dijo?, Ordena la frase and Construye la frase share one frame (`juegos/shared/sentence-game.tsx`, `SentenceGameLayout`); stage, settings panel and two-column row are the word game's. Rules in [games.md](games.md).
 
 1. Title, uppercase, centered over the play column (`GameHeading`, as in the word game), then ONE plain instruction line in `--color-ink-soft` ("Mira la boca de la logopeda y…"). Written for children: one action per sentence, no jargon.
 2. Stage and settings panel as in ¡Adivina la palabra!, same lock line under the stage until the sentence has played.

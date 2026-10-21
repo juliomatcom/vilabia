@@ -26,7 +26,6 @@ const useHasMounted = (): boolean =>
     () => false,
   );
 
-/** Game state drawn with a fixed rng for the server render, then redrawn at random once mounted. */
 export const useSeededGame = <S,>(create: (rng: () => number) => S) => {
   const hasMounted = useHasMounted();
   const [state, setState] = useState<S>(() => create(() => 0));
@@ -42,19 +41,13 @@ export type RoundPlayer = {
   readonly articulation: Articulation;
   readonly velocidad: number;
   readonly setVelocidad: (value: number) => void;
-  /** The target has been played at least once this round: the answers unlock. */
   readonly revealed: boolean;
   readonly muted: boolean;
   readonly setMuted: (muted: boolean) => void;
   readonly toggle: () => void;
 };
 
-/**
- * Everything a round needs around the avatar: `VELOCIDAD` back to natural pace on each new
- * round, answers locked until played, autoplay once the learner has pressed play, the
- * app-wide mute and the `DIFICULTAD` voice gate. `round` is any value that changes exactly
- * when a new round starts.
- */
+// `round` must change identity exactly when a new round starts: that resets speed and the lock.
 export const useRoundPlayer = (
   round: unknown,
   text: string,

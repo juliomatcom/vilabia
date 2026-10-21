@@ -6,23 +6,17 @@ const MIN_WORDS = 3;
 
 const wordsOf = (sentence: string): readonly string[] => tokenize(sentence).map((t) => t.text);
 
-/** Words of the authored neighbours that the sentence does not have, each once. */
 export const extrasFor = (sentence: string, neighbours: readonly string[]): readonly string[] => {
   const own = wordsOf(sentence);
   const words = neighbours.flatMap(wordsOf).filter((word) => !own.includes(word));
   return words.filter((word, index) => words.indexOf(word) === index);
 };
 
-/** More words in the sentence, more extras in the pile: 2, then 3 from five words, 4 from seven. */
 export const extraCountFor = (words: number): number => (words <= 4 ? 2 : words <= 6 ? 3 : 4);
 
 type Candidate = { readonly sentence: string; readonly extras: readonly string[] };
 
-/**
- * Syllable sentences take their extras from the other sentences of their group (same
- * syllables); ¿Qué frase dijo? targets from their own look-alike cards (`gato` → `pato`,
- * `gata`). Every extra is a word from an authored sentence: nothing is written by rule.
- */
+// Extras come only from authored sentences (group-mates, look-alike cards): never written by rule.
 const CANDIDATES: readonly Candidate[] = [
   ...SYLLABLE_GROUPS.flatMap((group) =>
     group.sentences.map((sentence) => ({
@@ -39,7 +33,6 @@ const CANDIDATES: readonly Candidate[] = [
   })),
 ];
 
-/** One round per sentence, extras merged when a sentence appears twice, fewest words first. */
 export const toRounds = (candidates: readonly Candidate[]): readonly WordRound[] =>
   candidates
     .map(({ sentence }) => sentence)

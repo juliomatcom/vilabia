@@ -5,7 +5,7 @@ const SHUFFLE_ATTEMPTS = 12;
 // Two words have one wrong order only: a swap, not a puzzle.
 const MIN_WORDS = 3;
 
-/** One word of the sentence. `id` tells apart repeated words (`de … de`). */
+// `id`, not `text`, identifies a chip: a sentence can repeat a word (`de … de`).
 export type Token = {
   readonly id: number;
   readonly text: string;
@@ -14,28 +14,19 @@ export type Token = {
 export type OrdenaPhase = 'arranging' | 'checked' | 'correct';
 
 export type OrdenaState = {
-  /** 1-based; one authored sentence per level. */
   readonly level: number;
   readonly difficultyOffset: number;
   readonly sentence: string;
-  /** The words in the order they were said. */
   readonly answer: readonly Token[];
-  /**
-   * The pile as offered to the learner: the sentence's words never in the answer's order,
-   * plus any extra words that are not in the sentence (ids after the answer's).
-   */
   readonly shuffled: readonly Token[];
-  /** One slot per word; `undefined` is an empty slot. */
   readonly slots: readonly (number | undefined)[];
-  /** Slot indexes already confirmed correct by a check; they stay put. */
   readonly locked: readonly number[];
   readonly phase: OrdenaPhase;
-  /** Words in the right place at the last check. */
   readonly score?: number;
   readonly finished: boolean;
 };
 
-/** Every word lowercased: a capital letter singles a chip out (the first word, a name). */
+// Lowercased: a capital would single a chip out (the first word, a name).
 export const tokenize = (sentence: string): readonly Token[] =>
   sentence
     .split(/\s+/u)
@@ -45,10 +36,7 @@ export const tokenize = (sentence: string): readonly Token[] =>
 
 export const wordCount = (sentence: string): number => tokenize(sentence).length;
 
-/**
- * Fewest words first, so the game opens on short sentences. Equal lengths keep their
- * authored order. Only reorders and filters authored sentences; never writes one.
- */
+// Reorders and filters authored sentences only; never writes one.
 export const byLength = (sentences: readonly string[]): readonly string[] =>
   sentences
     .filter((sentence, index) => sentences.indexOf(sentence) === index)
@@ -57,16 +45,11 @@ export const byLength = (sentences: readonly string[]): readonly string[] =>
     .sort((a, b) => a.words - b.words || a.index - b.index)
     .map(({ sentence }) => sentence);
 
-/** The syllable document's short sentences, then the slides' long ones, by length. */
 export const ORDENA_SENTENCES: readonly string[] = byLength([
   ...SYLLABLE_GROUPS.flatMap((group) => group.sentences),
   ...ORDER_SENTENCES,
 ]);
 
-/**
- * One level of a word-order game: the sentence, and words from authored sentences that are
- * not in it. `extraCount` of them are dealt into the pile; Ordena la frase deals none.
- */
 export type WordRound = {
   readonly sentence: string;
   readonly extras: readonly string[];
@@ -80,7 +63,6 @@ export const ORDENA_ROUNDS: readonly WordRound[] = plainRounds(ORDENA_SENTENCES)
 
 export const ORDENA_LEVELS = ORDENA_ROUNDS.length;
 
-/** Where each sentence length starts: one entry point per length. */
 export type LengthStep = { readonly words: number; readonly level: number };
 
 export const lengthSteps = (
@@ -95,7 +77,7 @@ export const lengthSteps = (
 const sameOrder = (a: readonly Token[], b: readonly Token[]): boolean =>
   a.length === b.length && a.every((token, index) => token.text === b[index]?.text);
 
-/** Swaps the first word with the first different one: never equal to the answer. */
+// Fallback when every random shuffle happened to read in order.
 const forceDifferent = (tokens: readonly Token[]): readonly Token[] => {
   const other = tokens.findIndex((token) => token.text !== tokens[0]?.text);
   if (other < 0) return tokens;
@@ -104,7 +86,6 @@ const forceDifferent = (tokens: readonly Token[]): readonly Token[] => {
   );
 };
 
-/** A random order of the words that never reads as the sentence itself. */
 export const shuffleTokens = (tokens: readonly Token[], rng: Rng): readonly Token[] => {
   const attempts = Array.from({ length: SHUFFLE_ATTEMPTS }, () => shuffle(tokens, rng));
   return attempts.find((order) => !sameOrder(order, tokens)) ?? forceDifferent(tokens);
@@ -113,11 +94,8 @@ export const shuffleTokens = (tokens: readonly Token[], rng: Rng): readonly Toke
 const roundAtLevel = (level: number, rounds: readonly WordRound[]): WordRound =>
   rounds[Math.min(rounds.length, Math.max(1, level)) - 1] as WordRound;
 
-/**
- * The sentence's words shuffled, with the extras dropped in at random places. The
- * sentence's own words keep their shuffled relative order, so the pile still never reads
- * as the answer.
- */
+// Extras are slotted between the shuffled words without reordering them, so the
+// sentence's own words still never read in order.
 export const dealPile = (
   answer: readonly Token[],
   extras: readonly string[],
@@ -162,7 +140,6 @@ export const isPlaced = (state: OrdenaState, id: number): boolean => state.slots
 export const tokenById = (state: OrdenaState, id: number): Token | undefined =>
   state.shuffled.find((token) => token.id === id);
 
-/** Puts a word in the first empty slot. A check that found mistakes is cleared by any move. */
 export const place = (state: OrdenaState, id: number): OrdenaState => {
   const empty = state.slots.indexOf(undefined);
   if (state.phase === 'correct' || empty < 0 || isPlaced(state, id)) return state;
@@ -173,7 +150,6 @@ export const place = (state: OrdenaState, id: number): OrdenaState => {
   };
 };
 
-/** Sends the word in a slot back to the pile, unless a check confirmed it. */
 export const unplace = (state: OrdenaState, slot: number): OrdenaState => {
   if (state.phase === 'correct' || state.locked.includes(slot)) return state;
   return {
@@ -183,7 +159,6 @@ export const unplace = (state: OrdenaState, slot: number): OrdenaState => {
   };
 };
 
-/** Empties every slot a check has not confirmed. */
 export const clearSlots = (state: OrdenaState): OrdenaState =>
   state.phase === 'correct'
     ? state
@@ -195,17 +170,12 @@ export const clearSlots = (state: OrdenaState): OrdenaState =>
 
 export const isFull = (state: OrdenaState): boolean => !state.slots.includes(undefined);
 
-/** Per slot: does it hold the word the sentence has there? Matches by text, so repeats count. */
+// By text, not id: a repeated word is right in either of its places.
 export const slotMarks = (state: OrdenaState): readonly boolean[] =>
   state.slots.map(
     (id, index) => id !== undefined && tokenById(state, id)?.text === state.answer[index]?.text,
   );
 
-/**
- * Scores the words in the right place. A complete correct order passes the round and
- * advances the level; otherwise the right words lock in place and the wrong ones go back
- * to the pile for another try.
- */
 export const check = (
   state: OrdenaState,
   rounds: readonly WordRound[] = ORDENA_ROUNDS,
@@ -232,7 +202,6 @@ export const check = (
   };
 };
 
-/** Places a word; the word that fills the last slot checks the sentence, no button needed. */
 export const placeAndCheck = (
   state: OrdenaState,
   id: number,
@@ -251,7 +220,6 @@ export const nextOrdena = (
     ? state
     : roundAt(state.level + 1, state.difficultyOffset, rng, rounds);
 
-/** Jump to a level, e.g. the first sentence of a given length. */
 export const startAt = (
   state: OrdenaState,
   level: number,

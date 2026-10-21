@@ -2,7 +2,6 @@ import { FIND_SENTENCES, type FindSentence } from '@/lib/domain/phrases';
 import { choiceRound, type ChoicePhase, type ChoiceRound, type Rng } from './shared';
 
 export type QueFraseState = {
-  /** 1-based; one authored entry per level. */
   readonly level: number;
   readonly difficultyOffset: number;
   readonly round: ChoiceRound;
@@ -32,7 +31,6 @@ export const createQueFrase = (
   finished: false,
 });
 
-/** A correct answer advances one level; a wrong one holds it, as in the word game. */
 export const answerQueFrase = (
   state: QueFraseState,
   pick: string,
@@ -50,7 +48,6 @@ export const answerQueFrase = (
   };
 };
 
-/** The round for the current level; after a wrong answer, the same sentences reshuffled. */
 export const nextQueFrase = (
   state: QueFraseState,
   rng: Rng = Math.random,

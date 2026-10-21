@@ -153,11 +153,6 @@ const Pile = ({
   </ul>
 );
 
-/**
- * The word-order screen: slot tray, word pile, `Borrar`, a word-count picker. The sentence is
- * checked as soon as its last slot is filled.
- * Ordena la frase deals the sentence's words only; Construye la frase adds extra words.
- */
 export const WordOrderGame = ({
   rounds,
   title,

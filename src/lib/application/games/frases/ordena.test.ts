@@ -9,6 +9,7 @@ import {
   ORDENA_SENTENCES,
   ORDENA_LEVELS,
   place,
+  placeAndCheck,
   shuffleTokens,
   slotMarks,
   startAt,
@@ -124,6 +125,21 @@ describe('Ordena la frase', () => {
     expect(
       clearSlots(placeAll(game, ids.slice(0, 3))).slots.every((slot) => slot === undefined),
     ).toBe(true);
+  });
+
+  it('checks the sentence when its last word is placed', () => {
+    const game = createOrdena();
+    const ids = game.answer.map((token) => token.id);
+    const almost = ids.slice(0, -1).reduce((state, id) => placeAndCheck(state, id), game);
+    expect(almost.phase).toBe('arranging');
+    expect(placeAndCheck(almost, ids.at(-1) as number).phase).toBe('correct');
+    const wrong = [ids[1], ids[0], ...ids.slice(2)] as number[];
+    expect(wrong.reduce((state, id) => placeAndCheck(state, id), game).phase).toBe('checked');
+  });
+
+  it('ignores a word that cannot be placed', () => {
+    const game = placeAndCheck(createOrdena(), 0);
+    expect(placeAndCheck(game, 0)).toBe(game);
   });
 
   it('only checks a full sentence', () => {

@@ -21,16 +21,18 @@ describe('Ordena la frase screen', () => {
         name: first?.text,
       }),
     ).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Comprobar' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Comprobar' })).not.toBeInTheDocument();
   });
 
-  it('passes the round once the words are in the order heard', async () => {
+  it('checks by itself when the last word is placed, and passes the right order', async () => {
     render(<OrdenaScreen />);
     await userEvent.click(screen.getByRole('button', { name: 'Reproducir' }));
-    for (const token of tokenize(ORDENA_SENTENCES[0] ?? '')) {
+    const [last, ...firsts] = [...tokenize(ORDENA_SENTENCES[0] ?? '')].reverse();
+    for (const token of [...firsts].reverse()) {
       await userEvent.click(pileButton(token.text));
     }
-    await userEvent.click(screen.getByRole('button', { name: 'Comprobar' }));
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    await userEvent.click(pileButton(last?.text ?? ''));
     expect(screen.getByRole('status')).toHaveTextContent('¡Muy bien!');
   });
 
@@ -41,7 +43,6 @@ describe('Ordena la frase screen', () => {
     for (const token of [b, a, ...rest]) {
       await userEvent.click(pileButton(token?.text ?? ''));
     }
-    await userEvent.click(screen.getByRole('button', { name: 'Comprobar' }));
     expect(screen.getByRole('status')).toHaveTextContent(`${rest.length} de ${rest.length + 2}`);
     expect(pileButton(a?.text ?? '')).toBeEnabled();
   });

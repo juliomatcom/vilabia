@@ -28,7 +28,6 @@ describe('Construye la frase screen', () => {
     render(<ConstruyeScreen />);
     await userEvent.click(screen.getByRole('button', { name: 'Reproducir' }));
     for (const token of tokenize(first?.sentence ?? '')) await tap(token.text);
-    await userEvent.click(screen.getByRole('button', { name: 'Comprobar' }));
     expect(screen.getByRole('status')).toHaveTextContent('¡Muy bien!');
     expect(pile().getAllByRole('button')).toHaveLength(first?.extraCount ?? 0);
   });

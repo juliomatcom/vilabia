@@ -232,6 +232,16 @@ export const check = (
   };
 };
 
+/** Places a word; the word that fills the last slot checks the sentence, no button needed. */
+export const placeAndCheck = (
+  state: OrdenaState,
+  id: number,
+  rounds: readonly WordRound[] = ORDENA_ROUNDS,
+): OrdenaState => {
+  const placed = place(state, id);
+  return placed !== state && isFull(placed) ? check(placed, rounds) : placed;
+};
+
 export const nextOrdena = (
   state: OrdenaState,
   rng: Rng = Math.random,

@@ -3,16 +3,14 @@
 import { useEffect, useState } from 'react';
 import { CheckIcon } from '@/components/icons';
 import {
-  check,
   clearSlots,
   createOrdena,
-  isFull,
   isPlaced,
   lengthSteps,
   type LengthStep,
   nextOrdena,
+  placeAndCheck,
   wordCount,
-  place,
   slotMarks,
   startAt,
   tokenById,
@@ -156,7 +154,8 @@ const Pile = ({
 );
 
 /**
- * The word-order screen: slot tray, word pile, `Borrar`/`Comprobar`, a word-count picker.
+ * The word-order screen: slot tray, word pile, `Borrar`, a word-count picker. The sentence is
+ * checked as soon as its last slot is filled.
  * Ordena la frase deals the sentence's words only; Construye la frase adds extra words.
  */
 export const WordOrderGame = ({
@@ -246,7 +245,7 @@ export const WordOrderGame = ({
             <Pile
               game={game}
               locked={!player.revealed}
-              onPlace={(id) => setGame((current) => place(current, id))}
+              onPlace={(id) => setGame((current) => placeAndCheck(current, id, rounds))}
             />
             <div className="flex flex-wrap justify-center gap-3">
               <button
@@ -256,14 +255,6 @@ export const WordOrderGame = ({
                 className="cursor-pointer rounded-full bg-surface px-6 py-3 text-base font-semibold text-ink shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Borrar
-              </button>
-              <button
-                type="button"
-                onClick={() => setGame((current) => check(current, rounds))}
-                disabled={!isFull(game) || game.phase !== 'arranging'}
-                className="cursor-pointer rounded-full bg-brand px-8 py-3 text-base font-semibold tracking-wide text-white uppercase shadow-md hover:bg-brand-deep disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                Comprobar
               </button>
             </div>
           </>

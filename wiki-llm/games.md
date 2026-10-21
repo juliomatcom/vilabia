@@ -134,7 +134,7 @@ Three follow-ups to ¡Adivina la palabra! for the same learners, over sentences 
 - Words are split on spaces, punctuation stripped, every word lowercased (`tokenize`) — a capital singles a chip out, whether the first word or a name (`Lola`). The solved sentence is then shown as authored.
 - The chips are shown in an order that never equals the answer (`shuffleTokens`: random shuffles, then a guaranteed swap of two different words).
 - Tap a chip to put it in the next empty slot; tap a placed word to send it back. `Borrar` empties every slot not yet confirmed. Replay the avatar at any time.
-- `Comprobar` (once every slot is full) scores words in the right place, matching by text so a repeated word (`de … de`) counts in either of its places. All right passes the round and advances the level; otherwise the right words lock green and the wrong ones return to the pile, with `n de m palabras en su sitio`.
+- No check button: placing the word that fills the last slot checks the sentence (`placeAndCheck`). The check scores words in the right place, matching by text so a repeated word (`de … de`) counts in either of its places. All right passes the round and advances the level; otherwise the right words lock green and the wrong ones return to the pile, with `n de m palabras en su sitio`.
 
 ## Construye la frase — recognition, memory and discrimination
 
@@ -143,7 +143,7 @@ Three follow-ups to ¡Adivina la palabra! for the same learners, over sentences 
 - Source: every `porSilaba` sentence of 3+ words and every `encuentraFrase` target, one per level, fewest words first, 141 levels (`CONSTRUYE_ROUNDS`, `construye.ts`). A target in both decks is one level, its extras merged.
 - Extras are words of authored sentences, never written by rule (`extrasFor`): a slide target takes the words of its look-alike cards it lacks (`roca` → `foca`, `su`, `cabía`); a syllable sentence takes words of its group-mates (`El abuelo bebe.` → `abuela`, `bebé`, `bola`…). A word the sentence has is never an extra.
 - Extras dealt per round grow with length (`extraCountFor`): 2 up to four words, 3 up to six, 4 from seven — capped by the pool. Drawn at random each round, dropped among the shuffled words (`dealPile`), which still never read in order.
-- One slot per sentence word. An extra placed in a slot is wrong at `Comprobar` and goes back to the pile; the round passes with only the sentence's words, in order. Same word-count pills as Ordena.
+- One slot per sentence word. An extra placed in a slot is wrong at the check and goes back to the pile; the round passes with only the sentence's words, in order. Same word-count pills as Ordena.
 
 ## Audio
 

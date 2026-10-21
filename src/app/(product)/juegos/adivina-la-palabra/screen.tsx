@@ -1,8 +1,6 @@
 'use client';
 
-import { useEffect, useState, useSyncExternalStore } from 'react';
-import { useArticulation } from '@/components/articulation';
-import { Face } from '@/components/face';
+import { useEffect } from 'react';
 import { MicIcon, RefreshIcon } from '@/components/icons';
 import {
   answer,
@@ -11,20 +9,14 @@ import {
   setDifficultyOffset,
   type GameState,
 } from '@/lib/application/games/adivina/game';
-import { DIFFICULTY_RANGE, levelExaggeration } from '@/lib/application/games/adivina/level';
-import { SMILE_SHAPE } from '@/lib/domain/mouth';
-import { Player } from '@/components/player';
+import { levelExaggeration } from '@/lib/application/games/adivina/level';
 import { Tip } from '@/components/tip';
-import { useMuted } from '@/components/voice';
-import { SettingsPanel } from './settings-panel';
-import { WordCard, type CardState } from './word-card';
+import { GameHeading } from '../shared/game-heading';
+import { RoundStage, useRoundPlayer, useSeededGame } from '../shared/round-player';
+import { SettingsPanel } from '../shared/settings-panel';
+import { WordCard, type CardState } from '../shared/word-card';
 
 const ANSWER_ADVANCE_MS = 1400;
-// Once the learner has played a round, every following round starts itself — clicking play
-// on each one is pure friction. First round still waits for a click ("escucha a la logopeda").
-const AUTOPLAY_DELAY_MS = 1000;
-const NATURAL_SPEED = 1;
-const GAME_AIR_OPACITY = 0.35;
 
 const cardStateFor = (game: GameState, word: string): CardState => {
   if (game.phase === 'playing') return 'idle';
@@ -33,113 +25,31 @@ const cardStateFor = (game: GameState, word: string): CardState => {
   return 'idle';
 };
 
-const noSubscription = () => () => {};
-
-// The first round must render identically on the server and on the client's hydration
-// pass, so it can't come from Math.random. useSyncExternalStore is the sanctioned way to
-// read a value that legitimately differs between the two without a hydration mismatch.
-const useHasMounted = (): boolean =>
-  useSyncExternalStore(
-    noSubscription,
-    () => true,
-    () => false,
-  );
-
 export const AdivinaScreen = () => {
-  const hasMounted = useHasMounted();
-  const [game, setGame] = useState<GameState>(() => createGame(() => 0));
-  const [seeded, setSeeded] = useState(false);
-  const [trackedRound, setTrackedRound] = useState(game.round);
-  const [velocidad, setVelocidad] = useState(NATURAL_SPEED);
-  // Cards stay locked until the learner has played the word at least once this round.
-  const [revealed, setRevealed] = useState(false);
-
-  if (hasMounted && !seeded) {
-    setSeeded(true);
-    setGame(createGame());
-  }
-
-  // Armed by the learner's first manual play; from then on every new round starts itself.
-  const [autoplayArmed, setAutoplayArmed] = useState(false);
-
-  const roundChanged = trackedRound !== game.round;
-  if (roundChanged) {
-    setTrackedRound(game.round);
-    setVelocidad(NATURAL_SPEED);
-    setRevealed(false);
-  }
-
-  const [muted, setMuted] = useMuted();
-  // Fractional utterance volume is silent in Chrome, so DIFICULTAD gates the voice rather
-  // than fading it: audible up to Media, off at Difícil.
-  const voiceOff = muted || game.difficultyOffset >= DIFFICULTY_RANGE.hardest;
-
-  const articulation = useArticulation(game.round.target, {
-    speed: velocidad,
+  const [game, setGame] = useSeededGame(createGame);
+  const player = useRoundPlayer(game.round, game.round.target, {
     exaggeration: levelExaggeration(game.level),
-    idleShape: SMILE_SHAPE,
-    voice: { enabled: !voiceOff },
+    difficultyOffset: game.difficultyOffset,
   });
-
-  if (roundChanged) articulation.reset();
+  const { revealed } = player;
 
   useEffect(() => {
     if (game.phase === 'playing') return;
     const timer = setTimeout(() => setGame((current) => redraw(current)), ANSWER_ADVANCE_MS);
     return () => clearTimeout(timer);
-  }, [game.phase, game.round]);
-
-  const { play: playArticulation, playing } = articulation;
-  useEffect(() => {
-    if (!autoplayArmed || playing || revealed) return;
-    const timer = setTimeout(() => {
-      playArticulation();
-      setRevealed(true);
-    }, AUTOPLAY_DELAY_MS);
-    return () => clearTimeout(timer);
-  }, [game.round, autoplayArmed, playing, revealed, playArticulation]);
+  }, [game.phase, game.round, setGame]);
 
   return (
     <div className="flex flex-1 flex-col gap-8">
-      <h1 className="text-center text-2xl font-bold tracking-wide text-ink uppercase">
-        ¡Adivina la palabra!
-      </h1>
+      <GameHeading title="¡Adivina la palabra!" />
 
       <div className="flex w-full flex-col items-start gap-6 lg:flex-row">
         <div className="w-full lg:flex-1">
-          <Player
-            playing={playing}
-            onToggle={() => {
-              if (playing) {
-                articulation.pause();
-                return;
-              }
-              setAutoplayArmed(true);
-              playArticulation();
-              setRevealed(true);
-            }}
-            silenced={articulation.silenced}
+          <RoundStage
+            player={player}
             silencedLabel="Ahora mismo no hay voz para esta palabra"
-            muted={muted}
-            onMuteToggle={articulation.voice.supported ? () => setMuted(!muted) : undefined}
-          >
-            <div className="overflow-hidden rounded-4xl border border-edge bg-[radial-gradient(125%_125%_at_50%_16%,var(--color-stage),var(--color-stage-edge))] px-6 pt-6 shadow-md">
-              <Face
-                shape={articulation.shape}
-                airOpacity={GAME_AIR_OPACITY}
-                alive
-                speaking={playing}
-                label={articulation.label}
-                className="mx-auto h-64 w-auto drop-shadow-sm sm:h-80 lg:h-[22rem]"
-              />
-            </div>
-          </Player>
-
-          {!revealed && (
-            <p className="mt-6 text-center text-sm font-medium text-ink-soft" role="status">
-              Para elegir una palabra, primero escucha a la logopeda.
-            </p>
-          )}
+            lockedHint="Para elegir una palabra, primero escucha a la logopeda."
+          />
 
           <div className="relative mt-8 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
             {game.round.options.map((word, index) => (
@@ -166,8 +76,8 @@ export const AdivinaScreen = () => {
 
         <SettingsPanel
           genero="mujer"
-          velocidad={velocidad}
-          onVelocidadChange={setVelocidad}
+          velocidad={player.velocidad}
+          onVelocidadChange={player.setVelocidad}
           dificultad={game.difficultyOffset}
           onDificultadChange={(value) => setGame((current) => setDifficultyOffset(current, value))}
         />

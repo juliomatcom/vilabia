@@ -9,10 +9,14 @@
 | Game                 | Slug                 | Status            | Shape                                                                |
 | :------------------- | :------------------- | :---------------- | :------------------------------------------------------------------- |
 | ¡Adivina la palabra! | `adivina-la-palabra` | MVP, built        | Forced choice: avatar articulates a word, learner picks one of four. |
+| Frases por sílaba    | `frases-por-silaba`  | Built             | Forced choice inside one sound group: pick the sentence said.        |
+| ¿Qué frase dijo?     | `que-frase-dijo`     | Built             | Forced choice: pick the sentence said among four near-identical.     |
+| Ordena la frase      | `ordena-la-frase`    | Built             | Arrange the shuffled words of the sentence said, in order.           |
+| Construye la frase   | `construye-la-frase` | Built             | As Ordena, with look-alike extra words in the pile to leave out.     |
 | —                    | —                    | Not yet specified | More games planned. Add a row before adding a section.               |
 
 - `src/lib/application/games/index.ts` — `GAMES`, the single source for each game's slug, display name, card tagline and SEO title/description. `gameBySlug` resolves one. Never hardcode a game's metadata in a route; read it from here.
-- `/juegos` is a portal listing `GAMES`; each game plays at `/juegos/<slug>`. Only built games are listed. See [ui.md](ui.md).
+- `/juegos` is a portal listing `GAMES`; each game plays at `/juegos/<slug>`, its screen registered in `src/app/(product)/juegos/[slug]/screens.ts`. Only built games are listed. See [ui.md](ui.md).
 
 ## Shared contract
 
@@ -84,6 +88,62 @@
 - Difícil pairs inside one viseme row: `mata` / `pata` / `bata`.
 - Prohibit `DIFICULTAD` from pushing a sub-25 level onto pure homophenes. The level 25 exemption is not transferable — `drawRound` clamps the offset level to 1–25 before deciding whether homophenes are allowed.
 - `DIFICULTAD` also gates the voice: audible at Fácil and Media, silent at Difícil (`offset >= DIFFICULTY_RANGE.hardest` → `voice.enabled: false`). A fade was the intent but Chrome renders any fractional utterance volume as silence, so it is on/off, not a dial. Audio is a permanent affordance up to Media; at Difícil the mouth carries the round. No second voice-only control; the player's mute is the only manual switch.
+
+## Sentence games — shared rules
+
+Four follow-ups to ¡Adivina la palabra! for the same learners, over sentences authored by speech therapists.
+
+- Watch-and-respond only. No speech input; no mic pill on these screens.
+- Sentences go through `articulate` unchanged: one g2p pass per word, every word keeps its own lexical stress (function words included), no cross-word linking — pipeline stage 3 is still OPEN. Decided for the MVP; revisit if the speech therapist flags a sentence.
+- Same shell as the word game: `Player` + `Face`, voice on by default, app-wide mute, replay on demand, answers locked until the sentence has been played once, autoplay ~1s into every round after the learner's first manual play. `src/app/(product)/juegos/shared/round-player.tsx` (`useRoundPlayer`, `RoundStage`, `useSeededGame`) is that shell; ¡Adivina la palabra! renders it too. Never fork it per game.
+- `VELOCIDAD` and `DIFICULTAD` as in the word game: speed resets to x1.0 every round; `DIFICULTAD` shifts exaggeration by the same ±5 level offset and silences the voice at Difícil (`voiceAllowed`).
+- No distractor generation and no sentence editing by rule: every card is authored. Changes go through `phrases.json`.
+- Levels walk the authored order. A correct answer advances; a wrong one holds. Slide order is assumed easy → hard, unconfirmed with the speech therapist.
+- Exaggeration — `phraseExaggeration(progress, offset)` lays a game's progress through its list (0 first entry, 1 last) onto `levelExaggeration`'s 1–25 line, so the first sentence is as clinical as level 1 and the last as natural as level 25.
+- After the last entry, a "¡Lo has conseguido!" panel offers "Volver a empezar" (back to the first entry, `DIFICULTAD` kept).
+- Feedback for children: `¡Muy bien!` on a right answer; on a miss the right card carries ✓, the wrong one goes red and the others fade (`WordCard` `dimmed`), so nothing else reads as green.
+- Each screen credits its sentence set's authors under the tip.
+- Rules are pure, in `src/lib/application/games/frases/` (`shared.ts`, `que-frase.ts`, `por-silaba.ts`, `ordena.ts`), tested there.
+
+### Phrase data
+
+- `src/lib/domain/phrases/phrases.json` — tracked, editable without touching TypeScript. Keys: `credits`, `porSilaba` (21 groups of `syllables` + `sentences`, document order), `encuentraFrase.frases_1|frases_2` (`slide`, `target`, four `cards`, deck order), `ordena` (20 sentences; Ordena la frase also plays `porSilaba`'s).
+- Sources: `.local/frases/` (untracked) — Alberto Abarca's «Frases 1» and «Frases 2» slides (`encuentraFrase`, `ordena`); Cristina Vega and Goretti Rodríguez's «Frases por sílabas» (`porSilaba`). Text kept as authored, typos included (`Lola esta sola`, `rie`, `Pepé`).
+- `src/lib/domain/phrases/index.ts` — `SYLLABLE_GROUPS`, `FIND_SENTENCES` (both decks flattened, `frases_1` first, tagged with `deck`), `ORDER_SENTENCES`, `PHRASE_CREDITS`.
+- `phrases.test.ts` — no empty entry, no duplicate sentence within a card set, every `encuentraFrase` target among its four cards. `src/lib/application/games/frases/articulates.test.ts` — every sentence in every set articulates.
+
+## Frases por sílaba — gentle on-ramp
+
+- Source: `porSilaba`. A group is one consonant sound (`ba · bo · be · bu · bi`) and its sentences.
+- Round: the avatar articulates one sentence of the group; the learner picks it among up to four of the group's sentences (target plus three others at random; a smaller group shows them all).
+- A correct answer retires the sentence; a wrong one sends it to the back of the group. The group passes once every sentence has been recognised; then the next group in document order.
+- Every group is also its own entry point: a row of syllable pills above the avatar (`groupShortLabels` — each group's first syllable not already shown by an earlier one, so the two `ja` groups read `ja` and `gi`).
+- Progress line: `Sonido n de 21 · Frase k de m`.
+
+## ¿Qué frase dijo? — recognition
+
+- Source: `encuentraFrase`. One authored entry per level, 40 levels: `frases_1` slides 15→1, then `frases_2` slides 25→1.
+- Round: the avatar articulates `target`; the learner picks it among the entry's four `cards`, shuffled.
+- Wrong answer: the same entry again, reshuffled, after a longer pause (2.8s) so the learner reads the ✓ card.
+
+## Ordena la frase — recognition and memory
+
+- Source: every authored sentence of three words or more from both documents — `porSilaba` (short, 3–7 words) and `ordena` (the slides, 6–11 words) — one per level, 123 levels (`ORDENA_SENTENCES` in `ordena.ts`).
+- Order: fewest words first, authored order within a length (`byLength`), so the game opens on `El abuelo bebe.` and ends on the slides. Reorders and filters only; never writes or edits a sentence. Two-word sentences (`Lola suma.`) are left out: their only wrong order is a swap.
+- A row of word-count pills (`3` … `11`) above the stage jumps to the first sentence of that length (`lengthSteps`, `startAt`); the pill of the current sentence's length is pressed.
+- Words are split on spaces, punctuation stripped, every word lowercased (`tokenize`) — a capital singles a chip out, whether the first word or a name (`Lola`). The solved sentence is then shown as authored.
+- The chips are shown in an order that never equals the answer (`shuffleTokens`: random shuffles, then a guaranteed swap of two different words).
+- Tap a chip to put it in the next empty slot; tap a placed word to send it back. `Borrar` empties every slot not yet confirmed. Replay the avatar at any time.
+- No check button: placing the word that fills the last slot checks the sentence (`placeAndCheck`). The check scores words in the right place, matching by text so a repeated word (`de … de`) counts in either of its places. All right passes the round and advances the level; otherwise the right words lock green and the wrong ones return to the pile, with `n de m palabras en su sitio`.
+
+## Construye la frase — recognition, memory and discrimination
+
+- Ordena la frase with extra words in the pile that are not in the sentence: the learner picks only the words said and orders them. Asked for by the speech therapist as the harder step after Ordena.
+- Same rules and screen as Ordena (`WordOrderGame`, `ordena.ts`): a level is a `WordRound` — sentence, `extras` pool, `extraCount` dealt. Ordena's rounds deal none (`plainRounds`).
+- Source: every `porSilaba` sentence of 3+ words and every `encuentraFrase` target, one per level, fewest words first, 141 levels (`CONSTRUYE_ROUNDS`, `construye.ts`). A target in both decks is one level, its extras merged.
+- Extras are words of authored sentences, never written by rule (`extrasFor`): a slide target takes the words of its look-alike cards it lacks (`roca` → `foca`, `su`, `cabía`); a syllable sentence takes words of its group-mates (`El abuelo bebe.` → `abuela`, `bebé`, `bola`…). A word the sentence has is never an extra.
+- Extras dealt per round grow with length (`extraCountFor`): 2 up to four words, 3 up to six, 4 from seven — capped by the pool. Drawn at random each round, dropped among the shuffled words (`dealPile`), which still never read in order.
+- One slot per sentence word. An extra placed in a slot is wrong at the check and goes back to the pile; the round passes with only the sentence's words, in order. Same word-count pills as Ordena.
 
 ## Audio
 

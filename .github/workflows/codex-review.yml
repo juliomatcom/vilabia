@@ -20,7 +20,7 @@ jobs:
     name: review
     # pull_request_target hands secrets to forks; never review them. Drafts are still moving.
     if: github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
       # Pinned to a release: this job holds OPENAI_API_KEY and pull-requests write.
       - uses: juliomatcom/gtp-reviewer@v1.0.0

@@ -68,7 +68,7 @@ Sampled from the design reference. Values are decisions, not approximations of a
 | `/juegos/<slug>`     | `JUEGOS`    | One game's screen, keyed by slug. Five built games. See [games.md](games.md).                            |
 | `/progreso`          | `PROGRESO`  | Blank placeholder, `noindex`. Nav item deactivated — reachable only by direct URL. Metrics unspecified.  |
 | `/perfil`            | `MI PERFIL` | Blank placeholder, `noindex`. Nav item deactivated — reachable only by direct URL. Identity unspecified. |
-| `/debug`             | —           | Library tester, local-only, outside the shell.                                                           |
+| `/debug`             | —           | Library tester, dev-only, outside the shell.                                                             |
 
 - A blank placeholder renders the shell, the screen title and nothing else. It is not a "coming soon" screen.
 - `JUEGOS` is the portal, active for `/juegos` and every `/juegos/<slug>`.

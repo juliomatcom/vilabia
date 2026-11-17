@@ -5,7 +5,7 @@
 
 ## Source
 
-- _Articulemas — Nivel inicial, con color_, Comunicar-Nos (coord. Belinda Haro Castilla, María Blanco Casillas). Licence CC BY-NC-SA: reference only, no commercial use, never shipped in the app.
+- _Articulemas — Nivel inicial, con color_, Comunicar-Nos (coord. Belinda Haro Castilla, María Blanco Casillas). Licence CC BY-NC-SA: reference only, no commercial use, never shipped in the app. Committed in the public repo under that licence, not the repo's CC BY 4.0 (see `README.md`).
 - Sent by the speech therapist as the definitive reference for `SHAPES` (`src/lib/domain/mouth/shape.ts`). Original PDF at `.local/articulemas.pdf`, not committed.
 - Photos extracted from the PDF and cropped to the inner frame. File name = letter, lowercase; one file per card.
 - Card colour is the PDF's own key: white for vowels, a colour per consonant.

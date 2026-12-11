@@ -16,7 +16,7 @@ export const metadata: Metadata = pageSeo({
   path: '/contribuir',
 });
 
-const REPO = 'https://github.com/juliomatcom/vilabia.com';
+const REPO = 'https://github.com/juliomatcom/vilabia';
 const EXTERNAL = { target: '_blank', rel: 'noopener noreferrer' } as const;
 
 const BUTTON_CLASS =

@@ -12,11 +12,11 @@ describe('Contribuir', () => {
     render(<Contribuir />);
     expect(screen.getByRole('link', { name: /ver el código/i })).toHaveAttribute(
       'href',
-      'https://github.com/juliomatcom/vilabia.com',
+      'https://github.com/juliomatcom/vilabia',
     );
     expect(screen.getByRole('link', { name: /escribir un mensaje/i })).toHaveAttribute(
       'href',
-      'https://github.com/juliomatcom/vilabia.com/issues/new',
+      'https://github.com/juliomatcom/vilabia/issues/new',
     );
   });
 });

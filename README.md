@@ -1,6 +1,6 @@
 # Vilabia
 
-[![CI](https://github.com/juliomatcom/vilabia.com/actions/workflows/ci.yml/badge.svg)](https://github.com/juliomatcom/vilabia.com/actions/workflows/ci.yml)
+[![CI](https://github.com/juliomatcom/vilabia/actions/workflows/ci.yml/badge.svg)](https://github.com/juliomatcom/vilabia/actions/workflows/ci.yml)
 [![License: CC BY 4.0](https://img.shields.io/badge/license-CC%20BY%204.0-lightgrey.svg)](LICENSE)
 
 Free lipreading exercises in Spanish, at [vilabia.com](https://vilabia.com). An animated avatar says a word or a sentence without sound cues; you read its lips and answer. Built as a support tool for speech therapy and for people with hearing loss.

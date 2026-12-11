@@ -70,7 +70,7 @@ const JSON_LD = {
       name: SITE_NAME,
       url: SITE_URL,
       logo: `${SITE_URL}/icon.svg`,
-      sameAs: ['https://github.com/juliomatcom/vilabia.com'],
+      sameAs: ['https://github.com/juliomatcom/vilabia'],
       founder: {
         '@type': 'Person',
         name: 'Julio César Martín',

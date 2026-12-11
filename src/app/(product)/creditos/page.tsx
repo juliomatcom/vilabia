@@ -63,7 +63,7 @@ export default function Creditos() {
       />
       <section className="relative isolate overflow-hidden rounded-3xl bg-hero p-8 sm:p-12">
         <Mark className="pointer-events-none absolute -top-6 -right-6 -z-10 h-56 w-56 opacity-20 sm:h-72 sm:w-72" />
-        <div className="flex max-w-4xl flex-col gap-4">
+        <div className="flex flex-col gap-4">
           <span className="inline-flex items-center gap-2 self-start rounded-full bg-surface px-3.5 py-1.5 text-xs font-bold tracking-wider text-brand-deep uppercase shadow-sm">
             <HeartIcon className="h-4 w-4" />
             Créditos

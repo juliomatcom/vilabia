@@ -66,7 +66,7 @@ export default function Contribuir() {
     <div className="flex flex-1 flex-col gap-8 pb-8">
       <section className="relative isolate overflow-hidden rounded-3xl bg-hero p-8 sm:p-12">
         <GitHubIcon className="pointer-events-none absolute -top-8 -right-8 -z-10 h-56 w-56 text-ink opacity-10 sm:h-72 sm:w-72" />
-        <div className="flex max-w-4xl flex-col gap-4">
+        <div className="flex flex-col gap-4">
           <h1 className="text-3xl font-bold text-ink sm:text-4xl lg:text-5xl">
             Ayúdanos a mejorar Vilabia
           </h1>

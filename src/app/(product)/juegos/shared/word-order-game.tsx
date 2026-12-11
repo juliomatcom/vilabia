@@ -109,7 +109,7 @@ const Slots = ({
               className={`${CHIP} ${
                 locked && marks[slot]
                   ? 'gap-1 border-2 border-correct-edge bg-correct text-correct-ink'
-                  : 'cursor-pointer border-2 border-brand bg-white text-ink hover:-translate-y-0.5'
+                  : 'cursor-pointer border-2 border-brand bg-surface text-ink hover:-translate-y-0.5'
               }`}
             >
               {locked && <CheckIcon className="h-4 w-4" />}

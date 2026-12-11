@@ -24,7 +24,7 @@ export const SettingsPanel = ({
         <select
           value={genero}
           disabled
-          className="rounded-lg border border-edge bg-white px-3 py-2 uppercase opacity-60"
+          className="rounded-lg border border-edge bg-surface px-3 py-2 uppercase opacity-60"
         >
           <option value="mujer">Mujer</option>
         </select>

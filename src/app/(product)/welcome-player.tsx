@@ -12,7 +12,11 @@ import {
 const GREETING = 'Hola, bienvenido';
 
 export const WelcomePlayer = () => (
-  <div className="relative mb-12 rounded-[2.5rem] bg-hero px-4 pt-10 pb-10 sm:mb-10 sm:px-10 sm:pb-8">
+  <div className="from-hero to-stage relative mb-12 rounded-[2.5rem] bg-linear-to-br px-4 pt-10 pb-10 shadow-lg sm:mb-10 sm:px-10 sm:pb-8">
+    <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[2.5rem]">
+      <div className="bg-brand/25 absolute -top-24 -right-16 h-72 w-72 rounded-full blur-3xl" />
+      <div className="bg-surface/40 absolute -bottom-24 -left-16 h-64 w-64 rounded-full blur-3xl" />
+    </div>
     <div className="pointer-events-none absolute inset-0 hidden overflow-hidden sm:block">
       <ClockIcon className="text-ink-soft absolute top-14 left-1/2 h-8 w-8 -translate-x-47.5" />
       <SoundWaveIcon className="text-ink-soft absolute top-1/2 left-1/2 h-9 w-9 -translate-x-27.5 -translate-y-1/2" />

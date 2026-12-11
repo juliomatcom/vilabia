@@ -28,8 +28,41 @@ html {
   --color-card-4: #fbe0d2;
 }
 
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --color-canvas: #0b1a20;
+  --color-surface: #13262e;
+  --color-panel: #1a323b;
+  --color-edge: #254651;
+  --color-ink: #e6f2f4;
+  --color-ink-soft: #9db4bc;
+  --color-stage: #1d3a43;
+  --color-stage-edge: #12303a;
+  --color-tile: #6b5a2a;
+  --color-correct: #1f4a2a;
+  --color-correct-ink: #b6ecbd;
+  --color-wrong: #4a2220;
+  --color-wrong-ink: #f6b9b3;
+  --color-hero: #1f4a4f;
+  --color-card-2: #254a5e;
+  --color-card-3: #2d4f2f;
+  --color-card-4: #5e3a2b;
+}
+
 body {
-  background: var(--color-canvas);
+  background-color: var(--color-canvas);
+  background-image:
+    radial-gradient(
+      60rem 40rem at 95% -10%,
+      color-mix(in srgb, var(--color-brand) 30%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      50rem 36rem at -10% 105%,
+      color-mix(in srgb, var(--color-hero) 80%, transparent),
+      transparent
+    );
+  background-attachment: fixed;
   color: var(--color-ink);
   font-family: system-ui, sans-serif;
 }

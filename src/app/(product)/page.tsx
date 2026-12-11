@@ -103,11 +103,19 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
       />
 
-      <div className="flex flex-col gap-2">
-        <h1 className="text-ink text-2xl font-bold sm:text-3xl lg:text-4xl">
-          Logopedia online: Aprende a leer los labios jugando
+      <div className="flex flex-col gap-3">
+        <span className="bg-surface text-brand-deep ring-edge/60 inline-flex items-center gap-2 self-start rounded-full px-3.5 py-1.5 text-xs font-bold tracking-wider uppercase shadow-sm ring-1">
+          <span className="bg-correct-edge h-2 w-2 rounded-full" />
+          Gratis · Sin registro
+        </span>
+        <h1 className="text-ink text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">
+          Logopedia online: Aprende a{' '}
+          <span className="from-brand to-brand-deep bg-linear-to-r bg-clip-text text-transparent">
+            leer los labios
+          </span>{' '}
+          jugando
         </h1>
-        <p className="text-ink-soft text-base">
+        <p className="text-ink-soft max-w-3xl text-base sm:text-lg">
           Ejercicios gratuitos para entrenar la lectura labial con un avatar animado. Útil para
           logopedas y personas con pérdida auditiva.
         </p>
@@ -117,8 +125,12 @@ export default function Home() {
 
       <section className="grid gap-6 sm:grid-cols-3">
         {BENEFITS.map(({ title, body, icons: [First, Second] }) => (
-          <div key={title} className="bg-surface flex flex-col gap-3 rounded-2xl p-6 shadow-sm">
-            <div className="flex items-center gap-2">
+          <div
+            key={title}
+            className="bg-surface ring-edge/60 group relative flex flex-col gap-3 overflow-hidden rounded-3xl p-6 shadow-sm ring-1 transition-all hover:-translate-y-1 hover:shadow-xl"
+          >
+            <div className="from-brand to-brand-deep absolute inset-x-0 top-0 h-1.5 bg-linear-to-r opacity-70 transition-opacity group-hover:opacity-100" />
+            <div className="bg-hero flex w-fit items-center gap-2 rounded-2xl px-4 py-3">
               <First className="text-ink h-7 w-7" />
               <Second className="text-ink h-6 w-6" />
             </div>
@@ -128,7 +140,7 @@ export default function Home() {
         ))}
       </section>
 
-      <section className="bg-surface flex flex-col gap-4 rounded-2xl p-6 sm:p-8 shadow-sm">
+      <section className="bg-surface ring-edge/60 border-brand flex flex-col gap-4 rounded-3xl border-l-8 p-6 shadow-sm ring-1 sm:p-8">
         <h2 className="text-ink text-xl font-bold sm:text-2xl">
           Por qué leer los labios importa tanto
         </h2>
@@ -167,7 +179,7 @@ export default function Home() {
           {FAQ.map(({ q, a }) => (
             <details
               key={q}
-              className="bg-surface group rounded-2xl p-5 shadow-sm [&_summary::-webkit-details-marker]:hidden"
+              className="bg-surface ring-edge/60 group rounded-2xl p-5 shadow-sm ring-1 transition-shadow hover:shadow-md [&_summary::-webkit-details-marker]:hidden"
             >
               <summary className="text-ink flex cursor-pointer items-center justify-between gap-3 text-sm font-semibold sm:text-base">
                 {q}

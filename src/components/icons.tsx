@@ -44,23 +44,57 @@ export const ChartIcon = ({ className }: IconProps) => (
   </svg>
 );
 
-export const UserIcon = ({ className }: IconProps) => (
+export const HeartIcon = ({ className }: IconProps) => (
   <svg viewBox="0 0 24 24" fill="none" className={className ?? base} aria-hidden="true">
-    <circle cx={12} cy={8.5} r={3.5} stroke="currentColor" strokeWidth={1.8} />
     <path
-      d="M5 20c1.1-3.4 4-5 7-5s5.9 1.6 7 5"
+      d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"
       stroke="currentColor"
       strokeWidth={1.8}
-      strokeLinecap="round"
+      strokeLinejoin="round"
     />
   </svg>
 );
 
-export const GearIcon = ({ className }: IconProps) => (
+export const CodeIcon = ({ className }: IconProps) => (
   <svg viewBox="0 0 24 24" fill="none" className={className ?? base} aria-hidden="true">
-    <circle cx={12} cy={12} r={3} stroke="currentColor" strokeWidth={1.8} />
     <path
-      d="M12 3.5v2M12 18.5v2M20.5 12h-2M5.5 12h-2M17.8 6.2l-1.4 1.4M7.6 16.4l-1.4 1.4M17.8 17.8l-1.4-1.4M7.6 7.6 6.2 6.2"
+      d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+export const StethoscopeIcon = ({ className }: IconProps) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className ?? base} aria-hidden="true">
+    <path
+      d="M6 4v5a4 4 0 0 0 8 0V4M10 13v2a4 4 0 0 0 8 0v-1"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+    />
+    <circle cx={18} cy={12} r={2} stroke="currentColor" strokeWidth={1.8} />
+  </svg>
+);
+
+export const MoonIcon = ({ className }: IconProps) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className ?? base} aria-hidden="true">
+    <path
+      d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+export const SunIcon = ({ className }: IconProps) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className ?? base} aria-hidden="true">
+    <circle cx={12} cy={12} r={4} stroke="currentColor" strokeWidth={1.8} />
+    <path
+      d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"
       stroke="currentColor"
       strokeWidth={1.8}
       strokeLinecap="round"
@@ -190,6 +224,33 @@ export const MuteIcon = ({ className }: IconProps) => (
   <svg viewBox="0 0 24 24" fill="none" className={className ?? base} aria-hidden="true">
     <path
       d="M4 9h3l4-3.5v13L7 15H4zM16 9.5l4 5M20 9.5l-4 5"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+export const GitHubIcon = ({ className }: IconProps) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className={className ?? base} aria-hidden="true">
+    <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+  </svg>
+);
+
+export const ShareIcon = ({ className }: IconProps) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className ?? base} aria-hidden="true">
+    <circle cx={6} cy={12} r={2.5} stroke="currentColor" strokeWidth={1.8} />
+    <circle cx={17.5} cy={6} r={2.5} stroke="currentColor" strokeWidth={1.8} />
+    <circle cx={17.5} cy={18} r={2.5} stroke="currentColor" strokeWidth={1.8} />
+    <path d="m8.2 10.8 7.1-3.6M8.2 13.2l7.1 3.6" stroke="currentColor" strokeWidth={1.8} />
+  </svg>
+);
+
+export const LightbulbIcon = ({ className }: IconProps) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className ?? base} aria-hidden="true">
+    <path
+      d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.7.5 1 1.2 1 2.1h5c0-.9.3-1.6 1-2.1A6 6 0 0 0 12 3Z"
       stroke="currentColor"
       strokeWidth={1.8}
       strokeLinecap="round"

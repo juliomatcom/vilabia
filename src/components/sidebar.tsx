@@ -7,13 +7,14 @@ import {
   ChartIcon,
   CloseIcon,
   GamepadIcon,
-  GearIcon,
+  GitHubIcon,
+  HeartIcon,
   HomeIcon,
   MenuIcon,
   MouthIcon,
-  UserIcon,
   type IconProps,
 } from './icons';
+import { ThemeNavItem } from './theme-toggle';
 import { Wordmark } from './wordmark';
 
 const NAV_ITEMS: readonly {
@@ -26,7 +27,8 @@ const NAV_ITEMS: readonly {
   { href: '/formas-de-la-boca', label: 'FORMAS', Icon: MouthIcon },
   { href: '/juegos', label: 'JUEGOS', Icon: GamepadIcon },
   { href: '/progreso', label: 'PROGRESO', Icon: ChartIcon, disabled: true },
-  { href: '/perfil', label: 'MI PERFIL', Icon: UserIcon, disabled: true },
+  { href: '/contribuir', label: 'CONTRIBUIR', Icon: GitHubIcon },
+  { href: '/creditos', label: 'CRÉDITOS', Icon: HeartIcon },
 ];
 
 const ITEM_BASE =
@@ -37,7 +39,7 @@ export const Sidebar = () => {
   const [open, setOpen] = useState(false);
 
   return (
-    <nav className="bg-surface flex shrink-0 flex-col gap-4 rounded-3xl p-4 md:w-64 md:gap-6 md:p-5">
+    <nav className="bg-surface ring-edge/60 flex shrink-0 flex-col gap-4 rounded-3xl p-4 shadow-lg ring-1 md:sticky md:top-6 md:h-fit md:w-64 md:gap-6 md:p-5">
       <div className="flex items-center justify-between">
         <Wordmark />
         <button
@@ -75,7 +77,9 @@ export const Sidebar = () => {
                 aria-current={active ? 'page' : undefined}
                 onClick={() => setOpen(false)}
                 className={`${ITEM_BASE} ${
-                  active ? 'bg-brand text-white' : 'text-ink hover:bg-canvas'
+                  active
+                    ? 'from-brand to-brand-deep bg-linear-to-br text-white shadow-md'
+                    : 'text-ink hover:bg-canvas hover:translate-x-0.5'
                 }`}
               >
                 <Icon />
@@ -85,14 +89,7 @@ export const Sidebar = () => {
           );
         })}
         <li className="md:hidden">
-          <span
-            aria-disabled="true"
-            title="Disponible próximamente"
-            className={`${ITEM_BASE} text-ink-soft/50 cursor-not-allowed`}
-          >
-            <GearIcon />
-            AJUSTES
-          </span>
+          <ThemeNavItem className={`${ITEM_BASE} text-ink hover:bg-canvas cursor-pointer`} />
         </li>
       </ul>
     </nav>

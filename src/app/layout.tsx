@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { THEME_INIT_SCRIPT } from '@/components/theme';
 import { VoiceWarmup } from '@/components/voice';
 import './globals.css';
 
@@ -57,7 +58,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: '#4eafb2',
-  colorScheme: 'light',
+  colorScheme: 'light dark',
 };
 
 const JSON_LD = {
@@ -87,7 +88,10 @@ const JSON_LD = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="es" className="h-full antialiased">
+    <html lang="es" className="h-full antialiased" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="min-h-full flex flex-col">
         <script
           type="application/ld+json"

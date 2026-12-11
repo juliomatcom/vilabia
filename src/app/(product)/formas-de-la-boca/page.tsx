@@ -72,7 +72,7 @@ export default function FormasDeLaBoca() {
         </p>
       </div>
 
-      <section className="flex flex-col gap-4 rounded-2xl bg-surface p-6 shadow-sm sm:p-8">
+      <section className="flex flex-col gap-4 rounded-2xl bg-surface p-6 shadow-sm ring-1 ring-edge/60 sm:p-8">
         <h2 className="text-xl font-bold text-ink sm:text-2xl">Qué lees cuando lees los labios</h2>
         <p className="text-sm text-ink-soft sm:text-base">
           No lees letras: lees formas. La boca no dibuja la ortografía, hace un gesto por cada
@@ -86,7 +86,7 @@ export default function FormasDeLaBoca() {
         </p>
       </section>
 
-      <section className="flex flex-col gap-4 rounded-2xl bg-surface p-6 shadow-sm sm:p-8">
+      <section className="flex flex-col gap-4 rounded-2xl bg-surface p-6 shadow-sm ring-1 ring-edge/60 sm:p-8">
         <h2 className="text-xl font-bold text-ink sm:text-2xl">El alfabeto</h2>
         <p className="text-sm text-ink-soft sm:text-base">
           Cada casilla es una letra. Debajo de cada boca va el sonido, entre barras y en alfabeto
@@ -99,7 +99,7 @@ export default function FormasDeLaBoca() {
         </div>
       </section>
 
-      <section className="flex flex-col gap-4 rounded-2xl bg-surface p-6 shadow-sm sm:p-8">
+      <section className="flex flex-col gap-4 rounded-2xl bg-surface p-6 shadow-sm ring-1 ring-edge/60 sm:p-8">
         <h2 className="text-xl font-bold text-ink sm:text-2xl">Las que se confunden de serie</h2>
         <p className="text-sm text-ink-soft sm:text-base">
           Algunas formas no se pueden separar solo mirando. No es un defecto del método: es el
@@ -118,7 +118,7 @@ export default function FormasDeLaBoca() {
         </dl>
       </section>
 
-      <section className="flex flex-col gap-4 rounded-2xl bg-hero p-6 shadow-sm sm:p-8">
+      <section className="flex flex-col gap-4 rounded-2xl bg-hero p-6 shadow-sm ring-1 ring-edge/60 sm:p-8">
         <h2 className="text-xl font-bold text-ink sm:text-2xl">Cómo practicar esto</h2>
         <ol className="flex list-decimal flex-col gap-2 pl-5 text-sm text-ink/90 sm:text-base">
           <li>

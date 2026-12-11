@@ -23,7 +23,7 @@ Goal: every screen in the design frame, on the design's colours, with the four n
 
 ### 3c. Screens — DONE
 
-- `/` `INICIO`, `/progreso` `PROGRESO`, `/perfil` `MI PERFIL` — blank, shell and title only (`src/components/screen-title.tsx`).
+- `/` `INICIO`, `/progreso` `PROGRESO` — blank, shell and title only (`src/components/screen-title.tsx`).
 - `/juegos` `JUEGOS` — built straight through to Step 5 below rather than staged as an empty frame first.
 - "Hello world" home page and its test replaced.
 

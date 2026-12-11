@@ -11,12 +11,24 @@ describe('Sidebar', () => {
     expect(screen.getByRole('link', { name: /juegos/i })).toHaveAttribute('href', '/juegos');
   });
 
-  it('renders progreso and perfil as disabled, not links', () => {
+  it('renders progreso as disabled, not a link', () => {
     render(<Sidebar />);
     expect(screen.queryByRole('link', { name: /progreso/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: /mi perfil/i })).not.toBeInTheDocument();
     expect(screen.getByText('PROGRESO')).toHaveAttribute('aria-disabled', 'true');
-    expect(screen.getByText('MI PERFIL')).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('links créditos and has no profile or login entry', () => {
+    render(<Sidebar />);
+    expect(screen.getByRole('link', { name: /créditos/i })).toHaveAttribute('href', '/creditos');
+    expect(screen.queryByText(/perfil|login|sesión/i)).not.toBeInTheDocument();
+  });
+
+  it('links contribuir', () => {
+    render(<Sidebar />);
+    expect(screen.getByRole('link', { name: /contribuir/i })).toHaveAttribute(
+      'href',
+      '/contribuir',
+    );
   });
 
   it('toggles the collapsed mobile menu', async () => {

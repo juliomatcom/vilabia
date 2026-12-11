@@ -6,7 +6,7 @@ import { GamePreview } from './game-previews';
 export const GameCard = ({ game }: { readonly game: GameMeta }) => (
   <Link
     href={`/juegos/${game.slug}`}
-    className="flex flex-col gap-4 rounded-3xl bg-surface p-5 shadow-lg transition-shadow hover:shadow-xl"
+    className="ring-edge/60 flex flex-col gap-4 rounded-3xl bg-surface p-5 shadow-lg ring-1 transition-all hover:-translate-y-1 hover:shadow-2xl"
   >
     <h2 className="text-center text-lg font-bold tracking-wide text-ink uppercase">{game.name}</h2>
     <GamePreview slug={game.slug} />

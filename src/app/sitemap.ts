@@ -15,6 +15,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'monthly',
       priority: 0.7,
     },
+    { url: `${SITE_URL}/contribuir`, lastModified, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${SITE_URL}/creditos`, lastModified, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${SITE_URL}/juegos`, lastModified, changeFrequency: 'monthly', priority: 0.8 },
     ...GAMES.map((game) => ({
       url: `${SITE_URL}/juegos/${game.slug}`,

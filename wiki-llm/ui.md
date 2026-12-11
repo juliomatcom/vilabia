@@ -7,12 +7,14 @@
 ## Target
 
 - Tablet landscape first. The design is drawn at 1408×768.
-- Desktop widens the main column; the sidebar width is fixed. The whole shell caps at 1440px (`max-w-360`) and centers, so it never stretches to the full width of an ultra-wide screen. All four product routes share one `src/app/(product)/layout.tsx` — there is exactly one shell, not a per-page copy.
+- Desktop widens the main column; the sidebar width is fixed. The whole shell caps at 1680px (`max-w-420`) and centers, so it never stretches to the full width of an ultra-wide screen. All product routes share one `src/app/(product)/layout.tsx` — there is exactly one shell, not a per-page copy.
 - A screen's own content must fill that main column, not add a second, narrower cap of its own (no per-screen `max-w-*` on top of the shell's). `INICIO`'s hero and `JUEGOS`'s stage row both go edge to edge of the main column for this reason — a screen that stopped short would look narrower than the others even though the shell is identical, which is exactly the bug a stray `max-w-3xl` caused once already.
-- The shell carries `w-full` alongside `mx-auto max-w-360`. It is a flex item of `body` (`flex flex-col`), and per flexbox an item with an auto cross-axis margin never gets `align-self: stretch` — without an explicit width it sizes to fit-content, so each route ends up as wide as its own content and `JUEGOS`, `PROGRESO` and `MI PERFIL` render narrower than `INICIO`.
+- The shell carries `w-full` alongside `mx-auto max-w-420`. It is a flex item of `body` (`flex flex-col`), and per flexbox an item with an auto cross-axis margin never gets `align-self: stretch` — without an explicit width it sizes to fit-content, so each route ends up as wide as its own content and `JUEGOS` and `PROGRESO` render narrower than `INICIO`.
 - `html { scrollbar-gutter: stable }` in `globals.css` — without it, a page tall enough to scroll gets a scrollbar the others don't, narrowing the viewport by its width and visibly shifting the centered shell (sidebar included) sideways between routes.
+- From `md`, `<main>` carries `zoom: 0.88` so page pieces render smaller than the sidebar; the sidebar is not scaled. Change the one value to rescale every screen.
 - Responsive down to phone. Shell is `flex-col` below `md`, `flex-row` from `md`; padding `p-3 sm:p-6`. Below `md` the sidebar is a full-width top bar — wordmark left, hamburger button right (`MenuIcon`/`CloseIcon`, `md:hidden`) — and the nav list is collapsed (`hidden`) until toggled, then stacks vertically; tapping a link closes it. From `md` it is the fixed `w-64` left column with the list always shown and the hamburger gone. `Sidebar` owns the open/closed `useState`.
-- Single light theme. No dark mode — the palette is the product's identity, and a dark inversion was never designed.
+- Two themes: light (default) and dark. Dark overrides the colour tokens under `html[data-theme='dark']` in `globals.css`; brand, `--color-brand-deep`, `-edge` accents of correct/wrong stay the same. The choice persists in `localStorage` key `vilabia-theme`; an inline `<head>` script (`THEME_INIT_SCRIPT`) sets `data-theme` before paint. State lives in `src/components/theme.ts` (`useTheme`).
+- Use tokens, never `bg-white`, for anything that must follow the theme.
 - Copy is Spanish, hardcoded, same rule as `/debug`. No i18n framework.
 
 ## Palette
@@ -50,25 +52,27 @@ Sampled from the design reference. Values are decisions, not approximations of a
 - Two columns: fixed sidebar left, scrolling main right on `--color-canvas`.
 - Sidebar is `--color-surface`, full height, rounded outer corners, no border.
 - Sidebar top: the Vilabia wordmark — `Mark` (a teal "V" whose two strokes converge on a red lip shape, with a small speech-bubble-with-dots top-right) plus "Vilabia" in `--color-ink`. `Mark` and `src/components/wordmark.tsx` live together; `src/app/icon.svg` is the standalone favicon (the `Mark` alone) and must be kept visually in sync by hand — there is no shared source.
-- Sidebar nav, in order: `INICIO`, `FORMAS`, `JUEGOS`, `PROGRESO`, `MI PERFIL`. Icon left, uppercase label right.
+- Sidebar nav, in order: `INICIO`, `FORMAS`, `JUEGOS`, `PROGRESO`, `CONTRIBUIR`, `CRÉDITOS`. Icon left, uppercase label right.
 - Active item is a filled `--color-brand` pill spanning the sidebar's inner width; its icon and label go white.
 - Inactive item is transparent with `--color-ink` icon and label.
-- `PROGRESO` and `MI PERFIL` are deactivated: rendered as non-interactive `<span>` (not `Link`), `aria-disabled`, `text-ink-soft/50`, `cursor-not-allowed`, `title="Disponible próximamente"`. Their screens still exist and still carry `robots: { index: false }`.
-- Product shell footer: one centered line under `<main>`, `text-xs text-ink-soft`, "Creado por Julio César Martín" linking to `https://x.com/depre_cuba` (new tab, `rel="noopener noreferrer"`).
-- `AJUSTES` — from `md` up, a white pill button in the top-right of the main column (`SettingsPill`, `hidden md:flex`), present on every screen. Below `md` that pill is hidden and `AJUSTES` shows instead as the last item of the collapsible sidebar nav (`md:hidden`, `GearIcon`). Deactivated in both places: `disabled` / `aria-disabled`, `text-ink-soft/50`, `cursor-not-allowed`, `title="Disponible próximamente"` — same treatment as the deactivated nav items.
+- `PROGRESO` is deactivated: rendered as non-interactive `<span>` (not `Link`), `aria-disabled`, `text-ink-soft/50`, `cursor-not-allowed`, `title="Disponible próximamente"`. Its screen still exists and still carries `robots: { index: false }`.
+- No accounts: no login, signup or profile entry anywhere. Progress is local.
+- Product shell footer: one centered line under `<main>`, `text-xs text-ink-soft`, "Creado por Julio César Martín y Cristina Vega · Créditos", the last word linking to `/creditos`.
+- Theme toggle (was `AJUSTES`) — from `md` up, a `--color-surface` pill in the top-right of the main column (`SettingsPill` in `theme-toggle.tsx`, `hidden md:flex`), present on every screen. Label `Modo oscuro` (moon icon) in light, `Modo claro` (sun icon) in dark; `aria-pressed`. Below `md` it is the last item of the collapsible sidebar nav (`ThemeNavItem`, `md:hidden`).
 - `/debug` keeps its own bare layout and never renders this shell.
 
 ## Screens
 
-| Route                | Nav item    | State                                                                                                    |
-| :------------------- | :---------- | :------------------------------------------------------------------------------------------------------- |
-| `/`                  | `INICIO`    | Marketing entry point: headline, hero player demo, three benefit cards, link to `JUEGOS`.                |
-| `/formas-de-la-boca` | `FORMAS`    | Public reference: the full alphabet, each letter's mouth shapes, for beginners. See anatomy below.       |
-| `/juegos`            | `JUEGOS`    | Catalogue portal: one card per game in `GAMES`, each linking to its own route.                           |
-| `/juegos/<slug>`     | `JUEGOS`    | One game's screen, keyed by slug. Five built games. See [games.md](games.md).                            |
-| `/progreso`          | `PROGRESO`  | Blank placeholder, `noindex`. Nav item deactivated — reachable only by direct URL. Metrics unspecified.  |
-| `/perfil`            | `MI PERFIL` | Blank placeholder, `noindex`. Nav item deactivated — reachable only by direct URL. Identity unspecified. |
-| `/debug`             | —           | Library tester, dev-only, outside the shell.                                                             |
+| Route                | Nav item     | State                                                                                                                                         |
+| :------------------- | :----------- | :-------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                  | `INICIO`     | Marketing entry point: headline, hero player demo, three benefit cards, link to `JUEGOS`.                                                     |
+| `/formas-de-la-boca` | `FORMAS`     | Public reference: the full alphabet, each letter's mouth shapes, for beginners. See anatomy below.                                            |
+| `/juegos`            | `JUEGOS`     | Catalogue portal: one card per game in `GAMES`, each linking to its own route.                                                                |
+| `/juegos/<slug>`     | `JUEGOS`     | One game's screen, keyed by slug. Five built games. See [games.md](games.md).                                                                 |
+| `/progreso`          | `PROGRESO`   | Blank placeholder, `noindex`. Nav item deactivated — reachable only by direct URL. Metrics unspecified.                                       |
+| `/contribuir`        | `CONTRIBUIR` | Non-technical call to help: hero, four cards (share, report/idea, speech therapists, programmers), GitHub steps, X fallback. Indexed.         |
+| `/creditos`          | `CRÉDITOS`   | Credits: hero, two creator cards (Cristina Vega logopeda with photo, Julio César Martín programador), contributions, CC BY 4.0 note. Indexed. |
+| `/debug`             | —            | Library tester, dev-only, outside the shell.                                                                                                  |
 
 - A blank placeholder renders the shell, the screen title and nothing else. It is not a "coming soon" screen.
 - `JUEGOS` is the portal, active for `/juegos` and every `/juegos/<slug>`.

@@ -33,7 +33,7 @@ export const Player = ({
       {children}
       <span
         aria-hidden="true"
-        className={`border-brand absolute top-5 left-5 flex h-16 w-16 items-center justify-center rounded-full border-4 bg-white/75 shadow-lg transition-opacity duration-300 ${
+        className={`border-brand absolute top-5 left-5 flex h-16 w-16 items-center justify-center rounded-full border-4 bg-surface/75 shadow-lg transition-opacity duration-300 ${
           playing ? 'pointer-events-none opacity-0' : 'cursor-pointer opacity-100'
         }`}
       >
@@ -47,7 +47,7 @@ export const Player = ({
         aria-pressed={muted}
         aria-label={muted ? 'Activar sonido' : 'Silenciar'}
         title={silenced && !muted ? silencedLabel : undefined}
-        className="border-brand absolute top-5 right-5 flex h-16 w-16 cursor-pointer items-center justify-center rounded-full border-4 bg-white/75 shadow-lg"
+        className="border-brand absolute top-5 right-5 flex h-16 w-16 cursor-pointer items-center justify-center rounded-full border-4 bg-surface/75 shadow-lg"
       >
         {muted || silenced ? (
           <MuteIcon className="text-ink-soft h-7 w-7" />
@@ -59,7 +59,7 @@ export const Player = ({
       silenced && (
         <span
           title={silencedLabel}
-          className="text-ink-soft pointer-events-none absolute top-5 right-5 flex h-12 w-12 items-center justify-center rounded-full bg-white/75 shadow-md"
+          className="text-ink-soft pointer-events-none absolute top-5 right-5 flex h-12 w-12 items-center justify-center rounded-full bg-surface/75 shadow-md"
         >
           <MuteIcon className="h-6 w-6" />
           <span className="sr-only">{silencedLabel}</span>

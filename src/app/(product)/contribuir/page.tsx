@@ -77,7 +77,7 @@ export default function Contribuir() {
         </div>
       </section>
 
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         {WAYS.map(({ Icon, title, text, cta }) => (
           <article
             key={title}
@@ -100,7 +100,7 @@ export default function Contribuir() {
 
       <section className="flex flex-col gap-5 rounded-3xl bg-surface p-6 shadow-sm ring-1 ring-edge/60 sm:p-8">
         <h2 className="text-xl font-bold text-ink sm:text-2xl">Cómo escribirnos, paso a paso</h2>
-        <ol className="grid gap-3 md:grid-cols-3">
+        <ol className="grid grid-cols-1 gap-3 md:grid-cols-3">
           {STEPS.map((step, i) => (
             <li key={step} className="flex gap-4 rounded-2xl bg-panel p-5">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-bold text-white">

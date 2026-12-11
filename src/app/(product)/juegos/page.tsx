@@ -16,7 +16,7 @@ export default function Juegos() {
       <h1 className="text-center text-2xl font-bold tracking-wide text-ink uppercase">
         Selección de juegos Vilabia
       </h1>
-      <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
         {GAMES.map((game) => (
           <GameCard key={game.slug} game={game} />
         ))}

@@ -152,7 +152,7 @@ export default function Creditos() {
 
       <section className="flex flex-col gap-5 rounded-3xl bg-surface p-6 shadow-sm ring-1 ring-edge/60 sm:p-8">
         <h2 className="text-xl font-bold text-ink sm:text-2xl">Qué aporta cada una</h2>
-        <dl className="grid gap-3 md:grid-cols-2">
+        <dl className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {CONTRIBUTIONS.map(({ who, what }) => (
             <div key={who} className="flex flex-col gap-1 rounded-2xl bg-panel p-5">
               <dt className="text-sm font-bold tracking-wide text-brand-deep uppercase">{who}</dt>

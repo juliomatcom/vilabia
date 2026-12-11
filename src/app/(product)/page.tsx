@@ -124,7 +124,7 @@ export default function Home() {
 
       <WelcomePlayer />
 
-      <section className="grid gap-6 sm:grid-cols-3">
+      <section className="grid grid-cols-1 gap-6 sm:grid-cols-3">
         {BENEFITS.map(({ title, body, icons: [First, Second] }) => (
           <div
             key={title}

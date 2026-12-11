@@ -116,7 +116,7 @@ export default function Home() {
           </span>{' '}
           jugando
         </h1>
-        <p className="text-ink-soft max-w-3xl text-base sm:text-lg">
+        <p className="text-ink-soft text-base sm:text-lg">
           Ejercicios gratuitos para entrenar la lectura labial con un avatar animado. Útil para
           logopedas y personas con pérdida auditiva.
         </p>

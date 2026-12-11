@@ -1,14 +1,38 @@
 import type { Metadata } from 'next';
+import { pageSeo } from '@/app/seo';
 import Image from 'next/image';
 import Link from 'next/link';
 import { CodeIcon, HeartIcon, StethoscopeIcon } from '@/components/icons';
 import { Mark } from '@/components/wordmark';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageSeo({
   title: 'Créditos: quién hace Vilabia',
   description:
     'Vilabia nace de la unión de una logopeda y un programador: Cristina Vega, logopeda en Gijón, y Julio César Martín, desarrollador.',
-  alternates: { canonical: '/creditos' },
+  path: '/creditos',
+});
+
+const JSON_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: 'Créditos: quién hace Vilabia',
+  url: 'https://vilabia.com/creditos',
+  inLanguage: 'es-ES',
+  mainEntity: [
+    {
+      '@type': 'Person',
+      name: 'Cristina Vega',
+      jobTitle: 'Logopeda',
+      url: 'https://www.tulogopeda.org/quienes-somos-41',
+      workLocation: { '@type': 'Place', name: 'Gijón, Asturias' },
+    },
+    {
+      '@type': 'Person',
+      name: 'Julio César Martín',
+      jobTitle: 'Desarrollador de software',
+      sameAs: ['https://github.com/juliomatcom', 'https://x.com/depre_cuba'],
+    },
+  ],
 };
 
 const EXTERNAL = { target: '_blank', rel: 'noopener noreferrer' } as const;
@@ -33,6 +57,10 @@ const CONTRIBUTIONS: readonly { readonly who: string; readonly what: string }[] 
 export default function Creditos() {
   return (
     <div className="flex flex-1 flex-col gap-8 pb-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
+      />
       <section className="relative isolate overflow-hidden rounded-3xl bg-hero p-8 sm:p-12">
         <Mark className="pointer-events-none absolute -top-6 -right-6 -z-10 h-56 w-56 opacity-20 sm:h-72 sm:w-72" />
         <div className="flex max-w-4xl flex-col gap-4">

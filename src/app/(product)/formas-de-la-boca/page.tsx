@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { pageSeo } from '@/app/seo';
 import { AlphabetChart } from '@/components/alphabet-chart';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageSeo({
   title: 'Las formas de la boca, letra a letra: el alfabeto para leer los labios',
   description:
     'Guía para empezar a leer los labios en español: la forma que hace la boca con cada letra del alfabeto, qué sonidos tiene cada letra y cuáles se confunden entre sí.',
+  path: '/formas-de-la-boca',
   keywords: [
     'lectura labial',
     'leer los labios',
@@ -18,8 +20,7 @@ export const metadata: Metadata = {
     'pérdida auditiva',
     'hipoacusia',
   ],
-  alternates: { canonical: '/formas-de-la-boca' },
-};
+});
 
 const JSON_LD = {
   '@context': 'https://schema.org',

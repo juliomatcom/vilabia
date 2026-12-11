@@ -1,13 +1,14 @@
 import type { Metadata } from 'next';
 import { GAMES } from '@/lib/application/games';
+import { pageSeo } from '@/app/seo';
 import { GameCard } from './game-card';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageSeo({
   title: 'Juegos de lectura labial',
   description:
     'Elige un ejercicio de lectura labial de Vilabia. Cada juego entrena el reconocimiento de palabras leyendo los labios de un avatar animado, con dificultad progresiva.',
-  alternates: { canonical: '/juegos' },
-};
+  path: '/juegos',
+});
 
 export default function Juegos() {
   return (

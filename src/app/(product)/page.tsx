@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
 import { ChatDotsIcon, ChildFaceIcon, ClockIcon, EarIcon, RocketIcon } from './hero-icons';
 import { MicIcon } from '@/components/icons';
+import { pageSeo } from '@/app/seo';
 import { WelcomePlayer } from './welcome-player';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageSeo({
   title: 'Logopedia online: Aprende a leer los labios jugando',
   description:
     'Ejercicios gratuitos para entrenar la lectura labial con un avatar animado. Útil para logopedas, terapia con un logopeda infantil, y para personas con pérdida auditiva o hipoacusia.',
+  path: '/',
   keywords: [
     'lectura labial',
     'leer los labios',
@@ -19,8 +21,7 @@ export const metadata: Metadata = {
     'entrenamiento auditivo',
     'comunicación cara a cara',
   ],
-  alternates: { canonical: '/' },
-};
+});
 
 const FAQ: readonly { readonly q: string; readonly a: string }[] = [
   {

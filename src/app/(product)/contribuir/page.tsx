@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageSeo } from '@/app/seo';
 import {
   CodeIcon,
   GitHubIcon,
@@ -8,12 +9,12 @@ import {
   type IconProps,
 } from '@/components/icons';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageSeo({
   title: 'Contribuir: ayuda a mejorar Vilabia',
   description:
     'Vilabia es gratuita y abierta. Comparte la web, avisa de errores, propón palabras y frases o colabora con el código.',
-  alternates: { canonical: '/contribuir' },
-};
+  path: '/contribuir',
+});
 
 const REPO = 'https://github.com/juliomatcom/vilabia.com';
 const EXTERNAL = { target: '_blank', rel: 'noopener noreferrer' } as const;

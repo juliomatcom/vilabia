@@ -73,20 +73,20 @@ export default function Creditos() {
           </h1>
           <p className="text-base text-ink/80 sm:text-lg">
             Vilabia existe porque una logopeda sabe cómo se aprende a leer los labios y un
-            programador supo convertirlo en juego. Esta es la gente detrás.
+            programador supo convertirlo en juego.
           </p>
         </div>
       </section>
 
       <div className="flex flex-col gap-6">
         <article className="flex flex-col overflow-hidden rounded-3xl bg-surface shadow-md ring-1 ring-edge/60 transition-shadow hover:shadow-xl md:flex-row">
-          <div className="relative aspect-[4/3] w-full shrink-0 bg-stage md:aspect-auto md:min-h-80 md:w-2/5">
+          <div className="relative aspect-[4/3] w-full shrink-0 bg-stage md:aspect-auto md:min-h-80 md:w-80 lg:w-96">
             <Image
               src="/cristina-vega.jpg"
               alt="Cristina Vega, logopeda, sentada en su consulta"
               fill
               unoptimized
-              sizes="(min-width: 768px) 40vw, 100vw"
+              sizes="(min-width: 1024px) 24rem, (min-width: 768px) 20rem, 100vw"
               className="object-cover object-[50%_25%]"
             />
           </div>
@@ -115,15 +115,15 @@ export default function Creditos() {
         </article>
 
         <article className="flex flex-col overflow-hidden rounded-3xl bg-surface shadow-md ring-1 ring-edge/60 transition-shadow hover:shadow-xl md:flex-row">
-          <div className="relative flex aspect-[4/3] w-full shrink-0 items-center justify-center overflow-hidden bg-brand md:aspect-auto md:min-h-80 md:w-2/5">
-            <div className="absolute -bottom-16 -left-10 h-56 w-56 rounded-full bg-brand-deep/60" />
-            <div className="absolute -top-12 -right-8 h-44 w-44 rounded-full bg-white/15" />
-            <span
-              aria-hidden="true"
-              className="relative font-mono text-6xl font-bold tracking-tight text-white sm:text-7xl"
-            >
-              {'</>'}
-            </span>
+          <div className="relative aspect-[4/3] w-full shrink-0 bg-stage md:aspect-auto md:min-h-80 md:w-80 lg:w-96">
+            <Image
+              src="/julio-martin.jpg"
+              alt="Julio César Martín, programador"
+              fill
+              unoptimized
+              sizes="(min-width: 1024px) 24rem, (min-width: 768px) 20rem, 100vw"
+              className="object-cover object-[62%_52%]"
+            />
           </div>
           <div className="flex flex-1 flex-col justify-center gap-4 p-6 sm:p-10">
             <span className={ROLE_CLASS}>
@@ -163,7 +163,7 @@ export default function Creditos() {
       </section>
 
       <section className="flex flex-col items-start gap-4 rounded-3xl bg-hero p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
-        <p className="max-w-xl text-sm text-ink/90 sm:text-base">
+        <p className="text-sm text-ink/90 sm:text-base">
           Vilabia es de uso libre. El código, los textos y las listas de palabras y frases se
           comparten bajo licencia CC BY 4.0: reutilízalos citando a Vilabia.
         </p>

@@ -52,7 +52,7 @@ The product shell and all four screens are built — see [ui.md](ui.md). `JUEGOS
 - `JUEGOS` (`/juegos`) — catalogue portal over `GAMES`; each game plays at `/juegos/<slug>` (`[slug]` route, `dynamicParams = false`, statically generated per game). Game metadata is data, not per-route code — see [games.md](games.md).
 - `PROGRESO` (`/progreso`) — history and per-viseme accuracy, aggregated across games. Blank placeholder. OPEN: metrics.
 - `CONTRIBUIR` (`/contribuir`) — static page for non-technical users; routes feedback to GitHub issues of `juliomatcom/vilabia`, X as fallback.
-- `CRÉDITOS` (`/creditos`) — static credits page. Photo of Cristina Vega at `public/cristina-vega.jpg`, shown with `next/image` `unoptimized` (static export).
+- `CRÉDITOS` (`/creditos`) — static credits page. Photos of both creators (`public/cristina-vega.jpg`, `public/julio-martin.jpg`), shown with `next/image` `unoptimized` (static export).
 - Theme toggle (top-right pill, formerly `AJUSTES`) — switches light/dark, nothing else yet. OPEN: dialect, avatar, accessibility settings. Global settings only; per-round settings belong to the game.
 
 ## SEO

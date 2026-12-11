@@ -63,16 +63,16 @@ Sampled from the design reference. Values are decisions, not approximations of a
 
 ## Screens
 
-| Route                | Nav item     | State                                                                                                                                         |
-| :------------------- | :----------- | :-------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`                  | `INICIO`     | Marketing entry point: headline, hero player demo, three benefit cards, link to `JUEGOS`.                                                     |
-| `/formas-de-la-boca` | `FORMAS`     | Public reference: the full alphabet, each letter's mouth shapes, for beginners. See anatomy below.                                            |
-| `/juegos`            | `JUEGOS`     | Catalogue portal: one card per game in `GAMES`, each linking to its own route.                                                                |
-| `/juegos/<slug>`     | `JUEGOS`     | One game's screen, keyed by slug. Five built games. See [games.md](games.md).                                                                 |
-| `/progreso`          | `PROGRESO`   | Blank placeholder, `noindex`. Nav item deactivated — reachable only by direct URL. Metrics unspecified.                                       |
-| `/contribuir`        | `CONTRIBUIR` | Non-technical call to help: hero, four cards (share, report/idea, speech therapists, programmers), GitHub steps, X fallback. Indexed.         |
-| `/creditos`          | `CRÉDITOS`   | Credits: hero, two creator cards (Cristina Vega logopeda with photo, Julio César Martín programador), contributions, CC BY 4.0 note. Indexed. |
-| `/debug`             | —            | Library tester, dev-only, outside the shell.                                                                                                  |
+| Route                | Nav item     | State                                                                                                                                               |
+| :------------------- | :----------- | :-------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                  | `INICIO`     | Marketing entry point: headline, hero player demo, three benefit cards, link to `JUEGOS`.                                                           |
+| `/formas-de-la-boca` | `FORMAS`     | Public reference: the full alphabet, each letter's mouth shapes, for beginners. See anatomy below.                                                  |
+| `/juegos`            | `JUEGOS`     | Catalogue portal: one card per game in `GAMES`, each linking to its own route.                                                                      |
+| `/juegos/<slug>`     | `JUEGOS`     | One game's screen, keyed by slug. Five built games. See [games.md](games.md).                                                                       |
+| `/progreso`          | `PROGRESO`   | Blank placeholder, `noindex`. Nav item deactivated — reachable only by direct URL. Metrics unspecified.                                             |
+| `/contribuir`        | `CONTRIBUIR` | Non-technical call to help: hero, four cards (share, report/idea, speech therapists, programmers), GitHub steps, X fallback. Indexed.               |
+| `/creditos`          | `CRÉDITOS`   | Credits: hero, two creator cards (Cristina Vega logopeda, Julio César Martín programador, each with photo), contributions, CC BY 4.0 note. Indexed. |
+| `/debug`             | —            | Library tester, dev-only, outside the shell.                                                                                                        |
 
 - A blank placeholder renders the shell, the screen title and nothing else. It is not a "coming soon" screen.
 - `JUEGOS` is the portal, active for `/juegos` and every `/juegos/<slug>`.

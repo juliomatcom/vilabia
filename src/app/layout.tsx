@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from 'next';
 import { THEME_INIT_SCRIPT } from '@/components/theme';
 import { VoiceWarmup } from '@/components/voice';
 import './globals.css';
+import { SITE_URL } from '@/app/seo';
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://vilabia.com';
 const SITE_NAME = 'Vilabia';
 const DESCRIPTION =
   'Vilabia es una plataforma de logopedia online con ejercicios de lectura labial gratuitos. Practica reconocer palabras leyendo los labios de un avatar animado: ideal como apoyo de un logopeda infantil o de adultos, y para personas con pérdida auditiva o hipoacusia.';

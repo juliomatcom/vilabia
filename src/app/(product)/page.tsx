@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { ChatDotsIcon, ChildFaceIcon, ClockIcon, EarIcon, RocketIcon } from './hero-icons';
 import { MicIcon } from '@/components/icons';
-import { pageSeo } from '@/app/seo';
+import { SITE_URL, pageSeo } from '@/app/seo';
 import { WelcomePlayer } from './welcome-player';
 
 export const metadata: Metadata = pageSeo({
@@ -55,7 +55,7 @@ const JSON_LD = [
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
     name: 'Vilabia',
-    url: 'https://vilabia.com',
+    url: SITE_URL,
     applicationCategory: 'EducationalApplication',
     operatingSystem: 'Web',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },

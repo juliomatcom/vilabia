@@ -1,6 +1,5 @@
 import type { MetadataRoute } from 'next';
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://vilabia.com';
+import { SITE_URL } from '@/app/seo';
 
 export const dynamic = 'force-static';
 

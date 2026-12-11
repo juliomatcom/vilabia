@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { pageSeo } from '@/app/seo';
+import { SITE_URL, pageSeo } from '@/app/seo';
 import Image from 'next/image';
 import Link from 'next/link';
 import { CodeIcon, HeartIcon, StethoscopeIcon } from '@/components/icons';
@@ -16,7 +16,7 @@ const JSON_LD = {
   '@context': 'https://schema.org',
   '@type': 'AboutPage',
   name: 'Créditos: quién hace Vilabia',
-  url: 'https://vilabia.com/creditos',
+  url: `${SITE_URL}/creditos`,
   inLanguage: 'es-ES',
   mainEntity: [
     {

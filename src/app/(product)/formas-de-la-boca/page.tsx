@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { pageSeo } from '@/app/seo';
+import { SITE_URL, pageSeo } from '@/app/seo';
 import { AlphabetChart } from '@/components/alphabet-chart';
 
 export const metadata: Metadata = pageSeo({
@@ -33,7 +33,7 @@ const JSON_LD = {
   educationalLevel: 'Principiante',
   teaches: 'Lectura labial en español',
   isAccessibleForFree: true,
-  url: 'https://vilabia.com/formas-de-la-boca',
+  url: `${SITE_URL}/formas-de-la-boca`,
 };
 
 const CONFUSABLE: readonly { readonly pair: string; readonly note: string }[] = [

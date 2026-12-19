@@ -76,6 +76,9 @@ Anyone reviewing the numbers has to be told four things, or the corrections come
 ## The face
 
 - `src/components/face.tsx` — a vector face drawn in code, modelled on `assets/models/woman-animated.jpeg`. Head, hair with a wrapped bun, ears with gold studs, brows, eyes, nose, neck and shirt, with gradient shading and a dark outline.
+- `Face` takes optional `crop` (`{ x, y, size }`): renders `viewBox="${x} ${y} ${size} ${size}"`; absent keeps `0 0 400 440`. `CLOSE_UP = { x: 60, y: 108, size: 280 }` is exported from the same file and keeps the chin in frame with the mouth fully open.
+- Game stages render `Face` cropped to `CLOSE_UP`; `INICIO` and `/debug` keep the uncropped face.
+- Pointer-follow gaze maps the pointer into the active viewBox (origin + size), so it stays centred when cropped.
 - Symmetric parts (ears, brows, nostrils, hair strands, collar, cheek shading) are drawn once and mirrored by `BothSides`; edit the left side only.
 - The shadow under the chin is a gradient over the neck that fades downward. A solid band there read as a necklace.
 - Proportions are measured off the model, not eyeballed. Landmarks as a fraction of hairline→chin height: brow 0.32, eye 0.46, nose base 0.66, mouth 0.79, widest 0.53, hair top −0.20, bun centre −0.30.
@@ -86,7 +89,7 @@ Anyone reviewing the numbers has to be told four things, or the corrections come
 - **Its quality is unresolved.** Matching the measured proportions did not make it look right; what is missing is drawing craft — varied line weight, hair built from overlapping locks rather than a filled blob. Proportions are measurable, craft is not. Treat a full redraw as needing an illustrator, not another pass.
 - `src/components/mouth-art.tsx` holds the mouth drawing as a bare `<g>`, so it nests inside the face with a transform. `parametric-mouth.tsx` is the same art wrapped in its own `<svg>` for the tuner and the legend.
 - The chin drops with `jaw`, and the mouth shifts down slightly with it. Everything else is static.
-- `alive` gates all idle liveliness — the CSS blink and the pointer-follow gaze. Default off: the face is a still drawing. Only an active game passes it (`/juegos/<slug>`, and `/debug`); `INICIO` and the `JUEGOS` catalogue cards render a dead-still face.
+- `alive` gates all idle liveliness — the CSS blink and the pointer-follow gaze. Default off: the face is a still drawing. Only an active game passes it (`/juegos/<slug>`, and `/debug`); `INICIO` renders a dead-still face.
 - With `alive` on: the eyes follow the pointer while idle, each computing its own angle so the gaze converges, and the eyes blink. `speaking` then centres them and detaches the listener: during playback the face looks straight ahead, only the mouth moving (the blink continues), so the avatar is still until the learner presses play.
 - Gaze deflection is capped at ±6 horizontally and ±3 vertically, and reaches full travel 130 units from the eye. Push it further and the iris leaves the lid.
 - Prohibit cheek highlights, blush, and creases at the mouth corners. The first two read as makeup; the third reads as wrinkles. Both were tried and rejected.

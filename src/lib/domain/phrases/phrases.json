@@ -37,7 +37,7 @@
     },
     {
       "syllables": ["sa", "si", "se", "su", "so"],
-      "sentences": ["Lola esta sola.", "Lola sale sola.", "La ola sale sola.", "La osa sale sola."]
+      "sentences": ["Lola está sola.", "Lola sale sola.", "La ola sale sola.", "La osa sale sola."]
     },
     {
       "syllables": ["ma", "mu", "me", "mi", "mo"],
@@ -124,7 +124,7 @@
       "sentences": [
         "La lluvia baja de las nubes.",
         "De la llama sale humo.",
-        "El bebé llora y rie.",
+        "El bebé llora y ríe.",
         "Mete las llaves en el llavero.",
         "Lola sube y baja de las sillas."
       ]
@@ -134,7 +134,7 @@
       "sentences": [
         "Jaime sube a los chopos.",
         "El bebé lleva chupete rojo.",
-        "Pepé chuta la pelota.",
+        "Pepe chuta la pelota.",
         "Lola tiene una chapa.",
         "El chino se va a la China."
       ]
@@ -223,26 +223,6 @@
         ]
       },
       {
-        "slide": 14,
-        "target": "Mi gato no come espinas, solo come pienso",
-        "cards": [
-          "Mi gato no come espinas, solo come pienso",
-          "Mi gato no come espinas, pero come pienso",
-          "Mi pato no come espinas, solo come pienso",
-          "Mi gata no come espinas, solo come pienso"
-        ]
-      },
-      {
-        "slide": 13,
-        "target": "En la isla había un tesoro debajo de una roca",
-        "cards": [
-          "En la isla había un tesoro debajo de una roca",
-          "En su isla había un tesoro debajo de una roca",
-          "En su isla había un tesoro debajo de una foca",
-          "En su isla cabía un tesoro debajo de una roca"
-        ]
-      },
-      {
         "slide": 12,
         "target": "La noche estaba oscura y llena de ruidos",
         "cards": [
@@ -250,46 +230,6 @@
           "La cueva seguía oscura y llena de ruidos",
           "La cueva estaba oscura y llena de ruidos",
           "La noche estaba oscura y llena de ruidos"
-        ]
-      },
-      {
-        "slide": 11,
-        "target": "El armario de la ropa está cerrado y ordenado",
-        "cards": [
-          "El armario de su ropa está cerrado y ordenado",
-          "El armario de la ropa está cerrado y ordenado",
-          "El armario de tu ropa está cerrado y ordenado",
-          "El armario de su ropa está sellado y ordenado"
-        ]
-      },
-      {
-        "slide": 10,
-        "target": "En la rama más alta vive una familia de ardillas",
-        "cards": [
-          "En la cama más alta vive una familia de ardillas",
-          "En la rama más alta vive una familia de ardillas",
-          "En la cama más alta vive una pandilla de ardillas",
-          "En la rama más alta vive una pandilla de ardillas"
-        ]
-      },
-      {
-        "slide": 9,
-        "target": "Felipe ordena su estuche para ir al colegio",
-        "cards": [
-          "Felipe ordena su estuche para ir al colegio",
-          "Felipe arregla su enchufe para ir al colegio",
-          "Felipe arregla tu enchufe para ir al colegio",
-          "Felipe arregla su estuche para ir al colegio"
-        ]
-      },
-      {
-        "slide": 8,
-        "target": "La antena de mi casa está en el tejado más alto",
-        "cards": [
-          "La antena de mi casa está en el tejado más alto",
-          "La ventana de mi casa está en el tejado más alto",
-          "La ventana de mi casa está en un tejado muy alto",
-          "La antena de mi casa está en un tejado muy alto"
         ]
       },
       {
@@ -320,16 +260,6 @@
           "El niño está tumbado en una manta de algodón",
           "El niño está sentado en una manta de algodón",
           "El indio está sentado en una manta de algodón"
-        ]
-      },
-      {
-        "slide": 4,
-        "target": "Empuja el carro con fuerza porque es muy pesado",
-        "cards": [
-          "Estira del carro con fuerza porque es muy pesado",
-          "Estira del carro con cuerda porque es muy pesado",
-          "Empuja el carro con fuerza porque es muy pesado",
-          "Estira del carro con ruedas porque es muy pesado"
         ]
       },
       {
@@ -365,16 +295,6 @@
     ],
     "frases_2": [
       {
-        "slide": 25,
-        "target": "Los patitos nadaban cerca de la orilla",
-        "cards": [
-          "Los patitos nadaban cerca de la orilla",
-          "Los patitos jugaban cerca de la orilla",
-          "Los pajaritos nadaban cerca de tu orilla",
-          "Los patitos nadaban cerca de tu orilla"
-        ]
-      },
-      {
         "slide": 24,
         "target": "Hemos visto un búho en el hueco del torreón",
         "cards": [
@@ -382,16 +302,6 @@
           "Hemos visto un búho en el techo del torreón",
           "Hemos visto un búho en el techo del barracón",
           "Hemos visto un búho en el hueco del barracón"
-        ]
-      },
-      {
-        "slide": 23,
-        "target": "En la fiesta de Ana había una tarta enorme",
-        "cards": [
-          "En la siesta de Ana había una tarta enorme",
-          "En la siesta de Ana había una torta enorme",
-          "En la fiesta de Ana había una torta enorme",
-          "En la fiesta de Ana había una tarta enorme"
         ]
       },
       {
@@ -405,86 +315,6 @@
         ]
       },
       {
-        "slide": 21,
-        "target": "La película ha terminado a la una de la noche",
-        "cards": [
-          "La película ha acabado a la una de la noche",
-          "La película ha terminado a la una de la noche",
-          "La película ha acabado a las dos de la noche",
-          "La canícula ha terminado a la una de la noche"
-        ]
-      },
-      {
-        "slide": 20,
-        "target": "El armario de la ropa está cerrado y ordenado",
-        "cards": [
-          "El armario de la ropa está cerrado y ordenado",
-          "El armario de la sopa está cerrado y ordenado",
-          "El armario de la sopa está cercado y ordenado",
-          "El andamio de la ropa está cerrado y ordenado"
-        ]
-      },
-      {
-        "slide": 19,
-        "target": "Felipe ordena su estuche para ir al colegio",
-        "cards": [
-          "Felipe ordena su estuche para ir al colegio",
-          "Felipe ordena su enchufe para ir al colegio",
-          "Felipe arregla su enchufe para ir al colegio",
-          "Felipe arregla su estuche para ir al colegio"
-        ]
-      },
-      {
-        "slide": 18,
-        "target": "Las leonas cuidan de sus jóvenes cachorros",
-        "cards": [
-          "Los leones cuidan de sus jóvenes cacharros",
-          "Las leonas cuidan de sus jóvenes cachorros",
-          "Las leonas cuidan de sus jóvenes cacharros",
-          "Los leones cuidan de sus jóvenes cachorros"
-        ]
-      },
-      {
-        "slide": 17,
-        "target": "El río ha estado helado casi todo el invierno",
-        "cards": [
-          "El tío ha estado pelado casi todo el invierno",
-          "El río ha estado helado casi todo el invierno",
-          "El río ha estado pelado casi todo el invierno",
-          "El tío ha estado helado casi todo el invierno"
-        ]
-      },
-      {
-        "slide": 16,
-        "target": "Iremos de vacaciones con mi abuela materna",
-        "cards": [
-          "Iremos de vacaciones con mi abuela materna",
-          "Iremos de vacaciones con mi abuelo paterno",
-          "Iremos de vacaciones con mi abuela paterna",
-          "Iremos de votaciones con mi abuelo paterno"
-        ]
-      },
-      {
-        "slide": 15,
-        "target": "El fontanero arregló el grifo de la cocina",
-        "cards": [
-          "El montañero arregló el grito de la cocina",
-          "El montañero arregló el grifo de la cocina",
-          "El fontanero arregló el grifo de la tocina",
-          "El fontanero arregló el grifo de la cocina"
-        ]
-      },
-      {
-        "slide": 14,
-        "target": "¿Cuánto te han costado las botas de fútbol?",
-        "cards": [
-          "¿Cuánto le han costado las botas de fútbol?",
-          "¿Cuánto te han costado las botas de fútbol?",
-          "¿Cuánto te han tardado las bolas de fútbol?",
-          "¿Cuánto te han tardado las botas de fútbol?"
-        ]
-      },
-      {
         "slide": 13,
         "target": "¿Sabes dónde está la pelota de baloncesto?",
         "cards": [
@@ -492,26 +322,6 @@
           "¿Sabéis dónde está la pelota de balonmano?",
           "¿Sabéis dónde está la pelota de baloncesto?",
           "¿Sabes dónde está la pelota de baloncesto?"
-        ]
-      },
-      {
-        "slide": 12,
-        "target": "Quiero aprender a dividir por dos cifras",
-        "cards": [
-          "Quiere atender a dividir por dos cifras",
-          "Quiero aprender a dividir por dos cifras",
-          "Quiero atender a dividir por dos cifras",
-          "Quiere aprender a dividir por dos cifras"
-        ]
-      },
-      {
-        "slide": 11,
-        "target": "Su bicicleta se estropeó al final de la cuesta",
-        "cards": [
-          "Tu bicicleta se estropeó al final de la cuesta",
-          "Tu bicicleta se estropeó al final de la apuesta",
-          "Su bicicleta se estropeó al final de la cuesta",
-          "Su bicicleta se estropeó al final de la apuesta"
         ]
       },
       {
@@ -545,16 +355,6 @@
         ]
       },
       {
-        "slide": 7,
-        "target": "Cuanto más lo miro menos me gusta su color",
-        "cards": [
-          "Cuanto más lo mira menos le gusta su calor",
-          "Cuanto más lo miro menos me gusta su color",
-          "Cuanto más lo miro menos me gusta su calor",
-          "Cuanto más lo mira menos le gusta su color"
-        ]
-      },
-      {
         "slide": 6,
         "target": "¿Has probado las empanadillas de la abuela?",
         "cards": [
@@ -562,26 +362,6 @@
           "¿Han robado las empanadillas de la abuela?",
           "¿Has robado las empanadillas de la abuela?",
           "¿Han probado las empanadillas de la abuela?"
-        ]
-      },
-      {
-        "slide": 5,
-        "target": "No hemos encontrado naranjas a buen precio",
-        "cards": [
-          "No hemos encontrado naranjas a buen precio",
-          "No hemos encontrado naranjos a buen precio",
-          "No hemos recordado naranjos a buen precio",
-          "No hemos recordado naranjas a buen precio"
-        ]
-      },
-      {
-        "slide": 4,
-        "target": "Subieron al tejado para arreglar la antena",
-        "cards": [
-          "Subieron al tejado para aserrar la antena",
-          "Salieron al tejado para aserrar la antena",
-          "Salieron al tejado para arreglar la antena",
-          "Subieron al tejado para arreglar la antena"
         ]
       },
       {
@@ -627,7 +407,7 @@
     "El bocadillo de la merienda no estaba bueno.",
     "Toda mi familia vive en el mismo barrio.",
     "La película empezaba a las siete y media.",
-    "Yo no sabía quien era mi nueva vecina.",
+    "Yo no sabía quién era mi nueva vecina.",
     "Hemos estado a oscuras toda la mañana.",
     "El sábado pasado hicimos un viaje en familia.",
     "La sopa de fideos estaba demasiado caliente.",

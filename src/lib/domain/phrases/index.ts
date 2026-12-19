@@ -5,6 +5,15 @@
  * «Frases por sílabas».
  */
 import phrases from './phrases.json';
+import themes from './themes.json';
+
+export type PhraseTheme = {
+  readonly id: string;
+  readonly label: string;
+  readonly sentences: readonly string[];
+};
+
+export const THEMES: readonly PhraseTheme[] = themes;
 
 export type SyllableGroup = {
   readonly syllables: readonly string[];

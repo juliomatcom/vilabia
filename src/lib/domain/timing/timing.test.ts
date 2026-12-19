@@ -1,12 +1,11 @@
 import { toPhonemes } from '@/lib/domain/g2p';
 import { toVisemes } from '@/lib/domain/viseme';
 import {
-  INTER_WORD_MS,
   LEAD_IN_MS,
   TAIL_MS,
   durationMs,
   speechSpan,
-  spokenMs,
+  stretchSpeech,
   toTimeline,
   toWordSpans,
   type TimingOptions,
@@ -165,19 +164,37 @@ describe('speech span', () => {
   });
 });
 
-describe('spoken time', () => {
-  it('is the speech span for a single word', () => {
-    const span = speechSpan(timeline('pala'));
-    expect(spokenMs(wordSpans('pala'))).toBe(span.endMs - span.startMs);
+describe('stretchSpeech', () => {
+  it('scales the sounded entry to holdMs and keeps lead-in and tail', () => {
+    const original = timeline('a');
+    const held = stretchSpeech(original, 2500);
+    const sounded = held.find((entry) => entry.viseme === 'A');
+
+    expect(held.map((entry) => entry.viseme)).toEqual(['REST', 'A', 'REST']);
+    expect(held[0]!.endMs - held[0]!.startMs).toBe(original[0]!.endMs - original[0]!.startMs);
+    expect(held[2]!.endMs - held[2]!.startMs).toBe(original[2]!.endMs - original[2]!.startMs);
+    expect(sounded!.endMs - sounded!.startMs).toBe(2500);
   });
 
-  it('drops the pause between words, which no voice reproduces', () => {
-    const span = speechSpan(timeline('gato negro'));
-    expect(spokenMs(wordSpans('gato negro'))).toBe(span.endMs - span.startMs - INTER_WORD_MS);
+  it('re-times every entry contiguously', () => {
+    const held = stretchSpeech(timeline('gato'), 1200);
+    held.reduce((previousEnd, entry) => {
+      expect(entry.startMs).toBe(previousEnd);
+      expect(entry.endMs).toBeGreaterThan(entry.startMs);
+      return entry.endMs;
+    }, 0);
   });
 
-  it('is zero for empty input', () => {
-    expect(spokenMs(wordSpans(''))).toBe(0);
+  it('scales several sounded entries together to holdMs', () => {
+    const held = stretchSpeech(timeline('gato'), 1000);
+    const soundedMs = held
+      .filter((entry) => entry.viseme !== 'REST')
+      .reduce((total, entry) => total + (entry.endMs - entry.startMs), 0);
+    expect(soundedMs).toBe(1000);
+  });
+
+  it('returns an empty timeline unchanged', () => {
+    expect(stretchSpeech([], 2500)).toEqual([]);
   });
 });
 

@@ -1,168 +1,163 @@
 import type { ReactNode } from 'react';
-import { Face } from '@/components/face';
 import { CheckIcon } from '@/components/icons';
+import { ParametricMouth } from '@/components/parametric-mouth';
 import { SHAPES, SMILE_SHAPE, type MouthShape } from '@/lib/domain/mouth';
 
-type Preview = {
-  readonly tile: string;
-  readonly shape: MouthShape;
-  readonly scene: ReactNode;
-};
+const PAPER = 'bg-surface text-ink shadow-md';
+
+const Lips = ({ shape, className }: { readonly shape: MouthShape; readonly className: string }) => (
+  <ParametricMouth shape={shape} viewBox="42 32 116 76" className={className} />
+);
 
 const Tick = () => (
-  <span className="absolute -top-1.5 -right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-correct-edge text-white">
-    <CheckIcon className="h-2.5 w-2.5" />
+  <span className="absolute -top-2 -right-2 flex h-6 w-6 items-center justify-center rounded-full bg-correct-edge text-white shadow-sm">
+    <CheckIcon className="h-3.5 w-3.5" />
   </span>
 );
 
-const Chip = ({
-  children,
-  className = 'bg-surface text-ink',
-}: {
-  readonly children: ReactNode;
-  readonly className?: string;
-}) => (
-  <span
-    className={`relative inline-flex items-center justify-center rounded-lg px-2 py-1 text-xs font-bold shadow-sm ${className}`}
-  >
-    {children}
-  </span>
-);
-
-const WordGrid = () => (
-  <div className="grid grid-cols-2 gap-1.5">
-    {['PALA', 'BALA', 'MALA', 'TALA'].map((word) => (
-      <Chip
+const FannedCards = () => (
+  <div className="flex items-center justify-center">
+    {(
+      [
+        ['PALA', '-rotate-12 translate-y-3'],
+        ['MALA', 'z-10 -translate-y-2 scale-115'],
+        ['BALA', 'rotate-12 translate-y-3'],
+      ] as const
+    ).map(([word, pose], index) => (
+      <span
         key={word}
-        className={
-          word === 'PALA'
-            ? 'border-2 border-correct-edge bg-correct text-correct-ink'
-            : 'bg-surface text-ink'
-        }
+        className={`relative -mx-0.5 flex h-30 w-22 flex-col items-center justify-center gap-2 rounded-2xl text-lg font-black ${PAPER} ${pose}`}
       >
+        <span className="text-3xl leading-none opacity-30">?</span>
         {word}
-        {word === 'PALA' && <Tick />}
-      </Chip>
+        {index === 1 && <Tick />}
+      </span>
     ))}
   </div>
 );
 
 const SyllableBubbles = () => (
-  <div className="flex flex-col items-start gap-1.5">
-    {['ba', 'be', 'bo'].map((syllable, index) => (
+  <div className="relative h-40 w-64">
+    {(
+      [
+        ['ba', 'top-6 left-0 h-28 w-28 text-5xl'],
+        ['be', 'top-0 left-28 h-20 w-20 text-3xl'],
+        ['bi', 'top-18 left-32 h-16 w-16 text-2xl'],
+        ['bo', 'top-8 right-0 h-18 w-18 text-2xl'],
+        ['bu', 'right-3 bottom-0 h-12 w-12 text-lg'],
+      ] as const
+    ).map(([syllable, place]) => (
       <span
         key={syllable}
-        style={{ marginLeft: `${index * 0.75}rem` }}
-        className="rounded-full rounded-bl-sm bg-brand px-3 py-1 text-sm font-black text-white shadow-sm"
+        className={`absolute flex items-center justify-center rounded-full font-black ${PAPER} ${place}`}
       >
         {syllable}
       </span>
     ))}
-    <Chip>El bebé bebe.</Chip>
   </div>
 );
 
-const SentenceChoices = () => (
-  <div className="flex w-32 flex-col gap-1.5">
-    {['Mi gato come…', 'Mi pato come…', 'Mi gata come…'].map((sentence, index) => (
-      <Chip
-        key={sentence}
-        className={
-          index === 0
-            ? 'justify-start border-2 border-correct-edge bg-correct text-correct-ink'
-            : 'justify-start bg-surface text-ink opacity-70'
-        }
+const TalkingMouth = () => (
+  <div className="flex items-center gap-3">
+    <Lips shape={SHAPES.e} className="h-24 w-28 shrink-0" />
+    <div className="flex flex-col gap-2">
+      {['¿Qué tal estás?', 'Luego te llamo.', 'Hasta mañana.'].map((sentence, index) => (
+        <span
+          key={sentence}
+          className={`relative rounded-2xl rounded-bl-sm px-3 py-2 text-sm font-bold whitespace-nowrap ${PAPER} ${
+            index === 0 ? '' : 'opacity-55'
+          }`}
+        >
+          {sentence}
+          {index === 0 && <Tick />}
+        </span>
+      ))}
+    </div>
+  </div>
+);
+
+const NumberedPath = () => (
+  <div className="flex items-end justify-center gap-2">
+    {['luego', 'te', 'llamo'].map((word, index) => (
+      <span
+        key={word}
+        style={{ marginBottom: `${index * 1.5}rem` }}
+        className={`relative flex h-16 items-center rounded-2xl px-4 text-xl font-black ${PAPER}`}
       >
-        {sentence}
-        {index === 0 && <Tick />}
-      </Chip>
+        <span className="absolute -top-3 -left-2 flex h-8 w-8 items-center justify-center rounded-full bg-ink text-sm text-surface">
+          {index + 1}
+        </span>
+        {word}
+      </span>
     ))}
   </div>
 );
 
-const WordOrder = () => (
-  <div className="flex flex-col items-center gap-2">
-    <div className="flex gap-1">
-      {['isla', 'En', 'la'].map((word) => (
-        <Chip key={word} className="bg-card-2 text-ink">
-          {word}
-        </Chip>
-      ))}
-    </div>
-    <span aria-hidden="true" className="text-lg leading-none font-black text-brand-deep">
-      ↓
-    </span>
-    <div className="flex gap-1 rounded-xl bg-surface p-1.5 shadow-sm">
-      {['En', 'la', 'isla'].map((word, index) => (
+const BrickWall = () => (
+  <div className="flex flex-col items-center gap-1.5">
+    <span className="mb-1 flex gap-8">
+      {['mesa', 'sopa'].map((word, index) => (
         <span
           key={word}
-          className="flex flex-col items-center rounded-lg border-2 border-correct-edge bg-correct px-1.5 py-0.5 text-xs font-bold text-correct-ink"
+          className={`rounded-lg border-2 border-dashed border-current px-3 py-1 text-sm font-bold line-through opacity-60 ${
+            index === 0 ? '-rotate-12' : 'rotate-12'
+          }`}
         >
-          <span className="text-[0.6rem] leading-none opacity-70">{index + 1}</span>
           {word}
+        </span>
+      ))}
+    </span>
+    {[
+      ['la', 'cena'],
+      ['está', 'lista'],
+    ].map((row, index) => (
+      <span key={row.join()} className={`flex gap-1.5 ${index === 0 ? '' : 'translate-x-4'}`}>
+        {row.map((word) => (
+          <span
+            key={word}
+            className={`flex h-12 min-w-24 items-center justify-center rounded-lg px-4 text-lg font-black ${PAPER}`}
+          >
+            {word}
+          </span>
+        ))}
+      </span>
+    ))}
+  </div>
+);
+
+const Keyboard = () => (
+  <div className="flex flex-col items-center gap-3">
+    <Lips shape={SHAPES.a} className="h-24 w-32" />
+    <div className="flex gap-1.5">
+      {['A', 'B', 'C', 'D', 'E'].map((letter, index) => (
+        <span
+          key={letter}
+          className={`flex h-11 w-11 items-center justify-center rounded-xl text-lg font-black ${
+            index === 0 ? 'translate-y-1 bg-ink text-surface' : PAPER
+          }`}
+        >
+          {letter}
         </span>
       ))}
     </div>
   </div>
 );
 
-const WordBag = () => (
-  <div className="flex flex-col items-center gap-2">
-    <div className="flex max-w-36 flex-wrap justify-center gap-1">
-      {['pato', 'gato', 'mi', 'gata', 'come'].map((word) => (
-        <Chip
-          key={word}
-          className={
-            word === 'pato' || word === 'gata'
-              ? 'bg-wrong text-wrong-ink line-through decoration-2'
-              : 'bg-card-4 text-ink'
-          }
-        >
-          {word}
-        </Chip>
-      ))}
-    </div>
-    <span aria-hidden="true" className="text-lg leading-none font-black text-brand-deep">
-      ↓
-    </span>
-    <div className="flex gap-1 rounded-xl bg-surface p-1.5 shadow-sm">
-      {['mi', 'gato', 'come'].map((word) => (
-        <span
-          key={word}
-          className="rounded-lg border-2 border-correct-edge bg-correct px-1.5 py-0.5 text-xs font-bold text-correct-ink"
-        >
-          {word}
-        </span>
-      ))}
+const SCENES: Readonly<Record<string, ReactNode>> = {
+  'adivina-la-palabra': <FannedCards />,
+  'frases-por-silaba': <SyllableBubbles />,
+  'que-frase-dijo': <TalkingMouth />,
+  'ordena-la-frase': <NumberedPath />,
+  'construye-la-frase': <BrickWall />,
+  'juego-libre': <Keyboard />,
+};
+
+export const hasPreview = (slug: string): boolean => slug in SCENES;
+
+export const GamePreview = ({ slug }: { readonly slug: string }) => (
+  <div aria-hidden="true" className="@container flex h-48 items-center justify-center">
+    <div className="flex w-68 shrink-0 scale-65 justify-center @min-[14rem]:scale-80 @min-[17rem]:scale-100">
+      {SCENES[slug] ?? <Lips shape={SMILE_SHAPE} className="h-28 w-40" />}
     </div>
   </div>
 );
-
-const PREVIEWS: Readonly<Record<string, Preview>> = {
-  'adivina-la-palabra': { tile: 'bg-tile', shape: SHAPES.a, scene: <WordGrid /> },
-  'frases-por-silaba': { tile: 'bg-card-3', shape: SHAPES.o, scene: <SyllableBubbles /> },
-  'que-frase-dijo': { tile: 'bg-card-2', shape: SHAPES.e, scene: <SentenceChoices /> },
-  'ordena-la-frase': { tile: 'bg-card-4', shape: SHAPES.u, scene: <WordOrder /> },
-  'construye-la-frase': { tile: 'bg-hero', shape: SHAPES.i, scene: <WordBag /> },
-};
-
-export const hasPreview = (slug: string): boolean => slug in PREVIEWS;
-
-export const GamePreview = ({ slug }: { readonly slug: string }) => {
-  const preview = PREVIEWS[slug];
-  if (preview === undefined)
-    return (
-      <div className="flex items-center justify-center rounded-2xl bg-tile p-4">
-        <Face shape={SMILE_SHAPE} className="h-40 w-auto" />
-      </div>
-    );
-  return (
-    <div
-      aria-hidden="true"
-      className={`flex h-48 items-center justify-center gap-2 overflow-hidden rounded-2xl px-3 pt-4 ${preview.tile}`}
-    >
-      <Face shape={preview.shape} className="h-44 w-auto shrink-0 self-end" />
-      <div className="shrink-0 pb-4">{preview.scene}</div>
-    </div>
-  );
-};

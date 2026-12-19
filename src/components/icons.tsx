@@ -258,3 +258,26 @@ export const LightbulbIcon = ({ className }: IconProps) => (
     />
   </svg>
 );
+
+export const SparklesIcon = ({ className }: IconProps) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className ?? base} aria-hidden="true">
+    <path
+      d="M12 3l1.4 4.2L18 8.5l-4.6 1.3L12 14l-1.4-4.2L6 8.5l4.6-1.3L12 3ZM18.5 14l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2ZM5.5 15l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8Z"
+      stroke="currentColor"
+      strokeWidth={1.6}
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+export const WarningIcon = ({ className }: IconProps) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className ?? base} aria-hidden="true">
+    <path
+      d="M12 4 2.8 19.5h18.4L12 4ZM12 10v4.5M12 17h.01"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);

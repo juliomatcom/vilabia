@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
-import { CALIBRATION_WORDS, MOUTH_LEAD_MS, type VoiceInfo } from '@/lib/application/speech';
+import { CALIBRATION_WORDS, VOICE_WAIT_MS, type VoiceInfo } from '@/lib/application/speech';
 import { useArticulation } from './articulation';
 import { forgetVoices, type SpeakRequest, type Speaker } from './voice';
 
@@ -147,49 +147,65 @@ describe('useArticulation with a voice', () => {
     expect(new Set(rates).size).toBe(1);
   });
 
-  it('fires each word when the clock reaches it, minus what the engine takes to start', () => {
+  it('speaks a sentence as one utterance and never cuts it', () => {
     const fake = fakeSpeaker();
     const { result } = voiced(fake.speaker, 'gato negro');
     afterMeasuring(fake, result);
-    const spans = result.current.wordSpans;
 
     act(() => result.current.play());
-    act(() => jest.advanceTimersByTime(spans[0]!.startMs));
-    expect(fake.spoken).toHaveLength(1);
-    expect(fake.last().text).toBe('gato');
+    const { count } = fake.cancels;
+    act(() => jest.advanceTimersByTime(result.current.totalMs + 500));
 
-    act(() => jest.advanceTimersByTime(spans[1]!.startMs - spans[0]!.startMs));
-    expect(fake.spoken).toHaveLength(2);
-    expect(fake.last().text).toBe('negro');
+    expect(fake.spoken.map((request) => request.text)).toEqual(['gato negro']);
+    expect(fake.cancels.count).toBe(count);
   });
 
-  it('never lets the voice move the clock', () => {
+  it('starts the mouth when the voice reports it is speaking, however late', () => {
     const fake = fakeSpeaker();
     const { result } = voiced(fake.speaker, 'gato negro');
     afterMeasuring(fake, result);
 
     act(() => result.current.play());
-    act(() => jest.advanceTimersByTime(200));
-    const before = result.current.position;
+    act(() => jest.advanceTimersByTime(900));
+    expect(result.current.playing).toBe(true);
+    expect(result.current.position).toBe(0);
+
     act(() => fake.last().onStart());
-    act(() => fake.last().onEnd());
-
-    expect(result.current.position).toBe(before);
+    act(() => jest.advanceTimersByTime(300));
+    expect(result.current.position).toBeGreaterThan(200);
   });
 
-  it('delays the sound behind the mouth by the lead', () => {
+  it('goes on in silence when the voice fails or never starts', () => {
     const fake = fakeSpeaker();
-    const lead = MOUTH_LEAD_MS + 200;
-    const { result } = voiced(fake.speaker, 'pala', lead);
+    const { result } = voiced(fake.speaker, 'gato negro');
     afterMeasuring(fake, result);
-    const heardAt = result.current.wordSpans[0]!.startMs + lead;
 
     act(() => result.current.play());
-    act(() => jest.advanceTimersByTime(heardAt - 1));
-    expect(fake.spoken).toHaveLength(0);
+    act(() => fake.last().onEnd());
+    act(() => jest.advanceTimersByTime(200));
+    expect(result.current.position).toBeGreaterThan(0);
 
-    act(() => jest.advanceTimersByTime(2));
-    expect(fake.spoken).toHaveLength(1);
+    act(() => result.current.reset());
+    act(() => result.current.play());
+    act(() => jest.advanceTimersByTime(VOICE_WAIT_MS));
+    act(() => jest.advanceTimersByTime(200));
+    expect(result.current.position).toBeGreaterThan(0);
+    expect(result.current.playing).toBe(true);
+  });
+
+  it('stays paused when the voice answers after a pause', () => {
+    const fake = fakeSpeaker();
+    const { result } = voiced(fake.speaker, 'gato negro');
+    afterMeasuring(fake, result);
+
+    act(() => result.current.play());
+    const late = fake.last();
+    act(() => result.current.pause());
+    act(() => late.onStart());
+    act(() => jest.advanceTimersByTime(3000));
+
+    expect(result.current.playing).toBe(false);
+    expect(result.current.position).toBe(0);
   });
 
   it('says nothing, and says so, once the clip is outside what the voice can stretch to', () => {
@@ -224,7 +240,7 @@ describe('useArticulation with a voice', () => {
     act(() => result.current.pause());
     act(() => jest.advanceTimersByTime(5000));
 
-    expect(fake.spoken).toHaveLength(0);
+    expect(fake.live.request).toBeUndefined();
     expect(fake.cancels.count).toBeGreaterThan(0);
     expect(result.current.playing).toBe(false);
   });

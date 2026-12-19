@@ -1,5 +1,5 @@
 import { SHAPES } from '@/lib/domain/mouth';
-import { articulate, frameAt, voiceCues, voiceFits } from './index';
+import { articulate, frameAt, clockStart, voiceCue, voiceFits } from './index';
 
 describe('articulate', () => {
   it('turns text into a framed, timed clip', () => {
@@ -24,6 +24,29 @@ describe('articulate', () => {
   });
 });
 
+describe('holdMs', () => {
+  it.each([0.5, 2])('holds a lone vowel for 2500 ms at speed %s', (speed) => {
+    const clip = articulate('a', { speed, holdMs: 2500 });
+    const vowel = clip.timeline.find((entry) => entry.viseme === 'A');
+
+    expect(vowel).toBeDefined();
+    expect(vowel!.endMs - vowel!.startMs).toBe(2500);
+  });
+});
+
+describe('sounds', () => {
+  it('builds the clip from exactly those phonemes as one stressed syllable', () => {
+    const clip = articulate('pala', { sounds: ['k', 'θ'] });
+
+    expect(clip.words).toEqual([
+      { text: 'pala', syllables: [{ phonemes: ['k', 'θ'], stressed: true }] },
+    ]);
+    expect(
+      clip.timeline.filter((entry) => entry.viseme !== 'REST').map((entry) => entry.phoneme),
+    ).toEqual(['k', 'θ']);
+  });
+});
+
 describe('frameAt', () => {
   const clip = articulate('pala');
   const p = clip.timeline[1]!;
@@ -43,25 +66,35 @@ describe('voice', () => {
     expect(voiceFits(clip, undefined)).toBe(true);
   });
 
-  it('cues each word ahead of its span by the engine latency, after the mouth lead', () => {
-    const plan = voiceCues(clip, { fromMs: 0, mouthLeadMs: 40, latencyMs: 100 });
-    expect(plan.cues.map((cue) => cue.text)).toEqual(['gato', 'negro']);
-    expect(plan.cues[1]!.atMs).toBe(clip.wordSpans[1]!.startMs + 40 - 100 + plan.delayMs);
-  });
-
-  it('delays the clock only when the first word cannot launch early enough', () => {
-    expect(voiceCues(clip, { fromMs: 0, mouthLeadMs: 0, latencyMs: 0 }).delayMs).toBe(0);
-    const late = voiceCues(clip, { fromMs: 0, mouthLeadMs: 0, latencyMs: 400 });
-    expect(late.delayMs).toBeGreaterThan(0);
-    expect(late.cues[0]!.atMs).toBe(0);
-  });
-
-  it('skips words already heard when resuming mid-clip', () => {
-    const resumed = voiceCues(clip, {
-      fromMs: clip.wordSpans[1]!.startMs - 1,
-      mouthLeadMs: 0,
-      latencyMs: 0,
+  it('says the whole sentence in one utterance', () => {
+    expect(voiceCue(clip, 0)).toEqual({
+      cue: {
+        text: 'gato negro',
+        syllables: expect.any(Number),
+        targetMs: clip.speech.endMs - clip.speech.startMs,
+      },
+      wordMs: clip.wordSpans[0]!.startMs,
+      restMs: clip.wordSpans[0]!.startMs,
     });
-    expect(resumed.cues.map((cue) => cue.text)).toEqual(['negro']);
+  });
+
+  it('keeps the intonation marks and drops the pauses the mouth does not make', () => {
+    const say = (text: string) => voiceCue(articulate(text), 0).cue?.text;
+    expect(say('¿Qué tal, María?')).toBe('¿Qué tal María?');
+    expect(say('Luego te llamo.')).toBe('Luego te llamo.');
+  });
+
+  it('says the interrupted word again when resuming, and nothing once all is said', () => {
+    const second = clip.wordSpans[1]!;
+    const resumed = voiceCue(clip, second.startMs + 10);
+    expect(resumed.cue?.text).toBe('negro');
+    expect(resumed.wordMs).toBe(second.startMs);
+    expect(voiceCue(clip, clip.totalMs).cue).toBeUndefined();
+  });
+
+  it.each([0, 90, 274, 500])('moves the lips just before a sound %i ms away', (soundDelayMs) => {
+    const plan = voiceCue(clip, 0);
+    const { positionMs, waitMs } = clockStart(plan, { soundDelayMs, mouthLeadMs: 30 });
+    expect(waitMs + plan.wordMs - positionMs).toBe(soundDelayMs - 30);
   });
 });

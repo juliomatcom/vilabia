@@ -9,6 +9,7 @@
 - pnpm as package manager (`packageManager` pinned in `package.json`).
 - Jest + ts-jest + Testing Library for tests; jsdom environment.
 - Prettier + ESLint (`eslint-config-next` + `eslint-config-prettier`).
+- `@huggingface/transformers` pinned `4.3.2`, imported only inside the Tiny Aya Web Worker in `src/components/sentence-model/`, shared by `/debug` and the three themed sentence games; never imported by product routes or games' main bundles. See `architecture.md`.
 
 ## Layout
 
@@ -45,7 +46,7 @@
 
 ## Hard rules
 
-- No raw `console.*` in `src/` outside of intentional server logging.
+- No raw `console.*` in `src/` outside of intentional server logging and the `[vilabia:ai]` diagnostics in `src/components/sentence-model/store.ts`.
 - No comment that narrates an edit or restates the code; only a true WHY (hidden constraint, external workaround) survives.
 - Dependency rule: imports point inward only — app → components → lib/presentation → lib/application → lib/domain. `pnpm lint` enforces it.
 

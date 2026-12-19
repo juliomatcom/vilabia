@@ -1,8 +1,12 @@
+import { toPhonemes } from '@/lib/domain/g2p';
+import { spokenLength } from '@/lib/domain/timing';
+import { toVisemes } from '@/lib/domain/viseme';
 import { DISTINCION, SESEO } from '@/lib/domain/g2p';
 import {
   MAX_RATE,
   MIN_RATE,
   NEUTRAL_RATE,
+  CALIBRATION_WORDS,
   canFit,
   fitPace,
   genderOf,
@@ -75,7 +79,12 @@ describe('genderOf', () => {
   });
 
   it('admits it does not know an unlisted voice', () => {
-    expect(genderOf(voice('Google español', 'es-ES'))).toBeUndefined();
+    expect(genderOf(voice('Voz 1', 'es-ES'))).toBeUndefined();
+  });
+
+  it('knows the two voices Chrome ships without a given name', () => {
+    expect(genderOf(GOOGLE)).toBe('hombre');
+    expect(genderOf(voice('Google español de Estados Unidos', 'es-US'))).toBe('mujer');
   });
 });
 
@@ -91,8 +100,10 @@ describe('pickVoice by gender', () => {
     ).toBe('Elvira');
   });
 
-  it('never takes gender over the language the visemes were built for', () => {
-    expect(pickVoice([JORGE, PAULINA], { lang: 'es-ES', gender: 'mujer' })).toBe(JORGE);
+  it('takes a woman from another country over a man from Spain', () => {
+    const chromeWoman = voice('Google español de Estados Unidos', 'es-US', false);
+    expect(pickVoice([GOOGLE, chromeWoman], { lang: 'es-ES', gender: 'mujer' })).toBe(chromeWoman);
+    expect(pickVoice([JORGE, PAULINA], { lang: 'es-ES', gender: 'mujer' })).toBe(PAULINA);
   });
 
   it('falls back to the plain ranking when no voice matches the gender', () => {
@@ -208,5 +219,27 @@ describe('fitPace', () => {
       { syllables: 0, rate: 1, measuredMs: 0 },
     ];
     expect(fitPace(samples, fallback)?.syllablesPerSecond).toBeCloseTo(6.12, 2);
+  });
+
+  // Durations measured on Chrome's `Google español`, which carries about 380 ms of silence.
+  it('predicts sentences it was not calibrated on', () => {
+    const measured = [2327, 1374, 2012];
+    const pace = fitPace(
+      CALIBRATION_WORDS.map(({ syllables, rate }, index) => ({
+        syllables,
+        rate,
+        measuredMs: measured[index] ?? 0,
+      })),
+      undefined,
+    );
+    const naturalMs = (text: string) =>
+      (pace?.overheadMs ?? 0) +
+      (pace?.paddingMs ?? 0) +
+      (spokenLength(toVisemes(toPhonemes(text))) / (pace?.syllablesPerSecond ?? 1)) * 1000;
+
+    expect(pace?.overheadMs).toBeCloseTo(417, -1);
+    expect(Math.abs(naturalMs('¿Cuántos años cumples?') - 1904)).toBeLessThan(120);
+    expect(Math.abs(naturalMs('Mamá no tiene butano.') - 1893)).toBeLessThan(120);
+    expect(Math.abs(naturalMs('Gracias por venir.') - 1665)).toBeLessThan(120);
   });
 });

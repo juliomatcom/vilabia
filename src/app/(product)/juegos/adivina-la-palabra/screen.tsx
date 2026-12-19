@@ -1,7 +1,14 @@
 'use client';
 
 import { useEffect } from 'react';
-import { MicIcon, RefreshIcon } from '@/components/icons';
+import { RefreshIcon } from '@/components/icons';
+import { LevelBar } from '@/components/level-bar';
+import {
+  recordAdivina,
+  recordDificultad,
+  recordVelocidad,
+  useProgress,
+} from '@/components/progress';
 import {
   answer,
   createGame,
@@ -9,7 +16,8 @@ import {
   setDifficultyOffset,
   type GameState,
 } from '@/lib/application/games/adivina/game';
-import { levelExaggeration } from '@/lib/application/games/adivina/level';
+import { MAX_LEVEL, levelExaggeration } from '@/lib/application/games/adivina/level';
+import { adivinaPassed } from '@/lib/application/progress';
 import { Tip } from '@/components/tip';
 import { GameHeading } from '../shared/game-heading';
 import { RoundStage, useRoundPlayer, useSeededGame } from '../shared/round-player';
@@ -17,6 +25,7 @@ import { SettingsPanel } from '../shared/settings-panel';
 import { WordCard, type CardState } from '../shared/word-card';
 
 const ANSWER_ADVANCE_MS = 1400;
+const GAME_SLUG = 'adivina-la-palabra' as const;
 
 const cardStateFor = (game: GameState, word: string): CardState => {
   if (game.phase === 'playing') return 'idle';
@@ -26,10 +35,19 @@ const cardStateFor = (game: GameState, word: string): CardState => {
 };
 
 export const AdivinaScreen = () => {
-  const [game, setGame] = useSeededGame(createGame);
+  const progress = useProgress();
+  const settings = progress.ajustes[GAME_SLUG];
+  const [game, setGame] = useSeededGame((rng) =>
+    createGame(rng, {
+      level: progress.adivina.level,
+      difficultyOffset: settings.dificultad,
+    }),
+  );
   const player = useRoundPlayer(game.round, game.round.target, {
     exaggeration: levelExaggeration(game.level),
     difficultyOffset: game.difficultyOffset,
+    initialSpeed: settings.velocidad,
+    onSpeedChange: (value) => recordVelocidad(GAME_SLUG, value),
   });
   const { revealed } = player;
 
@@ -38,6 +56,13 @@ export const AdivinaScreen = () => {
     const timer = setTimeout(() => setGame((current) => redraw(current)), ANSWER_ADVANCE_MS);
     return () => clearTimeout(timer);
   }, [game.phase, game.round, setGame]);
+
+  const choose = (word: string) => {
+    if (game.phase !== 'playing') return;
+    const next = answer(game, word);
+    setGame(next);
+    if (next.phase === 'correct') recordAdivina(game.level, true);
+  };
 
   return (
     <div className="flex flex-1 flex-col gap-8">
@@ -48,7 +73,7 @@ export const AdivinaScreen = () => {
           <RoundStage
             player={player}
             silencedLabel="Ahora mismo no hay voz para esta palabra"
-            lockedHint="Para elegir una palabra, primero escucha a la logopeda."
+            lockedHint="Para elegir una palabra, primero mira a la logopeda."
           />
 
           <div className="relative mt-8 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
@@ -60,7 +85,7 @@ export const AdivinaScreen = () => {
                 tint={index}
                 locked={!revealed}
                 disabled={game.phase !== 'playing' || !revealed}
-                onSelect={() => setGame((current) => answer(current, word))}
+                onSelect={() => choose(word)}
               />
             ))}
             <button
@@ -79,24 +104,23 @@ export const AdivinaScreen = () => {
           velocidad={player.velocidad}
           onVelocidadChange={player.setVelocidad}
           dificultad={game.difficultyOffset}
-          onDificultadChange={(value) => setGame((current) => setDifficultyOffset(current, value))}
+          onDificultadChange={(value) => {
+            setGame((current) => setDifficultyOffset(current, value));
+            recordDificultad(GAME_SLUG, value);
+          }}
         />
       </div>
 
-      <button
-        type="button"
-        disabled
-        aria-disabled="true"
-        title="Disponible próximamente"
-        className="mx-auto flex cursor-not-allowed items-center gap-2 rounded-full bg-surface px-6 py-3 text-sm font-semibold text-ink-soft/50 shadow-sm"
-      >
-        <MicIcon />
-        Hablar palabra
-      </button>
+      <div className="mt-auto">
+        <LevelBar
+          label={`Nivel ${game.level} de ${MAX_LEVEL}`}
+          value={adivinaPassed(progress.adivina)}
+          max={MAX_LEVEL}
+          name="¡Adivina la palabra!"
+        />
+      </div>
 
-      <p className="mt-auto text-right text-sm font-semibold text-ink">Nivel: {game.level}</p>
-
-      <Tip>Prueba sin sonido con el modo mudo para incrementar la dificultad.</Tip>
+      <Tip>Si te cuesta, activa el sonido con el botón del altavoz.</Tip>
     </div>
   );
 };

@@ -70,4 +70,59 @@ describe('Player', () => {
     expect(toggle).toHaveAttribute('title', 'Sin voz');
     expect(screen.getAllByTitle('Sin voz')).toHaveLength(1);
   });
+
+  describe('keyboard', () => {
+    const setup = () => {
+      const onToggle = jest.fn();
+      const onCard = jest.fn();
+      render(
+        <>
+          <Player playing={false} onToggle={onToggle}>
+            <div />
+          </Player>
+          <button onClick={onCard}>Tarjeta</button>
+          <input aria-label="Texto" />
+        </>,
+      );
+      return { onToggle, onCard };
+    };
+
+    it('plays or pauses with Space and Enter from anywhere', async () => {
+      const { onToggle } = setup();
+      await userEvent.keyboard(' ');
+      await userEvent.keyboard('{Enter}');
+      expect(onToggle).toHaveBeenCalledTimes(2);
+    });
+
+    it('does not press again the card that was just clicked', async () => {
+      const { onToggle, onCard } = setup();
+      await userEvent.click(screen.getByRole('button', { name: 'Tarjeta' }));
+      await userEvent.keyboard(' ');
+      expect(onCard).toHaveBeenCalledTimes(1);
+      expect(onToggle).toHaveBeenCalledTimes(1);
+    });
+
+    it('toggles once when the stage itself was clicked', async () => {
+      const { onToggle } = setup();
+      await userEvent.click(screen.getByRole('button', { name: 'Reproducir' }));
+      await userEvent.keyboard(' ');
+      expect(onToggle).toHaveBeenCalledTimes(2);
+    });
+
+    it('leaves the key to a button reached with Tab', async () => {
+      const { onToggle, onCard } = setup();
+      await userEvent.tab();
+      await userEvent.tab();
+      await userEvent.keyboard('{Enter}');
+      expect(onCard).toHaveBeenCalledTimes(1);
+      expect(onToggle).not.toHaveBeenCalled();
+    });
+
+    it('leaves the key to a text field', async () => {
+      const { onToggle } = setup();
+      await userEvent.type(screen.getByRole('textbox'), 'hola mundo{Enter}');
+      expect(screen.getByRole('textbox')).toHaveValue('hola mundo');
+      expect(onToggle).not.toHaveBeenCalled();
+    });
+  });
 });

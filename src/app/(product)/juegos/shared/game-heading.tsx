@@ -8,7 +8,7 @@ export const GameHeading = ({
   readonly title: string;
   readonly children?: ReactNode;
 }) => (
-  <div className="flex w-full gap-6">
+  <div className="sr-only md:not-sr-only md:flex md:w-full md:gap-6">
     <header className="flex min-w-0 flex-1 flex-col items-center gap-2 text-center">
       <h1 className="text-2xl font-bold tracking-wide text-ink uppercase">{title}</h1>
       {children}

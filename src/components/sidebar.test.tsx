@@ -11,10 +11,9 @@ describe('Sidebar', () => {
     expect(screen.getByRole('link', { name: /juegos/i })).toHaveAttribute('href', '/juegos');
   });
 
-  it('renders progreso as disabled, not a link', () => {
+  it('links progreso like the other sections', () => {
     render(<Sidebar />);
-    expect(screen.queryByRole('link', { name: /progreso/i })).not.toBeInTheDocument();
-    expect(screen.getByText('PROGRESO')).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('link', { name: /progreso/i })).toHaveAttribute('href', '/progreso');
   });
 
   it('links créditos and has no profile or login entry', () => {

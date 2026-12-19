@@ -19,7 +19,11 @@
 - Adjacent identical sounds merge into one longer hold. `innato` shows one /n/, not two; `canto` keeps /n/ and /t/ apart although both are `DENTAL`, so each shows its own shape.
 - The clip is framed by `REST`: 150 ms lead-in, 250 ms tail. Both are options.
 - Words are separated by 120 ms of `REST`, which also prevents a viseme merging across a word boundary. Set `interWordMs: 0` to run them together.
-- `speed` divides every boundary — x2 halves the clip, x0.5 doubles it. It never changes the viseme sequence. Zero or less throws.
+- `speed` divides every boundary — x2 halves the clip, x0.5 doubles it — and never changes the viseme sequence. Zero or less throws.
+- `spokenLength(segments)` — the text's length in average syllables (phoneme durations over a 270 ms mean); what the voice's duration is predicted from.
+- `stretchSpeech(timeline, holdMs)` scales the sounded entries (non-`REST`) so together they last `holdMs`, keeps every `REST` entry (lead-in, tail, inter-word pauses), and re-times every entry contiguously.
+- `ClipOptions.sounds?: readonly Phoneme[]` bypasses `toPhonemes(text)` and builds the clip from exactly those phonemes as one stressed syllable; visemes, timeline and `holdMs` are unchanged. `useArticulation` threads `sounds` and relies on a stable array reference so its `useMemo` does not rebuild every render.
+- `articulate` applies `holdMs` after `speed` — the speed-scaled timeline is stretched — so a held clip lasts `holdMs` at any speed. `useArticulation` threads `holdMs` through; `ClipOptions` carries it as optional; Juego libre uses 2500 ms for vowels and 1500 ms × number of sounds for letters.
 
 ## What the numbers produce
 
@@ -40,5 +44,5 @@
 - Durations sit between demonstrative and conversational speech: about 3.5–4.1 syllables per second at x1, against 6.5–8.0 conversational. `pala` runs 490 ms of speech. A review put demonstration at 3.0–3.5; that read as sluggish in the render, so the values are 15% faster than it proposed.
 - They are longer than real speech on purpose. Interpolated 2D needs enough frames to show a closure before moving on, and a learner needs time to fix on each posture.
 - Tap vs trill survives here even though [visemes.md](visemes.md) merges them: `pero` and `perro` share every viseme and differ in length. Duration is the only cue a lipreader gets for that pair.
-- The inter-word pause contradicts sinalefa, which merges vowels across a word boundary in natural speech. Lexical boundaries win here: a learner must be able to tell where one word ends. Revisit only if a phrase-level game needs natural linking.
+- The inter-word pause contradicts sinalefa, which merges vowels across a word boundary in natural speech. Lexical boundaries win here: a learner must be able to tell where one word ends. Exception: the games link words (`interWordMs: 0`), because the voice says each sentence in one breath; see [voice.md](voice.md).
 - `lib/domain/viseme` marks the first segment of each word with `startsWord`, which is what makes the pause possible.

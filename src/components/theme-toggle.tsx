@@ -14,17 +14,18 @@ const useToggle = () => {
   };
 };
 
-export const SettingsPill = () => {
+export const FloatingThemeToggle = () => {
   const { dark, toggle, label, Icon } = useToggle();
   return (
     <button
       type="button"
       onClick={toggle}
       aria-pressed={dark}
-      className="hidden cursor-pointer items-center gap-2 self-end rounded-full bg-surface px-5 py-2.5 text-sm font-semibold text-ink shadow-sm transition-colors hover:bg-panel md:flex"
+      aria-label={label}
+      title={label}
+      className="fixed right-4 bottom-4 z-40 hidden h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-surface text-ink shadow-lg ring-1 ring-edge transition-colors hover:bg-panel md:flex"
     >
       <Icon />
-      {label}
     </button>
   );
 };

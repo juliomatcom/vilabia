@@ -6,7 +6,7 @@ import { GameCard } from './game-card';
 export const metadata: Metadata = pageSeo({
   title: 'Juegos de lectura labial',
   description:
-    'Elige un ejercicio de lectura labial de Vilabia. Cada juego entrena el reconocimiento de palabras leyendo los labios de un avatar animado, con dificultad progresiva.',
+    'Seis juegos gratis para practicar la lectura labial: palabras, sílabas y frases de cada día que articula un avatar animado, con dificultad progresiva y sin registro.',
   path: '/juegos',
 });
 

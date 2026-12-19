@@ -1,5 +1,5 @@
 import { canFit, type Pace } from '@/lib/application/speech';
-import { DISTINCION, toPhonemes, type Dialect, type Word } from '@/lib/domain/g2p';
+import { DISTINCION, toPhonemes, type Dialect, type Phoneme, type Word } from '@/lib/domain/g2p';
 import {
   SHAPES,
   shapeAt,
@@ -11,7 +11,8 @@ import {
 import {
   durationMs,
   speechSpan,
-  spokenMs,
+  spokenLength,
+  stretchSpeech,
   toTimeline,
   toWordSpans,
   type Span,
@@ -24,36 +25,41 @@ export type ClipOptions = {
   readonly dialect?: Dialect;
   readonly speed?: number;
   readonly interWordMs?: number;
+  readonly holdMs?: number;
+  readonly sounds?: readonly Phoneme[];
 };
 
 /** Everything the pipeline derives from one text: sounds, visemes, and when each is shown. */
 export type Clip = {
+  readonly text: string;
   readonly words: readonly Word[];
   readonly segments: readonly VisemeSegment[];
   readonly timeline: readonly TimelineEntry[];
   readonly wordSpans: readonly WordSpan[];
   readonly totalMs: number;
   readonly speech: Span;
-  /** Time the voice has to fill: the speech span minus the pauses between words. */
-  readonly spokenMs: number;
 };
 
 export const articulate = (
   text: string,
-  { dialect = DISTINCION, speed = 1, interWordMs }: ClipOptions = {},
+  { dialect = DISTINCION, speed = 1, interWordMs, holdMs, sounds }: ClipOptions = {},
 ): Clip => {
-  const words = toPhonemes(text, dialect);
+  const words: readonly Word[] =
+    sounds === undefined
+      ? toPhonemes(text, dialect)
+      : [{ text, syllables: [{ phonemes: sounds, stressed: true }] }];
   const segments = toVisemes(words);
-  const timeline = toTimeline(segments, { speed, interWordMs });
+  const timed = toTimeline(segments, { speed, interWordMs });
+  const timeline = holdMs === undefined ? timed : stretchSpeech(timed, holdMs);
   const wordSpans = toWordSpans(segments, { speed, interWordMs });
   return {
+    text,
     words,
     segments,
     timeline,
     wordSpans,
     totalMs: durationMs(timeline),
     speech: speechSpan(timeline),
-    spokenMs: spokenMs(wordSpans),
   };
 };
 
@@ -88,60 +94,64 @@ export const frameAt = (
     'REST',
 });
 
-/** Every word has to fit, or the clip is spoken with one word out of step with the mouth. */
-export const voiceFits = (clip: Clip, pace: Pace | undefined): boolean =>
-  clip.wordSpans.every((span, index) =>
-    canFit({
-      syllables: clip.words[index]?.syllables.length ?? 0,
-      targetMs: span.endMs - span.startMs,
-      pace,
-    }),
-  );
+const syllablesIn = (words: readonly Word[]): number => spokenLength(toVisemes(words));
 
-/** One word for the voice to say, and when to launch it, relative to pressing play. */
+export const voiceFits = (clip: Clip, pace: Pace | undefined): boolean =>
+  canFit({
+    syllables: syllablesIn(clip.words),
+    targetMs: clip.speech.endMs - clip.speech.startMs,
+    pace,
+  });
+
+/** What the voice says. */
 export type Cue = {
   readonly text: string;
   readonly syllables: number;
   readonly targetMs: number;
-  readonly atMs: number;
 };
 
 export type CuePlan = {
-  readonly cues: readonly Cue[];
-  /** How long the clock waits before starting, so the first word is not late. */
-  readonly delayMs: number;
+  readonly cue?: Cue;
+  /** Where in the clip the first spoken word begins. */
+  readonly wordMs: number;
+  /** Closed-mouth time before that word the clock may use up while the sound arrives. */
+  readonly restMs: number;
+};
+
+/** Punctuation inside the sentence makes the voice pause where the mouth does not. */
+const unpaused = (text: string): string => text.replace(/[,;:.…]+(?=\s)/g, '');
+
+/**
+ * One utterance for everything still to be said: an engine asked word by word cuts each
+ * word off with the next. Resuming inside a word says that word again.
+ */
+export const voiceCue = (clip: Clip, fromMs: number): CuePlan => {
+  const first = clip.wordSpans.findIndex((span) => span.endMs > fromMs);
+  const span = clip.wordSpans[first];
+  if (span === undefined) return { wordMs: fromMs, restMs: 0 };
+  const words = clip.words.slice(first);
+  return {
+    cue: {
+      text: first === 0 ? unpaused(clip.text) : words.map((word) => word.text).join(' '),
+      syllables: syllablesIn(words),
+      targetMs: clip.speech.endMs - span.startMs,
+    },
+    wordMs: span.startMs,
+    restMs: first === 0 ? span.startMs : 0,
+  };
 };
 
 /**
- * The timeline is the clock. Each word's audio is launched when the clock reaches that word,
- * minus what the engine takes to start speaking. Nothing the voice does moves the clock; it
- * waits only if the first word could not be launched early enough to be on time.
+ * When the clock starts, counted from the moment the engine reports it is speaking, so that
+ * the first word moves the lips `mouthLeadMs` before it is heard.
  */
-export const voiceCues = (
-  clip: Clip,
-  {
-    fromMs,
-    mouthLeadMs,
-    latencyMs,
-  }: { readonly fromMs: number; readonly mouthLeadMs: number; readonly latencyMs: number },
-): CuePlan => {
-  const pending = clip.wordSpans.flatMap((span, index) => {
-    const word = clip.words[index];
-    const heardAt = span.startMs + mouthLeadMs;
-    return word === undefined || heardAt < fromMs
-      ? []
-      : [
-          {
-            text: word.text,
-            syllables: word.syllables.length,
-            targetMs: span.endMs - span.startMs,
-            dueAt: heardAt - latencyMs,
-          },
-        ];
-  });
-  const delayMs = Math.max(0, fromMs - Math.min(...pending.map((cue) => cue.dueAt), fromMs));
+export const clockStart = (
+  { wordMs, restMs }: CuePlan,
+  { soundDelayMs, mouthLeadMs }: { readonly soundDelayMs: number; readonly mouthLeadMs: number },
+): { readonly positionMs: number; readonly waitMs: number } => {
+  const spareMs = soundDelayMs - mouthLeadMs - restMs;
   return {
-    cues: pending.map(({ dueAt, ...cue }) => ({ ...cue, atMs: dueAt - fromMs + delayMs })),
-    delayMs,
+    positionMs: wordMs - restMs + Math.max(0, -spareMs),
+    waitMs: Math.max(0, spareMs),
   };
 };

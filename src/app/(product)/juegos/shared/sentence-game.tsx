@@ -2,8 +2,10 @@
 
 import type { ReactNode } from 'react';
 import { CheckIcon, RefreshIcon } from '@/components/icons';
+import { LevelBar, type LevelBarProps } from '@/components/level-bar';
 import { Tip } from '@/components/tip';
 import type { ChoicePhase, ChoiceRound } from '@/lib/application/games/frases/shared';
+import { GameColumns } from './game-columns';
 import { GameHeading } from './game-heading';
 import { WordCard, type CardState } from './word-card';
 
@@ -11,17 +13,21 @@ export const SentenceGameLayout = ({
   title,
   instruction,
   progress,
+  board,
   settings,
+  notice,
   tip,
   credit,
   children,
 }: {
   readonly title: string;
   readonly instruction: string;
-  readonly progress: string;
+  readonly progress: Omit<LevelBarProps, 'name'>;
+  readonly board?: ReactNode;
   readonly settings: ReactNode;
+  readonly notice?: ReactNode;
   readonly tip: string;
-  readonly credit: string;
+  readonly credit?: string;
   readonly children: ReactNode;
 }) => (
   <div className="flex flex-1 flex-col gap-8">
@@ -29,16 +35,19 @@ export const SentenceGameLayout = ({
       <p className="max-w-xl text-base text-ink-soft">{instruction}</p>
     </GameHeading>
 
-    <div className="flex w-full flex-col items-start gap-6 lg:flex-row">
-      <div className="w-full lg:flex-1">{children}</div>
-      {settings}
+    <GameColumns board={board} settings={settings}>
+      {children}
+    </GameColumns>
+
+    <div className="mt-auto">
+      <LevelBar {...progress} name={title} />
     </div>
 
-    <p className="mt-auto text-right text-sm font-semibold text-ink">{progress}</p>
+    {notice}
 
     <Tip>{tip}</Tip>
 
-    <p className="text-center text-xs text-ink-soft">Frases: {credit}.</p>
+    {credit !== undefined && <p className="text-center text-xs text-ink-soft">Frases: {credit}.</p>}
   </div>
 );
 
@@ -100,9 +109,11 @@ export const AnswerFeedback = ({ phase }: { readonly phase: ChoicePhase }) =>
 export const FinishedPanel = ({
   message,
   onRestart,
+  actionLabel = 'Volver a empezar',
 }: {
   readonly message: string;
   readonly onRestart: () => void;
+  readonly actionLabel?: string;
 }) => (
   <div className="flex flex-col items-center gap-5 rounded-4xl border-2 border-correct-edge bg-correct px-6 py-10 text-center shadow-md">
     <span className="flex h-16 w-16 items-center justify-center rounded-full bg-correct-edge text-white">
@@ -116,7 +127,7 @@ export const FinishedPanel = ({
       className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-brand px-6 py-3 text-base font-semibold tracking-wide text-white uppercase shadow-md hover:bg-brand-deep"
     >
       <RefreshIcon className="h-5 w-5" />
-      Volver a empezar
+      {actionLabel}
     </button>
   </div>
 );

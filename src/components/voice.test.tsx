@@ -22,7 +22,7 @@ const SPANISH: readonly VoiceInfo[] = [MONICA];
 const ENGLISH: readonly VoiceInfo[] = [SAMANTHA];
 
 const FLO = { syllablesPerSecond: 6.12, overheadMs: 328 };
-const PACE_KEY = 'vilabia.voice.pace';
+const PACE_KEY = 'vilabia.voice.pace.2';
 const PALA = { text: 'pala', syllables: 2, targetMs: 490 };
 
 /** Like the engine: one utterance at a time, and cancel() ends whatever is speaking. */
@@ -405,13 +405,14 @@ describe('a page load', () => {
 });
 
 describe('useMuted', () => {
-  beforeEach(() => setMuted(false));
-
-  it('starts unmuted', () => {
+  it('starts every load with sound off', () => {
     const { result } = renderHook(() => useMuted());
-
-    expect(result.current[0]).toBe(false);
+    expect(result.current[0]).toBe(true);
   });
+});
+
+describe('useMuted once changed', () => {
+  beforeEach(() => setMuted(false));
 
   it('shares one value across every reader', () => {
     const a = renderHook(() => useMuted());
@@ -423,10 +424,11 @@ describe('useMuted', () => {
     expect(b.result.current[0]).toBe(true);
   });
 
-  it('keeps nothing for the next session, so every load starts with sound', () => {
+  it('keeps nothing for the next session, so every load starts with the default', () => {
     const { result } = renderHook(() => useMuted());
 
     act(() => result.current[1](true));
+    act(() => result.current[1](false));
 
     expect(Object.keys(localStorage)).not.toContain('vilabia.voice.muted');
   });

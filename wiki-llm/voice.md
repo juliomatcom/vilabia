@@ -6,10 +6,10 @@
 ## Contract
 
 - Web Speech `speechSynthesis` only. No asset, no build step, no server. Online is permitted here and nowhere else in the pipeline — see [architecture.md](architecture.md).
-- The timeline is the clock. The voice bends to the lips through `rate`; the lips never bend to the voice.
+- The voice bends to the lips through `rate`; the lips never bend to the voice.
 - A missing, blocked, muted or failed voice never degrades the animation. Every silent path plays the clip exactly as before.
 - Voice is an option on `useArticulation`, not a prop on `Player`. A caller that omits it is silent; a caller that passes it is voiced.
-- A voice must be measured before it can be spoken, and that costs one silent clip. The app pays it at load, before any player mounts, so no learner ever hears a clip play silent.
+- A voice without a recorded pace must be measured before it can be spoken, and that costs one silent clip. The app pays it at load, before any player mounts.
 
 ## Modules
 
@@ -22,7 +22,7 @@
 ## Mute
 
 - `useMuted()` in `src/components/voice.ts` — one app-wide store over `useSyncExternalStore`, held for the session only. Returns `[muted, setMuted]`; `setMuted` is also a bare export.
-- Not persisted, on purpose: every load starts with sound on. A mute that outlived the tab read as a broken voice, since `Player` draws it exactly like `silenced`. Revisit alongside that icon.
+- Every load starts with sound OFF in every game: they train lipreading, and sound is the help the learner asks for. Turning it on covers all games until the page reloads; not persisted, on purpose.
 - A voiced caller folds `muted` into `voice.enabled` (the game: `enabled: !muted && difficulty < Difícil`). Muted takes the silent path immediately — no utterance, no start-event wait — and clears `silenced`, since nothing was asked of the voice.
 - `Player` renders the toggle top-right when the caller passes `onMuteToggle`, mirroring the play icon, visible while playing. `SoundIcon` unmuted, `MuteIcon` when `muted` or `silenced`. Labels `Silenciar` / `Activar sonido`, `aria-pressed` on the state.
 - The caller hides the toggle where `speechSynthesis` is absent (passes no `onMuteToggle`); `Player` then falls back to the standalone `silenced` indicator.
@@ -40,43 +40,47 @@
 ## Choosing a voice
 
 - `langFor(dialect)` → `es-ES` under distinción, `es-419` under seseo, so voice and visemes agree.
-- `pickVoice` ranks language first, then gender, then local over network — an `es-ES` male voice beats an `es-419` female one, because the language is what the visemes were built for. An explicit name beats the ranking outright; that is how `/debug` pins one voice.
-- Gender defaults to `mujer`: the avatar is a woman, and `GÉNERO` is the only thing that should change it. The Web Speech API exposes no gender, so `genderOf` reads the given name out of the platform's voice label against a table in `src/lib/application/speech/`. An unlisted voice is simply unknown and ranks without the bonus — extend the table when a platform ships a name it does not know.
+- `pickVoice` ranks gender above region, then exact language, then local over network: the avatar is a woman, so an `es-US` woman beats an `es-ES` man; between two women, Spain wins. An explicit name beats the ranking outright; that is how `/debug` pins one voice.
+- Gender defaults to `mujer`; only `GÉNERO` changes it. The Web Speech API exposes no gender, so `genderOf` reads the given name out of the platform's voice label against a table in `src/lib/application/speech/`. An unlisted voice is unknown and ranks without the bonus — extend the table.
+- Chrome's own voices carry no given name (`UNNAMED_VOICES`, told apart by recorded pitch): `Google español` is a man, `Google español de Estados Unidos` a woman. Where they are the only ones (Linux), the voice is the US one, with seseo.
 - No Spanish voice installed → nothing is spoken, and the clip plays silently.
 - Voices arrive asynchronously: `getVoices()` is empty on the first synchronous call in Chrome. `useVoices` re-reads on `voiceschanged`.
 
 ## Timing the utterance
 
-- Playback is deterministic. The same clip on the same voice sounds identical on every press, because the voice's numbers are measured once and then fixed. Nothing a play does changes what the next play sounds like.
-- Nothing is hardcoded either: no prior, no per-voice constant, no calibration knob.
-- A voice's duration takes two numbers: `measured = overheadMs + syllables / (pace × rate)`. The overhead is silence the engine wraps every utterance in whatever its length — `Flo (es-ES)` adds about 330 ms. One utterance cannot separate the two.
-- So a voice is measured once, in a silent pass: `CALIBRATION_WORDS` — two real words of different syllable counts — spoken at `volume: 0` and rate 1, then `fitPace` solves both numbers by least squares. `voice.measuring` is true while it runs.
+- Playback is deterministic. The same clip on the same voice sounds identical on every press: the voice's numbers are fixed once known.
+- Chrome's two voices use `RECORDED_PACES`, fitted to recorded audio: their `end` event is up to 1 s late, so an event-timed pass makes them finish early. Never measured at runtime. Every other voice is measured.
+- Length is `spokenLength` (`src/lib/domain/timing`): the text's own phoneme durations in average syllables, not a syllable count. `¿Cuántos años cumples?` and `Mamá no tiene butano.` last the same on Chrome's `Google español` with 6 and 8 syllables.
+- Duration model: `measured = overheadMs + (paddingMs + length / pace) / rate`. `overheadMs` is silence no rate changes; `paddingMs` is speech every utterance carries whatever its length, which rate does scale. Rate is `(paddingMs + length / pace) / target`.
+- Measured once in a silent pass, `CALIBRATION_WORDS`: a sentence and a word at rate 1 (pace and intercept, least squares in `fitPace`), then the word again at `SLOW_RATE` (splits the intercept into silence and padding). `voice.measuring` is true while it runs.
 - The pass is normally over before a player mounts (see Warm-up). A clip that does hit an unmeasured voice plays silently, marked, and asks for the pass itself.
-- One pass at a time, guarded by module state, not by render state: a clip fires one `speak` per word off timers that each hold the closure they were built with, so a state flag would start a pass per word and each would cancel the last.
-- The pass owns the channel while it runs. `voice.cancel()` is a no-op during it — a measuring clip has no sound to cut, and cutting the pass would only cost the learner another silent clip. So pressing play again mid-pass does not restart it.
-- A pass that is interrupted or answered late lands on a stale pass id and is dropped, samples included: a truncated utterance would fit a pace that is not the voice's.
-- `MEASURE_TIMEOUT_MS` (4 s) per utterance. An engine that swallows one fires neither `start` nor `end`; without the timeout the voice would wait on it for the rest of the session and never speak.
-- The result is kept in `localStorage` per voice name, so a voice is measured once per device rather than once per session, and in the store, so it is measured once per app load rather than once per player.
-- Start latency is learned the same way — per voice, in the store, from the pass and then from every utterance. It is not per player: a fresh mount would otherwise schedule its first word as if the engine started instantly.
-- What survives in `rates.ts` are bounds and one perceptual constant, none of them per-voice: rate clamps, plausibility limits, the fit's spread guard, the drift tolerance, the measuring timeout, and `MOUTH_LEAD_MS`.
+- One pass at a time, guarded by module state, not by render state.
+- The pass owns the channel while it runs. `voice.cancel()` is a no-op during it. So pressing play again mid-pass does not restart it.
+- A pass that is interrupted or answered late lands on a stale pass id and is dropped, samples included.
+- `MEASURE_TIMEOUT_MS` (4 s) per utterance. An engine that swallows one fires neither `start` nor `end`.
+- The result is kept in `localStorage` per voice name (`vilabia.voice.pace.2`; bump the suffix when `Pace` or the calibration changes) and in the store.
+- Start latency (`latencyMs`) is recorded per voice for `/debug`; sync does not use it, it waits for the `start` event.
+- `rates.ts` holds bounds and constants common to all voices; per-voice numbers live only in `RECORDED_PACES`.
 
 ## Silence beats a sound off the lips
 
 - `rate` is a coarse multiplier, clamped to `MIN_RATE`–`MAX_RATE`. Outside that band the engine cannot stretch or hurry far enough, and no scheduling can fix it: `speechSynthesis` has no phoneme control and will not sustain a vowel.
-- `canFit` asks, per word, whether the span is reachable. If any word in the clip is out of range the whole clip plays silently — a voice that is right for three words and wrong for the fourth is worse than none.
+- `canFit` asks whether the whole clip's speech span is reachable. Too long for the slowest rate → the clip plays silently. Too short for the fastest → spoken anyway while it overruns the mouth by at most `MAX_OVERRUN_MS`.
 - `useArticulation` reports this as `silenced`, and `Player` draws a struck-through speaker when it is set. The learner sees why there is no sound instead of hearing something that contradicts the mouth.
 - A voice still being measured is silent for that clip, and marked the same way. Warm-up means the learner rarely sees it.
 - This binds first at slow speeds, which is where the trainer lives: at `VELOCIDAD` x0.5 the clip is twice as long as the voice can stretch to, so the voice drops out and the mouth carries the exercise.
 
 ## Staying in sync
 
-- The timeline drives everything. `usePlayback` plays the clip from `toTimeline` and nothing the voice does ever moves it — no start gating, no re-anchoring. Two clocks running side by side cannot be made to agree; there is one clock.
-- The voice is fired BY that clock, one utterance per word: when the clip reaches a word's span, that word is spoken, launched `latencyMs` early so the sound lands on time. `latencyMs` is what the engine takes between `speak()` and its start event, measured per voice and learned as it plays.
-- Each word gets the rate that fits its own span, so a long phrase cannot accumulate error: every word re-syncs by construction because the clock, not the previous word, decides when it starts.
-- `mouthLeadMs` (`MOUTH_LEAD_MS`, 60 ms) delays the sound behind the mouth. Real articulation precedes its own sound, and viewers tolerate a mouth that leads far better than one that trails.
-- The clock waits at the start only when the first word cannot be launched early enough — when the clip's lead-in rest is shorter than the engine's latency. Otherwise it plays immediately.
-- A word still sounding when the next is due is cut off. The clip's timing wins; that is the whole point.
-- Resuming mid-clip schedules only the words that have not been heard yet.
+- The mouth waits for the voice, then runs on its own clock. `play()` speaks first; the timeline starts when the engine's `start` event fires. Nothing the voice does afterwards moves it.
+- ONE utterance per clip, whole sentence included (`voiceCue`). Never one per word: `speak` cancels what is sounding, and an engine takes 200–350 ms to start and as long again to let go, so each word cut off the one before it and short words were never heard.
+- From `start` to the ear: `ENGINE_SILENCE_MS` (recorded) plus the device's output latency. `clockStart` starts the timeline so the first word's span meets the sound.
+- Output latency: `src/components/output-latency.ts` reads `AudioContext.outputLatency`, averaged across plays. The context wakes on unmute (a gesture) and is suspended on mute.
+- `playing` is true while the mouth waits. The engine fails, or stays quiet for `VOICE_WAIT_MS` → the clip plays in silence.
+- The voice gets the original text, so it keeps question intonation; punctuation inside the sentence is removed, because the voice would pause where the mouth does not.
+- Games run words together (`interWordMs: 0`, `LINKED_WORDS` in `round-player.tsx`), as the voice does. With the default gap most sentences would need a rate under `MIN_RATE`. `/debug` keeps the gap as a control.
+- `mouthLeadMs` (`MOUTH_LEAD_MS`, 30 ms) delays the sound behind the mouth. Viewers tolerate a mouth that leads far better than one that trails.
+- Resuming mid-clip repeats the interrupted word and speaks from there, as one utterance.
 
 ## When the totals match and it still looks wrong
 
@@ -87,6 +91,8 @@
 ## What breaks it
 
 - Autoplay policy: Chrome and Safari refuse to speak before a user gesture. Every voiced player starts from a click, so the first utterance is always gesture-backed; warm-up retries on the first gesture instead.
+- Chrome garbage-collects an utterance nothing references, and its `end` never fires; `browserSpeaker` holds the current one.
+- Chrome fires `end` well after the sound stops (0.4–1 s on its own voices): judge sync by recorded audio against the wall clock, not by events nor by a Web Audio tick, which carries its own delay.
 - Chrome drops an utterance queued in the same task as `cancel()`. `browserSpeaker` defers the `speak` call by one task.
 - Chrome renders any `utterance.volume` below ~1 as silence, not a quieter voice. Treat volume as on/off only: callers that want a quieter voice cannot have one, and `DIFICULTAD` gates the game's voice instead of fading it. `/debug`'s volume slider inherits the same limitation.
 - `speechSynthesis` is absent in some environments (jsdom included). `browserSpeaker()` degrades to `SILENT_SPEAKER`, and `useVoice` reports `supported: false`.

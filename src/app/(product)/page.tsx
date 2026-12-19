@@ -46,7 +46,11 @@ const FAQ: readonly { readonly q: string; readonly a: string }[] = [
   },
   {
     q: '¿Funciona sin conexión?',
-    a: 'El motor que convierte el texto en movimiento de labios funciona en tu dispositivo. Solo la voz opcional del avatar puede necesitar conexión según el navegador.',
+    a: 'El motor que convierte el texto en movimiento de labios funciona en tu dispositivo. La voz opcional del avatar puede necesitar conexión según el navegador, y las frases creadas con IA, en los ordenadores que las admiten, necesitan una primera descarga.',
+  },
+  {
+    q: '¿Se guarda mi progreso?',
+    a: 'Sí, en tu propio dispositivo y sin crear una cuenta. Cada juego recuerda el nivel, la dificultad y la velocidad, y puedes verlo o borrarlo en la página de Progreso.',
   },
 ];
 

@@ -1,10 +1,18 @@
-import { FIND_SENTENCES, SYLLABLE_GROUPS } from '@/lib/domain/phrases';
-import { tokenize, wordCount, type WordRound } from './ordena';
-
-// Two words have one wrong order only: a swap, not a puzzle.
-const MIN_WORDS = 3;
+import { dealSourced, NO_GENERATED, type GeneratedPool } from './deal';
+import {
+  MIN_SENTENCE_WORDS,
+  themeSentences,
+  tokenize,
+  wordCount,
+  type GameThemeId,
+  type Rng,
+} from './shared';
+import type { WordRound } from './ordena';
 
 const wordsOf = (sentence: string): readonly string[] => tokenize(sentence).map((t) => t.text);
+
+const unique = (items: readonly string[]): readonly string[] =>
+  items.filter((item, index) => items.indexOf(item) === index);
 
 export const extrasFor = (sentence: string, neighbours: readonly string[]): readonly string[] => {
   const own = wordsOf(sentence);
@@ -14,49 +22,49 @@ export const extrasFor = (sentence: string, neighbours: readonly string[]): read
 
 export const extraCountFor = (words: number): number => (words <= 4 ? 2 : words <= 6 ? 3 : 4);
 
-type Candidate = { readonly sentence: string; readonly extras: readonly string[] };
+const puzzleRound = (
+  sentence: string,
+  source: WordRound['source'],
+  neighbours: readonly string[],
+): WordRound => {
+  const extras = extrasFor(
+    sentence,
+    neighbours.filter((other) => other !== sentence),
+  );
+  const words = wordCount(sentence);
+  return {
+    sentence,
+    extras,
+    extraCount: Math.min(extras.length, extraCountFor(words)),
+    source,
+  };
+};
 
-// Extras come only from authored sentences (group-mates, look-alike cards): never written by rule.
-const CANDIDATES: readonly Candidate[] = [
-  ...SYLLABLE_GROUPS.flatMap((group) =>
-    group.sentences.map((sentence) => ({
-      sentence,
-      extras: extrasFor(
-        sentence,
-        group.sentences.filter((other) => other !== sentence),
-      ),
-    })),
-  ),
-  ...FIND_SENTENCES.map((entry) => ({
-    sentence: entry.target,
-    extras: extrasFor(entry.target, entry.cards),
-  })),
-];
+export const construyeRounds = (
+  theme: GameThemeId,
+  recent: readonly string[],
+  rng: Rng,
+  generated: GeneratedPool = NO_GENERATED,
+): readonly WordRound[] => {
+  const sentences = themeSentences(theme);
+  const neighbours = unique([...sentences, ...generated.all, ...generated.ready]);
+  const prepared = sentences.filter((sentence) => wordCount(sentence) >= MIN_SENTENCE_WORDS);
+  const ready = generated.ready.filter((sentence) => wordCount(sentence) >= MIN_SENTENCE_WORDS);
+  return dealSourced({
+    prepared,
+    generated: { ready, all: generated.all },
+    recent,
+    rng,
+  }).map(({ sentence, source }) => puzzleRound(sentence, source, neighbours));
+};
 
-export const toRounds = (candidates: readonly Candidate[]): readonly WordRound[] =>
-  candidates
-    .map(({ sentence }) => sentence)
-    .filter((sentence, index, all) => all.indexOf(sentence) === index)
-    .map((sentence, index) => {
-      const extras = candidates
-        .filter((candidate) => candidate.sentence === sentence)
-        .flatMap((candidate) => candidate.extras);
-      const unique = extras.filter((word, at) => extras.indexOf(word) === at);
-      const words = wordCount(sentence);
-      return {
-        index,
-        words,
-        round: {
-          sentence,
-          extras: unique,
-          extraCount: Math.min(unique.length, extraCountFor(words)),
-        },
-      };
-    })
-    .filter(({ words, round }) => words >= MIN_WORDS && round.extraCount > 0)
-    .sort((a, b) => a.words - b.words || a.index - b.index)
-    .map(({ round }) => round);
-
-export const CONSTRUYE_ROUNDS: readonly WordRound[] = toRounds(CANDIDATES);
-
-export const CONSTRUYE_LEVELS = CONSTRUYE_ROUNDS.length;
+export const construyeGeneratedRounds = (
+  theme: GameThemeId,
+  sentences: readonly string[],
+  generated: readonly string[] = [],
+): readonly WordRound[] => {
+  const neighbours = unique([...themeSentences(theme), ...generated, ...sentences]);
+  return sentences
+    .filter((sentence) => wordCount(sentence) >= MIN_SENTENCE_WORDS)
+    .map((sentence) => puzzleRound(sentence, 'ai', neighbours));
+};

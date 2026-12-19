@@ -18,6 +18,8 @@ const SHIRT_DARK = '#8bbacf';
 const EYE_Y = 223;
 const VIEW_W = 400;
 const VIEW_H = 440;
+
+export const CLOSE_UP = { x: 60, y: 108, size: 280 };
 const GAZE_X = 6;
 const GAZE_Y = 3;
 const GAZE_REACH = 130;
@@ -39,7 +41,14 @@ const gazeFrom = (pointer: Point | undefined, cx: number): Point => {
   return { x: (dx / distance) * GAZE_X * reach, y: (dy / distance) * GAZE_Y * reach };
 };
 
-const usePointer = (ref: RefObject<SVGSVGElement | null>, enabled: boolean): Point | undefined => {
+const usePointer = (
+  ref: RefObject<SVGSVGElement | null>,
+  enabled: boolean,
+  originX: number,
+  originY: number,
+  viewWidth: number,
+  viewHeight: number,
+): Point | undefined => {
   const [pointer, setPointer] = useState<Point | undefined>(undefined);
 
   useEffect(() => {
@@ -54,8 +63,8 @@ const usePointer = (ref: RefObject<SVGSVGElement | null>, enabled: boolean): Poi
       const rect = svg.getBoundingClientRect();
       if (rect.width === 0 || rect.height === 0) return;
       setPointer({
-        x: ((event.clientX - rect.left) / rect.width) * VIEW_W,
-        y: ((event.clientY - rect.top) / rect.height) * VIEW_H,
+        x: originX + ((event.clientX - rect.left) / rect.width) * viewWidth,
+        y: originY + ((event.clientY - rect.top) / rect.height) * viewHeight,
       });
     };
 
@@ -69,7 +78,7 @@ const usePointer = (ref: RefObject<SVGSVGElement | null>, enabled: boolean): Poi
       window.removeEventListener('pointermove', onMove);
       if (pending.id !== 0) cancelAnimationFrame(pending.id);
     };
-  }, [ref, enabled]);
+  }, [ref, enabled, originX, originY, viewWidth, viewHeight]);
 
   return pointer;
 };
@@ -153,6 +162,7 @@ export const Face = ({
   label,
   className,
   airOpacity,
+  crop,
 }: {
   shape: MouthShape;
   /** Idle liveliness: blink and pointer-follow gaze. Only an active game turns it on. */
@@ -161,11 +171,19 @@ export const Face = ({
   label?: string;
   className?: string;
   airOpacity?: number;
+  crop?: { x: number; y: number; size: number };
 }) => {
   const id = useId();
   const svgRef = useRef<SVGSVGElement>(null);
   const idle = alive && !speaking;
-  const pointer = usePointer(svgRef, idle);
+  const pointer = usePointer(
+    svgRef,
+    idle,
+    crop?.x ?? 0,
+    crop?.y ?? 0,
+    crop?.size ?? VIEW_W,
+    crop?.size ?? VIEW_H,
+  );
   const gaze = idle ? pointer : undefined;
   const skinId = `${id}-skin`;
   const hairId = `${id}-hair`;
@@ -177,7 +195,11 @@ export const Face = ({
   return (
     <svg
       ref={svgRef}
-      viewBox="0 0 400 440"
+      viewBox={
+        crop === undefined
+          ? `0 0 ${VIEW_W} ${VIEW_H}`
+          : `${crop.x} ${crop.y} ${crop.size} ${crop.size}`
+      }
       className={className ?? 'h-full w-full'}
       {...(label === undefined ? { 'aria-hidden': true } : { role: 'img', 'aria-label': label })}
     >

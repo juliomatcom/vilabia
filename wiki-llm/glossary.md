@@ -23,5 +23,4 @@
 | Tap / trill    | `r` in `pero` is a tap /ɾ/; `rr` in `carro` is a trill /r/. Different phonemes, one letter shape.                                                             |
 | WASM           | WebAssembly. Compiled code (C++, Rust) running in the browser at near-native speed. Not used: MVP audio goes online via Web Speech. See [games.md](games.md). |
 | TTS            | Text-to-speech. Source of the spoken word, via Web Speech `speechSynthesis`. See [games.md](games.md).                                                        |
-| ASR            | Automatic speech recognition. Transcribes the spoken answer at `HABLAR PALABRA` and auto-selects the card.                                                    |
 | Minimal pair   | Two words differing in one phoneme. `pala` / `bala`. Viseme-identical ones are the game's hardest distractors.                                                |

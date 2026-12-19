@@ -1,18 +1,20 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   articulate,
+  clockStart,
   frameAt,
-  voiceCues,
+  voiceCue,
   voiceFits,
   type Clip,
 } from '@/lib/application/articulation';
-import { langFor, MOUTH_LEAD_MS } from '@/lib/application/speech';
-import { DISTINCION, type Dialect } from '@/lib/domain/g2p';
+import { ENGINE_SILENCE_MS, langFor, MOUTH_LEAD_MS, VOICE_WAIT_MS } from '@/lib/application/speech';
+import { DISTINCION, type Dialect, type Phoneme } from '@/lib/domain/g2p';
 import { SHAPES, blend, type MouthShape, type ShapeTable, type Sound } from '@/lib/domain/mouth';
 import type { Viseme } from '@/lib/domain/viseme';
 import { useIdleWeight } from './idle-weight';
+import { outputLatencyMs, wakeOutputLatency } from './output-latency';
 import { usePlayback, type Playback } from './playback';
 import { useVoice, type Voice, type VoiceOptions } from './voice';
 
@@ -20,6 +22,8 @@ export type ArticulationOptions = {
   readonly dialect?: Dialect;
   readonly speed?: number;
   readonly interWordMs?: number;
+  readonly holdMs?: number;
+  readonly sounds?: readonly Phoneme[];
   readonly crossfadeMs?: number;
   readonly exaggeration?: number;
   readonly shapes?: ShapeTable;
@@ -51,6 +55,8 @@ export const useArticulation = (
     dialect = DISTINCION,
     speed = 1,
     interWordMs,
+    holdMs,
+    sounds,
     crossfadeMs,
     exaggeration,
     shapes = SHAPES,
@@ -60,8 +66,8 @@ export const useArticulation = (
   }: ArticulationOptions = {},
 ): Articulation => {
   const clip = useMemo(
-    () => articulate(text, { dialect, speed, interWordMs }),
-    [text, dialect, speed, interWordMs],
+    () => articulate(text, { dialect, speed, interWordMs, holdMs, sounds }),
+    [text, dialect, speed, interWordMs, holdMs, sounds],
   );
   const { totalMs } = clip;
 
@@ -71,12 +77,12 @@ export const useArticulation = (
     ...voice,
     enabled: voice !== undefined && (voice.enabled ?? true),
   });
-  const timers = useRef<readonly ReturnType<typeof setTimeout>[]>([]);
+  const start = useRef({ id: 0, timer: undefined as ReturnType<typeof setTimeout> | undefined });
+  const [waiting, setWaiting] = useState(false);
 
   const { playFrom, pause: pausePlayback, reset: resetPlayback } = playback;
   const stopVoice = spokenVoice.cancel;
   const say = spokenVoice.speak;
-  const latencyMs = spokenVoice.latencyMs;
   const pace = spokenVoice.pace;
 
   const fits = useMemo(() => voiceFits(clip, pace), [clip, pace]);
@@ -86,22 +92,53 @@ export const useArticulation = (
   const silenced = voice !== undefined && (voice.enabled ?? true) && !heard;
 
   const unschedule = useCallback(() => {
-    timers.current.forEach(clearTimeout);
-    timers.current = [];
+    clearTimeout(start.current.timer);
+    start.current = { id: start.current.id + 1, timer: undefined };
+    setWaiting(false);
   }, []);
 
   const play = useCallback(() => {
     unschedule();
     stopVoice();
     const fromMs = playback.elapsedMs > 0 && playback.elapsedMs < totalMs ? playback.elapsedMs : 0;
-    const plan = voiced
-      ? voiceCues(clip, { fromMs, mouthLeadMs, latencyMs })
-      : { cues: [], delayMs: 0 };
-    const schedule = (run: () => void, at: number) => setTimeout(run, Math.max(0, at));
+    const plan = voiceCue(clip, fromMs);
+    const { id } = start.current;
+    const startAfter = (positionMs: number, waitMs: number) => {
+      clearTimeout(start.current.timer);
+      const run = () => {
+        setWaiting(false);
+        playFrom(positionMs);
+      };
+      if (waitMs === 0) run();
+      else start.current = { id, timer: setTimeout(run, waitMs) };
+    };
+    const goOnSilently = () => {
+      if (start.current.id !== id) return;
+      unschedule();
+      stopVoice();
+      playFrom(fromMs);
+    };
 
-    timers.current = plan.cues.map(({ atMs, ...cue }) => schedule(() => say(cue), atMs));
-    if (plan.delayMs === 0) playFrom(fromMs);
-    else timers.current = [...timers.current, schedule(() => playFrom(fromMs), plan.delayMs)];
+    if (voiced) wakeOutputLatency();
+    const speaking =
+      voiced &&
+      plan.cue !== undefined &&
+      say({
+        ...plan.cue,
+        onStart: () => {
+          if (start.current.id !== id) return;
+          const soundDelayMs = ENGINE_SILENCE_MS + outputLatencyMs();
+          const { positionMs, waitMs } = clockStart(plan, { soundDelayMs, mouthLeadMs });
+          startAfter(positionMs, waitMs);
+        },
+        onFail: goOnSilently,
+      });
+    if (!speaking) {
+      playFrom(fromMs);
+      return;
+    }
+    setWaiting(true);
+    start.current = { id, timer: setTimeout(goOnSilently, VOICE_WAIT_MS) };
   }, [
     playback.elapsedMs,
     totalMs,
@@ -110,7 +147,6 @@ export const useArticulation = (
     stopVoice,
     say,
     voiced,
-    latencyMs,
     clip,
     mouthLeadMs,
   ]);
@@ -135,7 +171,7 @@ export const useArticulation = (
     [text, unschedule, stopVoice],
   );
 
-  const playing = playback.playing;
+  const playing = playback.playing || waiting;
   const position = Math.min(playback.elapsedMs, totalMs);
   const frame = frameAt(clip, position, { crossfadeMs, speed, exaggeration, shapes });
   const idleWeight = useIdleWeight(!playing && idleShape !== undefined);

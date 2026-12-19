@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import { AdivinaScreen } from '../adivina-la-palabra/screen';
 import { ConstruyeScreen } from '../construye-la-frase/screen';
 import { PorSilabaScreen } from '../frases-por-silaba/screen';
+import { JuegoLibreScreen } from '../juego-libre/screen';
 import { OrdenaScreen } from '../ordena-la-frase/screen';
 import { QueFraseScreen } from '../que-frase-dijo/screen';
 
@@ -11,4 +12,5 @@ export const GAME_SCREENS: Record<string, ComponentType> = {
   'que-frase-dijo': QueFraseScreen,
   'ordena-la-frase': OrdenaScreen,
   'construye-la-frase': ConstruyeScreen,
+  'juego-libre': JuegoLibreScreen,
 };

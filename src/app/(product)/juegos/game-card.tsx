@@ -6,12 +6,13 @@ import { GamePreview } from './game-previews';
 export const GameCard = ({ game }: { readonly game: GameMeta }) => (
   <Link
     href={`/juegos/${game.slug}`}
-    className="ring-edge/60 flex flex-col gap-4 rounded-3xl bg-surface p-5 shadow-lg ring-1 transition-all hover:-translate-y-1 hover:shadow-2xl"
+    data-game={game.slug}
+    className="group flex flex-col gap-3 overflow-hidden rounded-4xl bg-(--game) p-6 text-ink shadow-lg transition-all hover:-translate-y-1 hover:shadow-2xl"
   >
-    <h2 className="text-center text-lg font-bold tracking-wide text-ink uppercase">{game.name}</h2>
     <GamePreview slug={game.slug} />
-    <p className="text-sm text-ink-soft">{game.tagline}</p>
-    <span className="mt-auto inline-flex items-center gap-2 self-end rounded-full bg-brand px-5 py-2 text-sm font-semibold tracking-wide text-white uppercase">
+    <h2 className="text-2xl leading-tight font-black">{game.name}</h2>
+    <p className="text-base leading-snug">{game.tagline}</p>
+    <span className="mt-auto inline-flex items-center gap-2 self-start rounded-full bg-ink px-6 py-3 text-base font-bold text-surface transition-transform group-hover:scale-105">
       <PlayIcon className="h-4 w-4" />
       Jugar
     </span>

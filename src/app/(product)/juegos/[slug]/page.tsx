@@ -25,5 +25,9 @@ export default async function GamePage({ params }: PageProps<'/juegos/[slug]'>) 
   const { slug } = await params;
   const Screen = GAME_SCREENS[slug];
   if (!Screen) notFound();
-  return <Screen />;
+  return (
+    <div data-game-page={slug} className="flex flex-1 flex-col">
+      <Screen />
+    </div>
+  );
 }

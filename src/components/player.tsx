@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { MuteIcon, PlayIcon, SoundIcon } from './icons';
+import { usePlaybackKeys } from './playback-keys';
 
 export const Player = ({
   playing,
@@ -22,49 +23,53 @@ export const Player = ({
   /** Present means the learner can mute; absent hides the toggle (no `speechSynthesis`). */
   readonly onMuteToggle?: () => void;
   readonly children: ReactNode;
-}) => (
-  <div className="relative">
-    <button
-      type="button"
-      onClick={onToggle}
-      aria-label={playing ? 'Pausar' : 'Reproducir'}
-      className="relative block min-h-72 w-full min-w-72 text-left"
-    >
-      {children}
-      <span
-        aria-hidden="true"
-        className={`border-brand absolute top-5 left-5 flex h-16 w-16 items-center justify-center rounded-full border-4 bg-surface/75 shadow-lg transition-opacity duration-300 ${
-          playing ? 'pointer-events-none opacity-0' : 'cursor-pointer opacity-100'
-        }`}
-      >
-        <PlayIcon className="text-brand h-7 w-7 translate-x-0.5" />
-      </span>
-    </button>
-    {onMuteToggle !== undefined ? (
+}) => {
+  usePlaybackKeys(onToggle);
+  return (
+    <div className="relative">
       <button
         type="button"
-        onClick={onMuteToggle}
-        aria-pressed={muted}
-        aria-label={muted ? 'Activar sonido' : 'Silenciar'}
-        title={silenced && !muted ? silencedLabel : undefined}
-        className="border-brand absolute top-5 right-5 flex h-16 w-16 cursor-pointer items-center justify-center rounded-full border-4 bg-surface/75 shadow-lg"
+        onClick={onToggle}
+        aria-label={playing ? 'Pausar' : 'Reproducir'}
+        aria-keyshortcuts="Space Enter"
+        className="relative block min-h-72 w-full min-w-72 text-left"
       >
-        {muted || silenced ? (
-          <MuteIcon className="text-ink-soft h-7 w-7" />
-        ) : (
-          <SoundIcon className="text-brand h-7 w-7" />
-        )}
-      </button>
-    ) : (
-      silenced && (
+        {children}
         <span
-          title={silencedLabel}
-          className="text-ink-soft pointer-events-none absolute top-5 right-5 flex h-12 w-12 items-center justify-center rounded-full bg-surface/75 shadow-md"
+          aria-hidden="true"
+          className={`border-brand absolute top-5 left-5 flex h-16 w-16 items-center justify-center rounded-full border-4 bg-surface/75 shadow-lg transition-opacity duration-300 ${
+            playing ? 'pointer-events-none opacity-0' : 'cursor-pointer opacity-100'
+          }`}
         >
-          <MuteIcon className="h-6 w-6" />
-          <span className="sr-only">{silencedLabel}</span>
+          <PlayIcon className="text-brand h-7 w-7 translate-x-0.5" />
         </span>
-      )
-    )}
-  </div>
-);
+      </button>
+      {onMuteToggle !== undefined ? (
+        <button
+          type="button"
+          onClick={onMuteToggle}
+          aria-pressed={muted}
+          aria-label={muted ? 'Activar sonido' : 'Silenciar'}
+          title={silenced && !muted ? silencedLabel : undefined}
+          className="border-brand absolute top-5 right-5 flex h-16 w-16 cursor-pointer items-center justify-center rounded-full border-4 bg-surface/75 shadow-lg"
+        >
+          {muted || silenced ? (
+            <MuteIcon className="text-ink-soft h-7 w-7" />
+          ) : (
+            <SoundIcon className="text-brand h-7 w-7" />
+          )}
+        </button>
+      ) : (
+        silenced && (
+          <span
+            title={silencedLabel}
+            className="text-ink-soft pointer-events-none absolute top-5 right-5 flex h-12 w-12 items-center justify-center rounded-full bg-surface/75 shadow-md"
+          >
+            <MuteIcon className="h-6 w-6" />
+            <span className="sr-only">{silencedLabel}</span>
+          </span>
+        )
+      )}
+    </div>
+  );
+};

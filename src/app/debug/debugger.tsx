@@ -24,6 +24,7 @@ import { soundLabel } from '@/components/alphabet-chart';
 import { Tuner } from './tuner';
 import { NotationKey, Rich } from './rich-text';
 import { Stage } from './stage';
+import { TinyAya } from './tiny-aya';
 
 const PRESETS: readonly {
   readonly words: readonly string[];
@@ -110,7 +111,6 @@ export const Debugger = () => {
     seekTo,
     reset,
     speech,
-    spokenMs,
     voice,
     silenced,
   } = useArticulation(text, {
@@ -130,7 +130,7 @@ export const Debugger = () => {
     formatSettings(settings, {
       voice: voice.selected,
       rate: measurement?.rate ?? 1,
-      targetMs: spokenMs,
+      targetMs: speech.endMs - speech.startMs,
       measurement,
     });
 
@@ -480,12 +480,7 @@ export const Debugger = () => {
                   <dt className="opacity-60">rate</dt>
                   <dd>{measurement === undefined ? '—' : `x${measurement.rate.toFixed(2)}`}</dd>
                   <dt className="opacity-60">objetivo</dt>
-                  <dd>
-                    {Math.round(spokenMs)} ms
-                    {speech.endMs - speech.startMs > spokenMs
-                      ? ` (+${Math.round(speech.endMs - speech.startMs - spokenMs)} de pausas)`
-                      : ''}
-                  </dd>
+                  <dd>{Math.round(speech.endMs - speech.startMs)} ms</dd>
                   <dt className="opacity-60">medido</dt>
                   <dd>
                     {measurement === undefined
@@ -580,6 +575,8 @@ export const Debugger = () => {
         onChange={tuneShape}
         onReset={resetShapes}
       />
+
+      <TinyAya />
     </main>
   );
 };

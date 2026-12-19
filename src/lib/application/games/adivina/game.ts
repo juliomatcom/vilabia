@@ -12,14 +12,19 @@ export type GameState = {
   readonly pick?: string;
 };
 
-export const createGame = (rng: () => number = Math.random): GameState => {
-  const level = 1;
-  const difficultyOffset = 0;
+export const createGame = (
+  rng: () => number = Math.random,
+  {
+    level = 1,
+    difficultyOffset = 0,
+  }: { readonly level?: number; readonly difficultyOffset?: number } = {},
+): GameState => {
+  const startLevel = clampLevel(level);
   return {
-    level,
+    level: startLevel,
     difficultyOffset,
     phase: 'playing',
-    round: drawRound(BANK, { level, difficultyOffset, rng }),
+    round: drawRound(BANK, { level: startLevel, difficultyOffset, rng }),
   };
 };
 

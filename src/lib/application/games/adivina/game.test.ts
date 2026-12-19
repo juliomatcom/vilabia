@@ -8,6 +8,13 @@ describe('adivina game state', () => {
     expect(after.level).toBe(2);
   });
 
+  it('can be started at a saved level without lowering it', () => {
+    const game = createGame(() => 0, { level: 4 });
+    expect(game.level).toBe(4);
+    expect(game.round.options).toHaveLength(4);
+    expect(createGame(() => 0, { level: 99 }).level).toBe(25);
+  });
+
   it('keeps the level on a wrong answer', () => {
     const game = createGame(() => 0);
     const wrongPick = game.round.options.find((word) => word !== game.round.target);

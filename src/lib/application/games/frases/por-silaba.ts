@@ -1,3 +1,4 @@
+import { toPhonemes, type Phoneme } from '@/lib/domain/g2p';
 import { SYLLABLE_GROUPS, type SyllableGroup } from '@/lib/domain/phrases';
 import { choiceRound, shuffle, type ChoicePhase, type ChoiceRound, type Rng } from './shared';
 
@@ -102,3 +103,6 @@ export const groupShortLabels = (groups: readonly SyllableGroup[]): readonly str
     ],
     [],
   );
+
+export const groupSound = (group: SyllableGroup): Phoneme =>
+  toPhonemes(group.syllables[0] ?? '')[0]?.syllables[0]?.phonemes[0] ?? 'a';

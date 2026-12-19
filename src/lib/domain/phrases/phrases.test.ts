@@ -1,4 +1,4 @@
-import { FIND_SENTENCES, ORDER_SENTENCES, PHRASE_CREDITS, SYLLABLE_GROUPS } from './index';
+import { FIND_SENTENCES, ORDER_SENTENCES, PHRASE_CREDITS, SYLLABLE_GROUPS, THEMES } from './index';
 
 const blank = (text: string): boolean => text.trim().length === 0;
 const duplicates = (items: readonly string[]): readonly string[] =>
@@ -24,14 +24,38 @@ describe('phrases por sílaba', () => {
   it('repeats no sentence within a group', () => {
     expect(SYLLABLE_GROUPS.flatMap((group) => duplicates(group.sentences))).toEqual([]);
   });
+
+  it('fixes the authored typos', () => {
+    expect(SYLLABLE_GROUPS[3]?.sentences).toContain('Lola está sola.');
+    expect(SYLLABLE_GROUPS[13]?.sentences).toContain('Pepe chuta la pelota.');
+    expect(SYLLABLE_GROUPS[12]?.sentences).toContain('El bebé llora y ríe.');
+    expect(ORDER_SENTENCES).toContain('Yo no sabía quién era mi nueva vecina.');
+  });
+});
+
+describe('themes', () => {
+  it('holds ten themes of forty distinct, non-empty sentences', () => {
+    expect(THEMES).toHaveLength(10);
+    THEMES.forEach((theme) => {
+      expect(theme.id.length).toBeGreaterThan(0);
+      expect(theme.label.length).toBeGreaterThan(0);
+      expect(theme.sentences).toHaveLength(40);
+      expect(theme.sentences.filter(blank)).toEqual([]);
+      expect(duplicates(theme.sentences)).toEqual([]);
+    });
+  });
 });
 
 describe('encuentra la frase', () => {
-  it('runs both decks in slide order, frases_1 first', () => {
-    expect(FIND_SENTENCES).toHaveLength(40);
-    expect(FIND_SENTENCES.slice(0, 15).every((entry) => entry.deck === 'frases_1')).toBe(true);
-    expect(FIND_SENTENCES.map((entry) => entry.slide).slice(0, 3)).toEqual([15, 14, 13]);
-    expect(FIND_SENTENCES[15]?.slide).toBe(25);
+  it('keeps only the selected slides of both decks, frases_1 first', () => {
+    const slides = (deck: 'frases_1' | 'frases_2'): readonly number[] =>
+      FIND_SENTENCES.filter((entry) => entry.deck === deck)
+        .map((entry) => entry.slide)
+        .sort((a, b) => a - b);
+    expect(FIND_SENTENCES).toHaveLength(18);
+    expect(FIND_SENTENCES.slice(0, 8).every((entry) => entry.deck === 'frases_1')).toBe(true);
+    expect(slides('frases_1')).toEqual([1, 2, 3, 5, 6, 7, 12, 15]);
+    expect(slides('frases_2')).toEqual([1, 2, 3, 6, 8, 9, 10, 13, 22, 24]);
   });
 
   it('gives every entry four distinct, non-empty cards', () => {

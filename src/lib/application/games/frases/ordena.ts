@@ -1,19 +1,31 @@
-import { ORDER_SENTENCES, SYLLABLE_GROUPS } from '@/lib/domain/phrases';
-import { shuffle, type Rng } from './shared';
+import { dealSourced, NO_GENERATED, type GeneratedPool, type RoundSource } from './deal';
+import {
+  DEFAULT_THEME,
+  MIN_SENTENCE_WORDS,
+  shuffle,
+  themeSentences,
+  tokenize,
+  wordCount,
+  type GameThemeId,
+  type Rng,
+  type Token,
+} from './shared';
 
-const SHUFFLE_ATTEMPTS = 12;
-// Two words have one wrong order only: a swap, not a puzzle.
-const MIN_WORDS = 3;
-
-// `id`, not `text`, identifies a chip: a sentence can repeat a word (`de … de`).
-export type Token = {
-  readonly id: number;
-  readonly text: string;
-};
+export { tokenize, wordCount } from './shared';
+export type { Token } from './shared';
 
 export type OrdenaPhase = 'arranging' | 'checked' | 'correct';
 
+export type WordRound = {
+  readonly sentence: string;
+  readonly extras: readonly string[];
+  readonly extraCount: number;
+  readonly source: RoundSource;
+};
+
 export type OrdenaState = {
+  readonly theme: GameThemeId;
+  readonly rounds: readonly WordRound[];
   readonly level: number;
   readonly difficultyOffset: number;
   readonly sentence: string;
@@ -26,53 +38,40 @@ export type OrdenaState = {
   readonly finished: boolean;
 };
 
-// Lowercased: a capital would single a chip out (the first word, a name).
-export const tokenize = (sentence: string): readonly Token[] =>
-  sentence
-    .split(/\s+/u)
-    .map((word) => word.replace(/[.,;:¿?¡!«»"]/gu, ''))
-    .filter((word) => word.length > 0)
-    .map((word, id) => ({ id, text: word.toLocaleLowerCase('es') }));
-
-export const wordCount = (sentence: string): number => tokenize(sentence).length;
-
-// Reorders and filters authored sentences only; never writes one.
-export const byLength = (sentences: readonly string[]): readonly string[] =>
-  sentences
-    .filter((sentence, index) => sentences.indexOf(sentence) === index)
-    .map((sentence, index) => ({ sentence, index, words: wordCount(sentence) }))
-    .filter(({ words }) => words >= MIN_WORDS)
-    .sort((a, b) => a.words - b.words || a.index - b.index)
-    .map(({ sentence }) => sentence);
-
-export const ORDENA_SENTENCES: readonly string[] = byLength([
-  ...SYLLABLE_GROUPS.flatMap((group) => group.sentences),
-  ...ORDER_SENTENCES,
-]);
-
-export type WordRound = {
-  readonly sentence: string;
-  readonly extras: readonly string[];
-  readonly extraCount: number;
+export const ordenaRounds = (
+  theme: GameThemeId,
+  recent: readonly string[],
+  rng: Rng,
+  generated: GeneratedPool = NO_GENERATED,
+): readonly WordRound[] => {
+  const prepared = themeSentences(theme).filter(
+    (sentence) => wordCount(sentence) >= MIN_SENTENCE_WORDS,
+  );
+  const ready = generated.ready.filter((sentence) => wordCount(sentence) >= MIN_SENTENCE_WORDS);
+  return dealSourced({
+    prepared,
+    generated: { ready, all: generated.all },
+    recent,
+    rng,
+  }).map(({ sentence, source }) => ({
+    sentence,
+    extras: [],
+    extraCount: 0,
+    source,
+  }));
 };
 
-export const plainRounds = (sentences: readonly string[]): readonly WordRound[] =>
-  sentences.map((sentence) => ({ sentence, extras: [], extraCount: 0 }));
+export const ordenaGeneratedRounds = (sentences: readonly string[]): readonly WordRound[] =>
+  sentences
+    .filter((sentence) => wordCount(sentence) >= MIN_SENTENCE_WORDS)
+    .map((sentence) => ({
+      sentence,
+      extras: [],
+      extraCount: 0,
+      source: 'ai' as const,
+    }));
 
-export const ORDENA_ROUNDS: readonly WordRound[] = plainRounds(ORDENA_SENTENCES);
-
-export const ORDENA_LEVELS = ORDENA_ROUNDS.length;
-
-export type LengthStep = { readonly words: number; readonly level: number };
-
-export const lengthSteps = (
-  sentences: readonly string[] = ORDENA_SENTENCES,
-): readonly LengthStep[] =>
-  sentences.flatMap((sentence, index) =>
-    index > 0 && wordCount(sentences[index - 1] as string) === wordCount(sentence)
-      ? []
-      : [{ words: wordCount(sentence), level: index + 1 }],
-  );
+const SHUFFLE_ATTEMPTS = 12;
 
 const sameOrder = (a: readonly Token[], b: readonly Token[]): boolean =>
   a.length === b.length && a.every((token, index) => token.text === b[index]?.text);
@@ -110,6 +109,7 @@ export const dealPile = (
 };
 
 const roundAt = (
+  theme: GameThemeId,
   level: number,
   difficultyOffset: number,
   rng: Rng,
@@ -118,6 +118,8 @@ const roundAt = (
   const round = roundAtLevel(level, rounds);
   const answer = tokenize(round.sentence);
   return {
+    theme,
+    rounds,
     level,
     difficultyOffset,
     sentence: round.sentence,
@@ -132,8 +134,27 @@ const roundAt = (
 
 export const createOrdena = (
   rng: Rng = Math.random,
-  { level = 1, difficultyOffset = 0, rounds = ORDENA_ROUNDS } = {},
-): OrdenaState => roundAt(level, difficultyOffset, rng, rounds);
+  {
+    theme = DEFAULT_THEME,
+    level = 1,
+    recent = [],
+    difficultyOffset = 0,
+    rounds,
+  }: {
+    readonly theme?: GameThemeId;
+    readonly level?: number;
+    readonly recent?: readonly string[];
+    readonly difficultyOffset?: number;
+    readonly rounds?: readonly WordRound[];
+  } = {},
+): OrdenaState => {
+  const session = rounds ?? ordenaRounds(theme, recent, rng);
+  const startLevel = Math.min(
+    session.length,
+    Math.max(1, Math.round(Number.isFinite(level) ? level : 1)),
+  );
+  return roundAt(theme, startLevel, difficultyOffset, rng, session);
+};
 
 export const isPlaced = (state: OrdenaState, id: number): boolean => state.slots.includes(id);
 
@@ -176,15 +197,12 @@ export const slotMarks = (state: OrdenaState): readonly boolean[] =>
     (id, index) => id !== undefined && tokenById(state, id)?.text === state.answer[index]?.text,
   );
 
-export const check = (
-  state: OrdenaState,
-  rounds: readonly WordRound[] = ORDENA_ROUNDS,
-): OrdenaState => {
+export const check = (state: OrdenaState): OrdenaState => {
   if (state.phase === 'correct' || !isFull(state)) return state;
   const marks = slotMarks(state);
   const score = marks.filter(Boolean).length;
   if (score === state.answer.length) {
-    const last = state.level >= rounds.length;
+    const last = state.level >= state.rounds.length;
     return {
       ...state,
       score,
@@ -202,27 +220,12 @@ export const check = (
   };
 };
 
-export const placeAndCheck = (
-  state: OrdenaState,
-  id: number,
-  rounds: readonly WordRound[] = ORDENA_ROUNDS,
-): OrdenaState => {
+export const placeAndCheck = (state: OrdenaState, id: number): OrdenaState => {
   const placed = place(state, id);
-  return placed !== state && isFull(placed) ? check(placed, rounds) : placed;
+  return placed !== state && isFull(placed) ? check(placed) : placed;
 };
 
-export const nextOrdena = (
-  state: OrdenaState,
-  rng: Rng = Math.random,
-  rounds: readonly WordRound[] = ORDENA_ROUNDS,
-): OrdenaState =>
+export const nextOrdena = (state: OrdenaState, rng: Rng = Math.random): OrdenaState =>
   state.finished || state.phase !== 'correct'
     ? state
-    : roundAt(state.level + 1, state.difficultyOffset, rng, rounds);
-
-export const startAt = (
-  state: OrdenaState,
-  level: number,
-  rng: Rng = Math.random,
-  rounds: readonly WordRound[] = ORDENA_ROUNDS,
-): OrdenaState => createOrdena(rng, { level, difficultyOffset: state.difficultyOffset, rounds });
+    : roundAt(state.theme, state.level + 1, state.difficultyOffset, rng, state.rounds);

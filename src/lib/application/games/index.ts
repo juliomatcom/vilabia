@@ -33,11 +33,11 @@ export const GAMES: readonly GameMeta[] = [
   {
     slug: 'que-frase-dijo',
     name: '¿Qué frase dijo?',
-    tagline: 'El avatar dice una frase y tú la encuentras entre cuatro frases casi iguales.',
+    tagline: 'Elige un tema. El avatar dice una frase y tú la encuentras entre cuatro.',
     seo: {
       title: '¿Qué frase dijo? — Ejercicio de lectura labial de frases',
       description:
-        'Practica la lectura labial con frases completas: el avatar articula una frase y la eliges entre cuatro que solo cambian en una palabra. Ejercicio de logopedia online con dificultad progresiva.',
+        'Practica la lectura labial con frases de cada día: elige un tema, mira cómo el avatar articula una frase y encuéntrala entre cuatro. Ejercicio de logopedia online gratis.',
     },
   },
   {
@@ -56,9 +56,19 @@ export const GAMES: readonly GameMeta[] = [
     tagline:
       'Como Ordena la frase, pero con palabras de más: elige solo las que dijo el avatar y ponlas en orden.',
     seo: {
-      title: 'Construye la frase — Lectura labial con palabras parecidas',
+      title: 'Construye la frase — Lectura labial con palabras de más',
       description:
-        'Ejercicio de lectura labial: el avatar articula una frase y la construyes eligiendo sus palabras entre otras que se parecen en los labios. Logopedia online con dificultad progresiva.',
+        'Ejercicio de lectura labial: el avatar articula una frase de un tema cotidiano y la construyes eligiendo sus palabras entre otras que sobran. Logopedia online gratis.',
+    },
+  },
+  {
+    slug: 'juego-libre',
+    name: 'Juego libre',
+    tagline: 'Escribe lo que quieras o pulsa una letra y mira cómo se mueve la boca.',
+    seo: {
+      title: 'Juego libre — Escribe y mira cómo se mueve la boca',
+      description:
+        'Juego libre de lectura labial: escribe una palabra o una frase, o pulsa una letra, y mira cómo el avatar articula cada sonido. Práctica de logopedia online gratis.',
     },
   },
 ];

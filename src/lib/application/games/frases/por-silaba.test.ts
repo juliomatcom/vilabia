@@ -8,6 +8,7 @@ import {
   nextPorSilaba,
   selectGroup,
   type PorSilabaState,
+  groupSound,
 } from './por-silaba';
 
 const solveGroup = (state: PorSilabaState): PorSilabaState =>
@@ -73,5 +74,21 @@ describe('Frases por sílaba', () => {
     expect(new Set(labels).size).toBe(SYLLABLE_GROUPS.length);
     expect(labels.slice(0, 3)).toEqual(['ba', 'va', 'ja']);
     expect(labels[15]).toBe('gi');
+  });
+});
+
+describe('groupSound', () => {
+  const sound = (syllable: string) => groupSound({ syllables: [syllable], sentences: [] });
+
+  it('is the first sound of the group, read aloud', () => {
+    expect(['ba', 'va', 'che', 'zo', 'ha', 'ga', 'co'].map(sound)).toEqual([
+      'b',
+      'b',
+      'tʃ',
+      'θ',
+      'a',
+      'ɡ',
+      'k',
+    ]);
   });
 });

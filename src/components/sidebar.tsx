@@ -21,12 +21,11 @@ const NAV_ITEMS: readonly {
   readonly href: string;
   readonly label: string;
   readonly Icon: (props: IconProps) => React.JSX.Element;
-  readonly disabled?: boolean;
 }[] = [
   { href: '/', label: 'INICIO', Icon: HomeIcon },
   { href: '/formas-de-la-boca', label: 'FORMAS', Icon: MouthIcon },
   { href: '/juegos', label: 'JUEGOS', Icon: GamepadIcon },
-  { href: '/progreso', label: 'PROGRESO', Icon: ChartIcon, disabled: true },
+  { href: '/progreso', label: 'PROGRESO', Icon: ChartIcon },
   { href: '/contribuir', label: 'CONTRIBUIR', Icon: GitHubIcon },
   { href: '/creditos', label: 'CRÉDITOS', Icon: HeartIcon },
 ];
@@ -54,21 +53,7 @@ export const Sidebar = () => {
         </button>
       </div>
       <ul id="sidebar-nav" className={`flex-col gap-1.5 md:flex ${open ? 'flex' : 'hidden'}`}>
-        {NAV_ITEMS.map(({ href, label, Icon, disabled }) => {
-          if (disabled) {
-            return (
-              <li key={href}>
-                <span
-                  aria-disabled="true"
-                  title="Disponible próximamente"
-                  className={`${ITEM_BASE} text-ink-soft/50 cursor-not-allowed`}
-                >
-                  <Icon />
-                  {label}
-                </span>
-              </li>
-            );
-          }
+        {NAV_ITEMS.map(({ href, label, Icon }) => {
           const active = href === '/' ? pathname === '/' : pathname.startsWith(href);
           return (
             <li key={href}>

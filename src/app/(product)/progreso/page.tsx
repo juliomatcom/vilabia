@@ -1,11 +1,17 @@
 import type { Metadata } from 'next';
-import { ScreenTitle } from '@/components/screen-title';
+import { pageSeo } from '@/app/seo';
+import { ProgressCards } from './progress-cards';
 
 export const metadata: Metadata = {
-  title: 'Progreso',
+  ...pageSeo({
+    title: 'Progreso',
+    description:
+      'Tu avance en los juegos de lectura labial de Vilabia: nivel, dificultad y velocidad de cada juego, guardados en tu dispositivo.',
+    path: '/progreso',
+  }),
   robots: { index: false, follow: true },
 };
 
 export default function Progreso() {
-  return <ScreenTitle>Progreso</ScreenTitle>;
+  return <ProgressCards />;
 }

@@ -1,6 +1,18 @@
 @import 'tailwindcss';
 
+@keyframes level-bar-shine {
+  0% {
+    transform: translateX(-120%) skewX(-12deg);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(260%) skewX(-12deg);
+    opacity: 0;
+  }
+}
+
 html {
+  color-scheme: light;
   scrollbar-gutter: stable;
 }
 
@@ -22,6 +34,9 @@ html {
   --color-wrong: #fbd9d6;
   --color-wrong-edge: #e08079;
   --color-wrong-ink: #8e2f27;
+  --color-warn: #fff1cc;
+  --color-warn-edge: #e0a100;
+  --color-warn-ink: #6b4a00;
   --color-hero: #addddd;
   --color-card-2: #cfe8f5;
   --color-card-3: #d7f0d6;
@@ -43,6 +58,8 @@ html[data-theme='dark'] {
   --color-correct-ink: #b6ecbd;
   --color-wrong: #4a2220;
   --color-wrong-ink: #f6b9b3;
+  --color-warn: #3d3010;
+  --color-warn-ink: #ffdf8a;
   --color-hero: #1f4a4f;
   --color-card-2: #254a5e;
   --color-card-3: #2d4f2f;
@@ -65,4 +82,49 @@ body {
   background-attachment: fixed;
   color: var(--color-ink);
   font-family: system-ui, sans-serif;
+}
+
+[data-game='adivina-la-palabra'],
+body:has([data-game-page='adivina-la-palabra']) {
+  --game: light-dark(#ffd05a, #6e5110);
+}
+
+[data-game='frases-por-silaba'],
+body:has([data-game-page='frases-por-silaba']) {
+  --game: light-dark(#8bd88f, #27613a);
+}
+
+[data-game='que-frase-dijo'],
+body:has([data-game-page='que-frase-dijo']) {
+  --game: light-dark(#86c5f7, #1f5480);
+}
+
+[data-game='ordena-la-frase'],
+body:has([data-game-page='ordena-la-frase']) {
+  --game: light-dark(#ffa283, #86412a);
+}
+
+[data-game='construye-la-frase'],
+body:has([data-game-page='construye-la-frase']) {
+  --game: light-dark(#c3aef7, #513f92);
+}
+
+[data-game='juego-libre'],
+body:has([data-game-page='juego-libre']) {
+  --game: light-dark(#fba6cb, #82345c);
+}
+
+body:has([data-game-page]) {
+  background-color: color-mix(in srgb, var(--game) 32%, var(--color-canvas));
+  background-image:
+    radial-gradient(
+      60rem 40rem at 95% -10%,
+      color-mix(in srgb, var(--game) 85%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      50rem 36rem at -10% 105%,
+      color-mix(in srgb, var(--game) 65%, transparent),
+      transparent
+    );
 }

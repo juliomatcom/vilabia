@@ -162,6 +162,15 @@ export default function Creditos() {
         </dl>
       </section>
 
+      <section className="flex flex-col gap-3 rounded-3xl bg-surface p-6 shadow-sm ring-1 ring-edge/60 sm:p-8">
+        <h2 className="text-xl font-bold text-ink sm:text-2xl">Frases nuevas con IA</h2>
+        <p className="text-sm text-ink-soft sm:text-base">
+          Las frases nuevas de los juegos las crea Tiny Aya (Cohere Labs, CC BY-NC 4.0), un modelo
+          que se ejecuta en tu navegador y que solo puede usarse sin fines comerciales. La primera
+          vez que se usa, se descarga desde Hugging Face y queda guardado en la caché del navegador.
+        </p>
+      </section>
+
       <section className="flex flex-col items-start gap-4 rounded-3xl bg-hero p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
         <p className="text-sm text-ink/90 sm:text-base">
           Vilabia es de uso libre. El código, los textos y las listas de palabras y frases se

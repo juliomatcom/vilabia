@@ -1,62 +1,65 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { CheckIcon } from '@/components/icons';
+import {
+  progressSnapshot,
+  recordDificultad,
+  recordTema,
+  recordVelocidad,
+  useProgress,
+} from '@/components/progress';
+import { rememberSentence, useRecentSentences } from '@/components/recent-sentences';
+import {
+  consumeGenerated,
+  generatedPoolFor,
+  notifyRound,
+  useSentenceModel,
+} from '@/components/sentence-model/store';
+import { getThemeProgress, type TematicSlug } from '@/lib/application/progress';
+import { withGenerated, type GeneratedPool } from '@/lib/application/games/frases/deal';
 import {
   clearSlots,
   createOrdena,
   isPlaced,
-  lengthSteps,
-  type LengthStep,
   nextOrdena,
   placeAndCheck,
-  wordCount,
   slotMarks,
-  startAt,
   tokenById,
   unplace,
   type OrdenaState,
   type WordRound,
 } from '@/lib/application/games/frases/ordena';
-import { phraseExaggeration, progressOf } from '@/lib/application/games/frases/shared';
+import {
+  LARGAS_THEME,
+  phraseExaggeration,
+  progressOf,
+  type GameThemeId,
+  type Rng,
+} from '@/lib/application/games/frases/shared';
 import { RoundStage, useRoundPlayer, useSeededGame } from './round-player';
 import { FinishedPanel, SentenceGameLayout } from './sentence-game';
+import { SentenceModelNotice } from './sentence-model-notice';
 import { SettingsPanel } from './settings-panel';
+import { ThemePicker, useGameTheme } from './theme-picker';
 
 const CORRECT_ADVANCE_MS = 2400;
 const CHIP_TINTS = ['bg-tile', 'bg-card-2', 'bg-card-3', 'bg-card-4'] as const;
 const CHIP =
   'inline-flex min-h-14 min-w-14 items-center justify-center rounded-2xl px-4 py-2 text-xl font-bold shadow-sm transition';
 
-const LengthPicker = ({
-  steps,
-  words,
-  onSelect,
-}: {
-  readonly steps: readonly LengthStep[];
-  readonly words: number;
-  readonly onSelect: (level: number) => void;
-}) => (
-  <nav aria-label="Elige cuántas palabras" className="flex flex-col items-center gap-2">
-    <span className="text-sm font-semibold text-ink-soft">Palabras por frase</span>
-    <div className="flex flex-wrap justify-center gap-2">
-      {steps.map((step) => (
-        <button
-          key={step.words}
-          type="button"
-          onClick={() => onSelect(step.level)}
-          aria-pressed={step.words === words}
-          aria-label={`Frases de ${step.words} palabras`}
-          className={`min-w-12 cursor-pointer rounded-full px-3 py-2 text-base font-bold shadow-sm transition ${
-            step.words === words ? 'bg-brand text-white' : 'bg-surface text-ink hover:bg-panel'
-          }`}
-        >
-          {step.words}
-        </button>
-      ))}
-    </div>
-  </nav>
-);
+type RoundsBuilder = (
+  theme: GameThemeId,
+  recent: readonly string[],
+  rng: Rng,
+  generated: GeneratedPool,
+) => readonly WordRound[];
+
+type GeneratedRoundsBuilder = (
+  theme: GameThemeId,
+  sentences: readonly string[],
+  generated: readonly string[],
+) => readonly WordRound[];
 
 const Feedback = ({ game }: { readonly game: OrdenaState }) => {
   if (game.phase === 'correct')
@@ -154,72 +157,176 @@ const Pile = ({
 );
 
 export const WordOrderGame = ({
-  rounds,
+  buildRounds,
+  buildGeneratedRounds,
+  game: gameSlug,
   title,
   instruction,
   tip,
   credit,
   finishedMessage,
 }: {
-  readonly rounds: readonly WordRound[];
+  readonly buildRounds: RoundsBuilder;
+  readonly buildGeneratedRounds: GeneratedRoundsBuilder;
+  readonly game: TematicSlug;
   readonly title: string;
   readonly instruction: string;
   readonly tip: string;
   readonly credit: string;
   readonly finishedMessage: string;
 }) => {
-  const [game, setGame] = useSeededGame((rng) => createOrdena(rng, { rounds }));
-  const [steps] = useState(() => lengthSteps(rounds.map((round) => round.sentence)));
+  const progress = useProgress();
+  const settings = progress.ajustes[gameSlug];
+  const recent = useRecentSentences();
+  const [theme, chooseTheme] = useGameTheme(gameSlug, progress.ultimoTema[gameSlug]);
+  const model = useSentenceModel(theme);
+  const [game, setGame, seeded] = useSeededGame((rng) =>
+    createOrdena(rng, {
+      theme,
+      recent,
+      rounds: buildRounds(theme, recent, rng, generatedPoolFor(theme)),
+      level: getThemeProgress(progress, gameSlug, theme).level,
+      difficultyOffset: settings.dificultad,
+    }),
+  );
   const player = useRoundPlayer(game.answer, game.sentence, {
     exaggeration: phraseExaggeration(
-      progressOf(game.level - 1, rounds.length),
+      progressOf(game.level - 1, game.rounds.length),
       game.difficultyOffset,
     ),
     difficultyOffset: game.difficultyOffset,
+    initialSpeed: settings.velocidad,
+    onSpeedChange: (value) => recordVelocidad(gameSlug, value),
   });
+
+  const startSession = (rng: Rng, themeId: GameThemeId, difficultyOffset: number) =>
+    createOrdena(rng, {
+      theme: themeId,
+      difficultyOffset,
+      rounds: buildRounds(themeId, recent, rng, generatedPoolFor(themeId)),
+      level: getThemeProgress(progressSnapshot(), gameSlug, themeId).level,
+    });
+
+  useEffect(() => {
+    if (!seeded) return;
+    rememberSentence(game.sentence);
+  }, [seeded, game.sentence]);
+
+  useEffect(() => {
+    if (!seeded) return;
+    notifyRound(game.theme);
+  }, [seeded, game.theme, game.sentence]);
+
+  useEffect(() => {
+    if (!seeded) return;
+    const used = game.rounds
+      .filter((round) => round.source === 'ai')
+      .map((round) => round.sentence);
+    if (used.length > 0) consumeGenerated(game.theme, used);
+  }, [seeded, game.theme, game.rounds]);
+
+  useEffect(() => {
+    if (!seeded || game.theme === LARGAS_THEME || model.ready.length === 0) return;
+    setGame((current) => {
+      if (current.theme !== game.theme) return current;
+      const upcoming = current.rounds.slice(current.level);
+      if (upcoming.length === 0 || upcoming.some((round) => round.source === 'ai')) return current;
+      const fresh = buildGeneratedRounds(
+        game.theme,
+        model.ready.slice(0, upcoming.length),
+        model.generated,
+      );
+      if (fresh.length === 0) return current;
+      const rounds = withGenerated(current.rounds, current.level, fresh);
+      return rounds === current.rounds ? current : { ...current, rounds };
+    });
+  }, [seeded, game.theme, model.ready, model.generated, buildGeneratedRounds, setGame]);
+
+  useEffect(() => {
+    if (!seeded) return;
+    if (model.mode !== 'prepared') return;
+    setGame((current) =>
+      current.theme === LARGAS_THEME || !current.rounds.some((round) => round.source === 'ai')
+        ? current
+        : createOrdena(Math.random, {
+            theme: current.theme,
+            difficultyOffset: current.difficultyOffset,
+            rounds: buildRounds(
+              current.theme,
+              recent,
+              Math.random,
+              generatedPoolFor(current.theme),
+            ),
+            level: getThemeProgress(progress, gameSlug, current.theme).level,
+          }),
+    );
+  }, [seeded, model.mode, recent, progress, buildRounds, gameSlug, setGame]);
 
   useEffect(() => {
     if (game.phase !== 'correct' || game.finished) return;
     const timer = setTimeout(
-      () => setGame((current) => nextOrdena(current, Math.random, rounds)),
+      () => setGame((current) => nextOrdena(current, Math.random)),
       CORRECT_ADVANCE_MS,
     );
     return () => clearTimeout(timer);
-  }, [game.phase, game.finished, game.answer, rounds, setGame]);
+  }, [game.phase, game.finished, game.answer, setGame]);
 
   const hasLoose = game.slots.some((id, slot) => id !== undefined && !game.locked.includes(slot));
+
+  const placeWord = (id: number) => {
+    if (game.phase === 'correct') return;
+    const next = placeAndCheck(game, id);
+    setGame(next);
+    if (next.phase === 'correct') {
+      recordTema(gameSlug, game.theme, game.level, true);
+    }
+  };
+
+  const source = game.rounds[game.level - 1]?.source ?? 'prepared';
+  const passed = Math.min(game.rounds.length, game.level - 1 + (game.phase === 'correct' ? 1 : 0));
 
   return (
     <SentenceGameLayout
       title={title}
       instruction={instruction}
-      progress={`Nivel: ${game.level} de ${rounds.length}`}
+      progress={{
+        label: `Frase ${game.level} de ${game.rounds.length}`,
+        value: passed,
+        max: game.rounds.length,
+      }}
       tip={tip}
-      credit={credit}
+      credit={game.theme === LARGAS_THEME ? credit : undefined}
+      notice={
+        game.theme === LARGAS_THEME ? undefined : (
+          <SentenceModelNotice view={model} source={source} />
+        )
+      }
+      board={
+        <ThemePicker
+          current={game.theme}
+          onSelect={(next) => {
+            chooseTheme(next);
+            setGame(startSession(Math.random, next, game.difficultyOffset));
+          }}
+        />
+      }
       settings={
         <SettingsPanel
           genero="mujer"
           velocidad={player.velocidad}
           onVelocidadChange={player.setVelocidad}
           dificultad={game.difficultyOffset}
-          onDificultadChange={(value) =>
-            setGame((current) => ({ ...current, difficultyOffset: value }))
-          }
+          onDificultadChange={(value) => {
+            setGame((current) => ({ ...current, difficultyOffset: value }));
+            recordDificultad(gameSlug, value);
+          }}
         />
       }
     >
-      <div className="mb-6">
-        <LengthPicker
-          steps={steps}
-          words={wordCount(game.sentence)}
-          onSelect={(level) => setGame((current) => startAt(current, level, Math.random, rounds))}
-        />
-      </div>
-
       <RoundStage
         player={player}
         silencedLabel="Ahora mismo no hay voz para esta frase"
-        lockedHint="Para ordenar las palabras, primero escucha a la logopeda."
+        lockedHint="Para ordenar las palabras, primero mira a la logopeda."
       />
 
       <div className="mt-8 flex flex-col gap-6">
@@ -229,19 +336,12 @@ export const WordOrderGame = ({
         {game.finished ? (
           <FinishedPanel
             message={finishedMessage}
-            onRestart={() =>
-              setGame((current) =>
-                createOrdena(Math.random, { difficultyOffset: current.difficultyOffset, rounds }),
-              )
-            }
+            actionLabel="Otra ronda"
+            onRestart={() => setGame(startSession(Math.random, game.theme, game.difficultyOffset))}
           />
         ) : (
           <>
-            <Pile
-              game={game}
-              locked={!player.revealed}
-              onPlace={(id) => setGame((current) => placeAndCheck(current, id, rounds))}
-            />
+            <Pile game={game} locked={!player.revealed} onPlace={(id) => placeWord(id)} />
             <div className="flex flex-wrap justify-center gap-3">
               <button
                 type="button"

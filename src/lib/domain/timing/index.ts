@@ -79,6 +79,37 @@ export const toTimeline = (
 export const durationMs = (timeline: readonly TimelineEntry[]): number =>
   timeline[timeline.length - 1]?.endMs ?? 0;
 
+export const stretchSpeech = (
+  timeline: readonly TimelineEntry[],
+  holdMs: number,
+): readonly TimelineEntry[] => {
+  if (holdMs < 0) throw new RangeError('holdMs must be zero or greater');
+  const durations = timeline.map((entry) => entry.endMs - entry.startMs);
+  const soundedMs = timeline.reduce(
+    (total, entry, index) => (entry.viseme === 'REST' ? total : total + (durations[index] ?? 0)),
+    0,
+  );
+  if (soundedMs <= 0) return timeline;
+  const factor = holdMs / soundedMs;
+  const scaled = timeline.map((entry, index) => ({
+    entry,
+    duration: entry.viseme === 'REST' ? (durations[index] ?? 0) : (durations[index] ?? 0) * factor,
+  }));
+  return scaled.reduce<{ readonly entries: readonly TimelineEntry[]; readonly elapsedMs: number }>(
+    ({ entries, elapsedMs }, { entry, duration }) => {
+      const endMs = elapsedMs + duration;
+      return {
+        entries: [
+          ...entries,
+          { ...entry, startMs: Math.round(elapsedMs), endMs: Math.round(endMs) },
+        ],
+        elapsedMs: endMs,
+      };
+    },
+    { entries: [], elapsedMs: 0 },
+  ).entries;
+};
+
 export type Span = {
   readonly startMs: number;
   readonly endMs: number;
@@ -103,9 +134,6 @@ type WordAccumulator = {
   readonly spans: readonly WordSpan[];
   readonly elapsedMs: number;
 };
-
-export const spokenMs = (spans: readonly WordSpan[]): number =>
-  spans.reduce((total, span) => total + (span.endMs - span.startMs), 0);
 
 export const toWordSpans = (
   segments: readonly VisemeSegment[],
@@ -135,3 +163,13 @@ export const toWordSpans = (
     endMs: Math.round(span.endMs / speed),
   }));
 };
+
+/** Mean length of a syllable over the sentence bank, words run together, at x1. */
+const MEAN_SYLLABLE_MS = 270;
+
+/**
+ * How long a text takes to say, in average syllables: `cuántos` weighs more than `una`, and
+ * a voice's duration follows this far closer than it follows the syllable count.
+ */
+export const spokenLength = (segments: readonly VisemeSegment[]): number =>
+  segments.reduce((total, segment) => total + holdFor(segment), 0) / MEAN_SYLLABLE_MS;

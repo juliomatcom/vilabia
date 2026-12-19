@@ -5,15 +5,16 @@ import {
   CALIBRATION_WORDS,
   MAX_LATENCY_MS,
   MEASURE_TIMEOUT_MS,
-  NEUTRAL_RATE,
   fitPace,
   pickVoice,
+  recordedPace,
   rateFor,
   type Gender,
   type Pace,
   type Sample,
   type VoiceInfo,
 } from '@/lib/application/speech';
+import { restOutputLatency, wakeOutputLatency } from './output-latency';
 
 export type SpeakRequest = {
   readonly text: string;
@@ -61,6 +62,9 @@ export type Utterance = {
   readonly text: string;
   readonly syllables: number;
   readonly targetMs: number;
+  readonly onStart?: () => void;
+  /** The engine gave up before making a sound. */
+  readonly onFail?: () => void;
 };
 
 export type Voice = {
@@ -85,7 +89,7 @@ const NO_VOICES: readonly VoiceInfo[] = [];
 
 const clampLatency = (ms: number): number => Math.min(MAX_LATENCY_MS, Math.max(0, ms));
 
-const STORE_KEY = 'vilabia.voice.pace';
+const STORE_KEY = 'vilabia.voice.pace.2';
 
 type Store = Readonly<Record<string, Pace>>;
 
@@ -146,6 +150,9 @@ const subscribeKnowledge = (listener: () => void): (() => void) => {
   };
 };
 
+const paceOf = ({ paces }: VoiceKnowledge, name: string): Pace | undefined =>
+  recordedPace(name) ?? paces[name];
+
 const learnPace = (name: string, pace: Pace) => {
   writePace(name, pace);
   publish({ ...knowledge(), paces: { ...knowledge().paces, [name]: pace } });
@@ -162,7 +169,8 @@ const setMeasuring = (measuring: boolean) => {
   publish({ ...knowledge(), measuring });
 };
 
-const muteState = { value: false };
+const MUTED_BY_DEFAULT = true;
+const muteState = { value: MUTED_BY_DEFAULT };
 const muteListeners = new Set<() => void>();
 
 const getMuted = (): boolean => muteState.value;
@@ -175,14 +183,16 @@ const subscribeMuted = (listener: () => void): (() => void) => {
 };
 
 /** One app-wide voice mute, shared by every `Player`. Deliberately not persisted: every load
- * starts with sound on, so a mute cannot follow a learner into a session they forgot about. */
+ * starts with sound off, because the games train lipreading; the learner turns it on. */
 export const setMuted = (value: boolean) => {
+  if (value) restOutputLatency();
+  else wakeOutputLatency();
   muteState.value = value;
   muteListeners.forEach((listener) => listener());
 };
 
 export const useMuted = (): readonly [boolean, (value: boolean) => void] => [
-  useSyncExternalStore(subscribeMuted, getMuted, () => false),
+  useSyncExternalStore(subscribeMuted, getMuted, () => MUTED_BY_DEFAULT),
   setMuted,
 ];
 
@@ -203,7 +213,11 @@ const describe = ({ name, lang, localService }: SpeechSynthesisVoice): VoiceInfo
 const createBrowserSpeaker = (synth: SpeechSynthesis): Speaker => {
   const cache = { native: [] as readonly SpeechSynthesisVoice[], info: NO_VOICES };
   const listeners = new Set<() => void>();
-  const pending = { timer: undefined as ReturnType<typeof setTimeout> | undefined };
+  const pending = {
+    timer: undefined as ReturnType<typeof setTimeout> | undefined,
+    // Chrome garbage-collects an unreferenced utterance mid-speech and its events never fire.
+    utterance: undefined as SpeechSynthesisUtterance | undefined,
+  };
 
   const refresh = () => {
     const native = synth.getVoices();
@@ -247,6 +261,7 @@ const createBrowserSpeaker = (synth: SpeechSynthesis): Speaker => {
       utterance.onend = onEnd;
       utterance.onerror = onEnd;
       // Chrome drops an utterance queued in the same task as cancel().
+      pending.utterance = utterance;
       pending.timer = setTimeout(() => {
         pending.timer = undefined;
         synth.speak(utterance);
@@ -283,16 +298,15 @@ const endPass = () => {
 };
 
 /**
- * One silent pass per voice, on two words of different lengths — the only way to tell a
- * voice's pace from the fixed silence it wraps every utterance in. Measured once and then
+ * One silent pass per voice, over `CALIBRATION_WORDS`. Measured once and then
  * fixed: a rate that kept moving would make the same clip sound different on every press.
  *
  * Idempotent, and its state is module-level rather than a render value: a pass runs across
- * timers and engine events, and a clip fires one `speak` per word from closures built
- * before any state could have updated.
+ * timers and engine events, and `speak` is called from closures built before any state
+ * could have updated.
  */
 export const measureVoice = (speaker: Speaker, voice: VoiceInfo) => {
-  if (pass.running || knowledge().paces[voice.name] !== undefined) return;
+  if (pass.running || paceOf(knowledge(), voice.name) !== undefined) return;
   pass.running = true;
   const id = pass.id;
   setMeasuring(true);
@@ -314,7 +328,7 @@ export const measureVoice = (speaker: Speaker, voice: VoiceInfo) => {
     speaker.speak({
       text: word.text,
       lang: voice.lang,
-      rate: NEUTRAL_RATE,
+      rate: word.rate,
       volume: 0,
       voice,
       onStart: () => {
@@ -328,7 +342,7 @@ export const measureVoice = (speaker: Speaker, voice: VoiceInfo) => {
           samples.push({
             syllables: word.syllables,
             measuredMs: performance.now() - at.started,
-            rate: NEUTRAL_RATE,
+            rate: word.rate,
           });
         next(index + 1);
       },
@@ -375,7 +389,7 @@ export const useVoiceWarmup = ({
   const available = useVoices(speaker);
   const known = useSyncExternalStore(subscribeKnowledge, knowledge, () => UNKNOWN);
   const voice = useMemo(() => pickVoice(available, { lang, gender }), [available, lang, gender]);
-  const measured = voice !== undefined && known.paces[voice.name] !== undefined;
+  const measured = voice !== undefined && paceOf(known, voice.name) !== undefined;
 
   useEffect(() => {
     if (voice === undefined || measured) return;
@@ -417,12 +431,12 @@ export const useVoice = ({
   const startedAt = useRef<number | undefined>(undefined);
   const requestedAt = useRef(0);
 
-  const pace = selected === undefined ? undefined : known.paces[selected.name];
+  const pace = selected === undefined ? undefined : paceOf(known, selected.name);
   const latencyMs = selected === undefined ? 0 : (known.latencies[selected.name] ?? 0);
   const active = enabled && supported && volume > 0 && selected !== undefined;
 
   const speak = useCallback(
-    ({ text, syllables, targetMs }: Utterance): boolean => {
+    ({ text, syllables, targetMs, onStart, onFail }: Utterance): boolean => {
       if (!active || selected === undefined) return false;
       if (pace === undefined) {
         measureVoice(speaker, selected);
@@ -440,9 +454,13 @@ export const useVoice = ({
           const now = performance.now();
           startedAt.current = now;
           learnLatency(selected.name, now - requestedAt.current);
+          onStart?.();
         },
         onEnd: () => {
-          if (startedAt.current === undefined) return;
+          if (startedAt.current === undefined) {
+            onFail?.();
+            return;
+          }
           const measuredMs = performance.now() - startedAt.current;
           startedAt.current = undefined;
           onMeasure?.({

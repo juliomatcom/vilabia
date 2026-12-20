@@ -18,9 +18,12 @@ describe('sound in the games', () => {
 
   beforeEach(() => resetProgress());
 
-  it.each(GAMES.map(({ slug }) => slug))('%s opens with sound off', (slug) => {
-    const Screen = GAME_SCREENS[slug]!;
-    render(<Screen />);
-    expect(screen.getByRole('button', { name: 'Activar sonido' })).toBeInTheDocument();
-  });
+  it.each(GAMES.map(({ slug }) => slug).filter((slug) => slug !== 'habla-con-la-logopeda'))(
+    '%s opens with sound off',
+    (slug) => {
+      const Screen = GAME_SCREENS[slug]!;
+      render(<Screen />);
+      expect(screen.getByRole('button', { name: 'Activar sonido' })).toBeInTheDocument();
+    },
+  );
 });

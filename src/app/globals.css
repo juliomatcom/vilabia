@@ -114,6 +114,11 @@ body:has([data-game-page='juego-libre']) {
   --game: light-dark(#fba6cb, #82345c);
 }
 
+[data-game='habla-con-la-logopeda'],
+body:has([data-game-page='habla-con-la-logopeda']) {
+  --game: light-dark(#8fd9e0, #1c5660);
+}
+
 body:has([data-game-page]) {
   background-color: color-mix(in srgb, var(--game) 32%, var(--color-canvas));
   background-image:

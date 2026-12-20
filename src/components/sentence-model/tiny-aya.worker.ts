@@ -45,12 +45,16 @@ const load = async () => {
   post({ type: 'loaded', seconds: (performance.now() - started) / 1000 });
 };
 
-const generate = async (messages: readonly Message[], maxNewTokens: number) => {
+const ensureLoaded = async () => {
   if (generator === undefined) {
     await load();
   } else {
     post({ type: 'loaded', seconds: 0 });
   }
+};
+
+const generate = async (messages: readonly Message[], maxNewTokens: number) => {
+  await ensureLoaded();
   if (generator === undefined) throw new Error('No se pudo cargar el modelo.');
   const started = performance.now();
   const output = await generator(messages, {
@@ -67,7 +71,9 @@ const generate = async (messages: readonly Message[], maxNewTokens: number) => {
 
 scope.onmessage = async (event) => {
   try {
-    if (event.data.type === 'generate') {
+    if (event.data.type === 'load') {
+      await ensureLoaded();
+    } else if (event.data.type === 'generate') {
       await generate([{ role: 'user', content: event.data.prompt }], 256);
     } else {
       await generate(event.data.messages, event.data.maxNewTokens);

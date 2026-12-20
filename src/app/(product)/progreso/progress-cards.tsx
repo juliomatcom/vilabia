@@ -10,6 +10,7 @@ import { MAX_LEVEL } from '@/lib/application/games/adivina/level';
 import { LARGAS_THEME, ROUNDS_PER_SESSION } from '@/lib/application/games/frases/shared';
 import { SYLLABLE_GROUPS, THEMES } from '@/lib/domain/phrases';
 import {
+  PROGRESS_GAMES,
   TEMATIC_GAMES,
   TEMATIC_THEMES,
   THEMED_LEVEL_TOTAL,
@@ -174,36 +175,38 @@ export const ProgressCards = () => {
       )}
 
       <div className="grid min-w-0 grid-cols-1 gap-5 md:grid-cols-2">
-        {GAMES.map(({ slug, name }) => {
-          const bar = progressFor(data, slug);
-          const started = startedFor(data, slug);
-          return (
-            <section
-              key={slug}
-              data-game={slug}
-              aria-labelledby={`progress-${slug}`}
-              className="flex h-full min-w-0 flex-col gap-4 rounded-3xl bg-(--game) p-5 text-ink shadow-lg"
-            >
-              <h2 id={`progress-${slug}`} className="text-xl leading-tight font-black">
-                {name}
-              </h2>
-              {bar ? (
-                <LevelBar {...bar} name={name} />
-              ) : (
-                <p className="text-sm font-semibold text-ink/80">
-                  Sin niveles: juega cuando quieras.
-                </p>
-              )}
-              <p className="text-sm font-semibold text-ink/80">{settingsFor(data, slug)}</p>
-              <Link
-                href={`/juegos/${slug}`}
-                className="mt-auto inline-flex min-h-11 items-center justify-center self-start rounded-full bg-ink px-5 py-2.5 text-sm font-bold text-surface shadow-sm motion-safe:transition-transform motion-safe:hover:-translate-y-0.5"
+        {GAMES.filter(({ slug }) => (PROGRESS_GAMES as readonly string[]).includes(slug)).map(
+          ({ slug, name }) => {
+            const bar = progressFor(data, slug);
+            const started = startedFor(data, slug);
+            return (
+              <section
+                key={slug}
+                data-game={slug}
+                aria-labelledby={`progress-${slug}`}
+                className="flex h-full min-w-0 flex-col gap-4 rounded-3xl bg-(--game) p-5 text-ink shadow-lg"
               >
-                {started ? 'Continuar' : 'Empezar'}
-              </Link>
-            </section>
-          );
-        })}
+                <h2 id={`progress-${slug}`} className="text-xl leading-tight font-black">
+                  {name}
+                </h2>
+                {bar ? (
+                  <LevelBar {...bar} name={name} />
+                ) : (
+                  <p className="text-sm font-semibold text-ink/80">
+                    Sin niveles: juega cuando quieras.
+                  </p>
+                )}
+                <p className="text-sm font-semibold text-ink/80">{settingsFor(data, slug)}</p>
+                <Link
+                  href={`/juegos/${slug}`}
+                  className="mt-auto inline-flex min-h-11 items-center justify-center self-start rounded-full bg-ink px-5 py-2.5 text-sm font-bold text-surface shadow-sm motion-safe:transition-transform motion-safe:hover:-translate-y-0.5"
+                >
+                  {started ? 'Continuar' : 'Empezar'}
+                </Link>
+              </section>
+            );
+          },
+        )}
       </div>
 
       <ResetControl enabled={hasAny} />

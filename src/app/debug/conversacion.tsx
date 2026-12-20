@@ -1,26 +1,17 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { readBrowserFacts } from '@/components/sentence-model/device';
-import { blockers } from '@/lib/application/games/frases/qualify';
 import {
   MAX_ANSWER,
   OPENING,
   QUESTIONS,
-  acceptLine,
-  maxWordsFor,
-  messagesFor,
-  safeLine,
+  planKinds,
   understood,
+  type Kind,
   type Turn,
 } from '@/lib/application/games/conversacion';
-import type {
-  TinyAyaRequest,
-  TinyAyaResponse,
-} from '@/components/sentence-model/tiny-aya-protocol';
+import { useConversation, type GeneratedLine } from '@/components/sentence-model/conversation';
 import { CopyButton } from './copy-button';
-
-type Support = 'checking' | 'ready' | 'unsupported';
 
 type TurnRecord = {
   readonly turn: Turn;
@@ -50,7 +41,7 @@ type RunResult = {
 };
 
 const OPENING_RECORD: TurnRecord = {
-  turn: { line: OPENING, hinted: false },
+  turn: { line: OPENING, hinted: false, kind: 'question' },
   raw: [],
   attempts: 0,
   seconds: 0,
@@ -94,9 +85,6 @@ const SCRIPTS: readonly (readonly string[])[] = [
   ['asdfgh', 'jaja', 'Playa', 'En verano', 'Con mis hijos', 'Nadar', 'Sí'],
 ];
 
-const messageOf = (error: unknown): string =>
-  error instanceof Error ? error.message : String(error);
-
 const median = (values: readonly number[]): number => {
   if (values.length === 0) return 0;
   const sorted = [...values].sort((a, b) => a - b);
@@ -124,12 +112,12 @@ const recordLines = (records: readonly TurnRecord[]): readonly string[] =>
   records.flatMap((record) => {
     if (record.maxWords === undefined) {
       return [
-        `Logopeda (fija): ${record.turn.line}`,
+        `Logopeda (${record.turn.kind}, fija): ${record.turn.line}`,
         ...(record.turn.answer === undefined ? [] : [`Persona: ${record.turn.answer}`]),
       ];
     }
     return [
-      `Logopeda${record.turn.hinted ? ' [pista]' : ''}${record.reserve ? ' [reserva]' : ''} (máx. ${record.maxWords} palabras, ${record.attempts} intentos, ${record.seconds.toFixed(1)} s): ${record.turn.line}`,
+      `Logopeda [${record.turn.kind}]${record.turn.hinted ? ' [pista]' : ''}${record.reserve ? ' [reserva]' : ''} (máx. ${record.maxWords} palabras, ${record.attempts} intentos, ${record.seconds.toFixed(1)} s): ${record.turn.line}`,
       ...record.raw.map(
         (raw, index) => `  crudo ${index + 1}: ${raw.replace(/\s+/gu, ' ').trim()}`,
       ),
@@ -149,148 +137,48 @@ const formatReport = (chats: readonly ChatTranscript[], summary: Summary): strin
     ]),
   ].join('\n');
 
+const toRecord = (generated: GeneratedLine): TurnRecord => ({
+  turn: { line: generated.line, kind: generated.kind, hinted: false },
+  raw: generated.raw,
+  attempts: generated.attempts,
+  seconds: generated.seconds,
+  maxWords: generated.maxWords,
+  reserve: generated.reserve,
+});
+
 export const Conversacion = () => {
-  const [support, setSupport] = useState<Support>('checking');
-  const [blockerList, setBlockerList] = useState<readonly string[]>([]);
+  const conversation = useConversation();
   const [records, setRecords] = useState<readonly TurnRecord[]>([OPENING_RECORD]);
   const [input, setInput] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [running, setRunning] = useState(false);
   const [runningChat, setRunningChat] = useState<number>();
-  const [progress, setProgress] = useState(0);
-  const [loadSeconds, setLoadSeconds] = useState<number>();
-  const [error, setError] = useState<string>();
   const [result, setResult] = useState<RunResult>();
-  const workerRef = useRef<Worker | null>(null);
-  const pendingRef = useRef<((response: TinyAyaResponse) => void) | null>(null);
-  const cancelledRef = useRef(false);
+  const planRef = useRef<readonly Kind[] | undefined>(undefined);
+  const aliveRef = useRef(true);
 
   useEffect(() => {
-    let cancelled = false;
-    void readBrowserFacts()
-      .then((facts) => {
-        if (cancelled) return;
-        const reasons = blockers(facts);
-        if (reasons.length === 0) {
-          setSupport('ready');
-        } else {
-          setSupport('unsupported');
-          setBlockerList(reasons);
-        }
-      })
-      .catch((cause: unknown) => {
-        if (cancelled) return;
-        setSupport('unsupported');
-        setBlockerList([messageOf(cause)]);
-      });
+    aliveRef.current = true;
     return () => {
-      cancelled = true;
+      aliveRef.current = false;
     };
   }, []);
-
-  useEffect(() => {
-    cancelledRef.current = false;
-    return () => {
-      cancelledRef.current = true;
-      const pending = pendingRef.current;
-      pendingRef.current = null;
-      pending?.({ type: 'error', message: 'Panel cerrado.' });
-      workerRef.current?.terminate();
-      workerRef.current = null;
-    };
-  }, []);
-
-  const ensureWorker = async (): Promise<Worker> => {
-    if (workerRef.current !== null) return workerRef.current;
-    const { createTinyAyaWorker } =
-      await import('@/components/sentence-model/tiny-aya-worker-factory');
-    if (cancelledRef.current) throw new Error('Panel cerrado.');
-    const worker = createTinyAyaWorker();
-    worker.onmessage = (event: MessageEvent<TinyAyaResponse>) => {
-      const response = event.data;
-      if (response.type === 'progress') {
-        setProgress(response.percent);
-        return;
-      }
-      if (response.type === 'loaded') {
-        if (response.seconds > 0) setLoadSeconds(response.seconds);
-        setProgress(100);
-        return;
-      }
-      const pending = pendingRef.current;
-      pendingRef.current = null;
-      pending?.(response);
-    };
-    worker.onerror = (event) => {
-      const errorEvent = event as ErrorEvent;
-      const cause = errorEvent.error instanceof Error ? errorEvent.error : undefined;
-      const detail = cause?.message ?? errorEvent.message ?? 'Error en el worker de Tiny Aya.';
-      setError(detail);
-      const pending = pendingRef.current;
-      pendingRef.current = null;
-      pending?.({ type: 'error', message: detail });
-      worker.terminate();
-      if (workerRef.current === worker) workerRef.current = null;
-    };
-    workerRef.current = worker;
-    return worker;
-  };
-
-  const send = (worker: Worker, request: TinyAyaRequest): Promise<TinyAyaResponse> =>
-    new Promise((resolve) => {
-      pendingRef.current = resolve;
-      worker.postMessage(request);
-    });
-
-  const generateNext = async (
-    turns: readonly Turn[],
-    worker: Worker,
-  ): Promise<TurnRecord | undefined> => {
-    const maxWords = maxWordsFor(turns);
-    const messages = messagesFor(turns);
-    const previous = turns.map((turn) => turn.line);
-    const raw: string[] = [];
-    let seconds = 0;
-    for (let attempt = 1; attempt <= 3; attempt += 1) {
-      const response = await send(worker, { type: 'chat', messages, maxNewTokens: 48 });
-      if (cancelledRef.current) return undefined;
-      if (response.type === 'error') {
-        setError(response.message);
-        return undefined;
-      }
-      if (response.type !== 'result') continue;
-      raw.push(response.raw);
-      seconds += response.seconds;
-      const line = acceptLine(response.raw, { previous, maxWords });
-      if (line !== undefined) {
-        return {
-          turn: { line, hinted: false },
-          raw,
-          attempts: attempt,
-          seconds,
-          maxWords,
-          reserve: false,
-        };
-      }
-    }
-    return {
-      turn: { line: safeLine(previous), hinted: false },
-      raw,
-      attempts: 3,
-      seconds,
-      maxWords,
-      reserve: true,
-    };
-  };
 
   const turns = records.map((record) => record.turn);
   const latest = turns.at(-1);
   const finished = turns.length === QUESTIONS + 1 && latest?.answer !== undefined;
+  const busy = running || conversation.generating;
+  const supported = conversation.availability === 'supported';
+
+  const ensurePlan = () => {
+    planRef.current ??= planKinds(Math.random);
+    return planRef.current;
+  };
 
   const resetChat = () => {
     if (busy) return;
+    planRef.current = undefined;
     setRecords([OPENING_RECORD]);
     setInput('');
-    setError(undefined);
   };
 
   const toggleHint = () => {
@@ -310,7 +198,7 @@ export const Conversacion = () => {
     if (
       answer.length === 0 ||
       busy ||
-      support !== 'ready' ||
+      !supported ||
       finished ||
       latest === undefined ||
       latest.answer !== undefined
@@ -328,74 +216,47 @@ export const Conversacion = () => {
     );
     setInput('');
     if (answered.slice(1).length >= QUESTIONS) return;
-    setBusy(true);
-    setError(undefined);
-    try {
-      const worker = await ensureWorker();
-      if (cancelledRef.current) return;
-      const record = await generateNext(answered, worker);
-      if (cancelledRef.current) return;
-      if (record !== undefined) setRecords((current) => [...current, record]);
-    } catch (cause) {
-      if (!cancelledRef.current) {
-        setError(messageOf(cause));
-        setBusy(false);
-      }
-      return;
-    }
-    setBusy(false);
+    const generated = await conversation.nextLine(answered, ensurePlan());
+    if (!aliveRef.current || generated === undefined) return;
+    setRecords((current) => [...current, toRecord(generated)]);
   };
 
   const runScripts = async () => {
-    if (support !== 'ready' || busy) return;
-    setBusy(true);
-    setError(undefined);
+    if (!supported || busy) return;
+    setRunning(true);
     setResult(undefined);
     setInput('');
-    let worker: Worker;
-    try {
-      worker = await ensureWorker();
-    } catch (cause) {
-      if (!cancelledRef.current) {
-        setError(messageOf(cause));
-        setBusy(false);
-      }
-      return;
-    }
-    if (cancelledRef.current) return;
     const chats: ChatTranscript[] = [];
     for (let index = 0; index < SCRIPTS.length; index += 1) {
       const script = SCRIPTS[index]!;
       const topic = script[0]!;
+      const plan = planKinds(Math.random);
       setRunningChat(index + 1);
       let scriptRecords: readonly TurnRecord[] = [
-        {
-          ...OPENING_RECORD,
-          turn: { ...OPENING_RECORD.turn, answer: topic },
-        },
+        { ...OPENING_RECORD, turn: { ...OPENING_RECORD.turn, answer: topic } },
       ];
       setRecords(scriptRecords);
       for (let question = 1; question <= QUESTIONS; question += 1) {
-        const generated = await generateNext(
+        const generated = await conversation.nextLine(
           scriptRecords.map((record) => record.turn),
-          worker,
+          plan,
         );
-        if (cancelledRef.current) return;
+        if (!aliveRef.current) return;
         if (generated === undefined) {
+          setRunning(false);
           setRunningChat(undefined);
-          setBusy(false);
           return;
         }
-        const hinted = question === 2 || question === 4;
-        const answered: TurnRecord = {
-          ...generated,
+        const base = toRecord(generated);
+        const record: TurnRecord = {
+          ...base,
           turn: {
-            ...generated.turn,
-            hinted,
+            ...base.turn,
+            hinted: question === 2 || question === 4,
             answer: script[question] ?? '',
           },
         };
-        scriptRecords = [...scriptRecords, answered];
+        scriptRecords = [...scriptRecords, record];
         setRecords(scriptRecords);
       }
       chats.push({ topic, records: scriptRecords });
@@ -405,7 +266,7 @@ export const Conversacion = () => {
       summary: summarize(chats.flatMap((chat) => [...chat.records])),
     });
     setRunningChat(undefined);
-    setBusy(false);
+    setRunning(false);
   };
 
   return (
@@ -419,34 +280,40 @@ export const Conversacion = () => {
         </p>
       </header>
 
-      {support === 'unsupported' && (
+      {conversation.availability === 'unsupported' && (
         <div
           role="alert"
           className="rounded border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm"
         >
           <p className="font-medium">Este equipo no cumple los requisitos:</p>
           <ul className="list-disc pl-5 font-mono text-xs">
-            {blockerList.map((blocker) => (
+            {conversation.blockers.map((blocker) => (
               <li key={blocker}>{blocker}</li>
             ))}
           </ul>
         </div>
       )}
-      {support === 'checking' && <p className="text-xs opacity-60">Comprobando WebGPU…</p>}
+      {conversation.availability === 'checking' && (
+        <p className="text-xs opacity-60">Comprobando WebGPU…</p>
+      )}
 
       <dl className="grid w-fit grid-cols-[auto_1fr] gap-x-3 font-mono text-xs">
         <dt className="opacity-60">Descarga</dt>
-        <dd>{progress} %</dd>
+        <dd>{conversation.progress} %</dd>
         <dt className="opacity-60">Carga</dt>
-        <dd>{loadSeconds === undefined ? '—' : `${loadSeconds.toFixed(1)} s`}</dd>
+        <dd>
+          {conversation.loadSeconds === undefined
+            ? '—'
+            : `${conversation.loadSeconds.toFixed(1)} s`}
+        </dd>
       </dl>
 
-      {error !== undefined && (
+      {conversation.failure !== undefined && (
         <p
           role="alert"
           className="rounded border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm whitespace-pre-wrap"
         >
-          {error}
+          {conversation.failure.message}
         </p>
       )}
 
@@ -454,7 +321,7 @@ export const Conversacion = () => {
         <button
           type="button"
           onClick={() => void runScripts()}
-          disabled={support !== 'ready' || busy}
+          disabled={!supported || busy}
           className="rounded border border-current/30 px-4 py-1.5 font-medium hover:bg-current/10 disabled:cursor-not-allowed disabled:opacity-50"
         >
           Probar 10 charlas
@@ -492,6 +359,7 @@ export const Conversacion = () => {
                 <span className="text-xs font-semibold uppercase opacity-60">
                   {index === 0 ? 'Apertura' : 'Logopeda'}
                 </span>
+                <span className="rounded bg-current/10 px-1.5 text-xs">{record.turn.kind}</span>
                 {record.turn.hinted && (
                   <span className="rounded bg-sky-500/20 px-1.5 text-xs">pista</span>
                 )}
@@ -553,14 +421,14 @@ export const Conversacion = () => {
             value={input}
             onChange={(event) => setInput(event.target.value)}
             maxLength={MAX_ANSWER}
-            disabled={support !== 'ready' || busy || finished}
+            disabled={!supported || busy || finished}
             placeholder={turns.length === 1 ? 'Escribe el tema' : 'Escribe tu respuesta'}
             className="rounded border border-current/20 bg-transparent px-3 py-1.5"
           />
         </label>
         <button
           type="submit"
-          disabled={support !== 'ready' || busy || finished || input.trim().length === 0}
+          disabled={!supported || busy || finished || input.trim().length === 0}
           className="rounded border border-current/30 px-4 py-1.5 font-medium hover:bg-current/10 disabled:cursor-not-allowed disabled:opacity-50"
         >
           Enviar

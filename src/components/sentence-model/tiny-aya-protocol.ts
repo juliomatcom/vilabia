@@ -2,6 +2,9 @@ import type { ChatMessage } from '@/lib/application/games/conversacion';
 
 export type TinyAyaRequest =
   | {
+      readonly type: 'load';
+    }
+  | {
       readonly type: 'generate';
       readonly prompt: string;
     }

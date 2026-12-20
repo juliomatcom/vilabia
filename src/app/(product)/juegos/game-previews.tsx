@@ -143,6 +143,28 @@ const Keyboard = () => (
   </div>
 );
 
+const ConversationPreview = () => (
+  <div className="flex flex-col items-center gap-3">
+    <div className="flex items-center gap-3">
+      <Lips shape={SHAPES.e} className="h-20 w-24 shrink-0" />
+      <span
+        className={`relative flex items-center gap-2 rounded-2xl rounded-bl-sm px-3 py-2 text-sm font-bold ${PAPER}`}
+      >
+        Lee mis labios
+        <span className="rounded-full bg-ink px-2 py-0.5 text-xs text-surface">Pista</span>
+      </span>
+    </div>
+    <div className="flex items-center gap-2">
+      <span className="rounded-2xl rounded-br-sm bg-brand px-4 py-2 text-sm font-bold text-white shadow-md">
+        Comida
+      </span>
+      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-surface text-base font-black text-ink shadow-md">
+        ?
+      </span>
+    </div>
+  </div>
+);
+
 const SCENES: Readonly<Record<string, ReactNode>> = {
   'adivina-la-palabra': <FannedCards />,
   'frases-por-silaba': <SyllableBubbles />,
@@ -150,6 +172,7 @@ const SCENES: Readonly<Record<string, ReactNode>> = {
   'ordena-la-frase': <NumberedPath />,
   'construye-la-frase': <BrickWall />,
   'juego-libre': <Keyboard />,
+  'habla-con-la-logopeda': <ConversationPreview />,
 };
 
 export const hasPreview = (slug: string): boolean => slug in SCENES;

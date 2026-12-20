@@ -479,6 +479,12 @@ export const configureSentenceModel = ({
   if (createWorker !== undefined) workerFactory = createWorker;
 };
 
+export const releaseSentenceModel = (): void => {
+  terminateWorker();
+  activeStarting = undefined;
+  publish({ ...state, phase: 'idle', progress: 0, failure: undefined });
+};
+
 export const resetSentenceModel = (): void => {
   factsEpoch += 1;
   terminateWorker();

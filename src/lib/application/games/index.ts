@@ -71,6 +71,16 @@ export const GAMES: readonly GameMeta[] = [
         'Juego libre de lectura labial: escribe una palabra o una frase, o pulsa una letra, y mira cómo el avatar articula cada sonido. Práctica de logopedia online gratis.',
     },
   },
+  {
+    slug: 'habla-con-la-logopeda',
+    name: 'Habla con la logopeda',
+    tagline: 'Charla con la logopeda: lee sus labios y contéstale por escrito.',
+    seo: {
+      title: 'Habla con la logopeda — Conversación para leer los labios',
+      description:
+        'Practica la lectura labial conversando: elige un tema, lee los labios de la logopeda y contéstale por escrito. Con pistas y letra ampliable. Gratis y sin registro.',
+    },
+  },
 ];
 
 export const gameBySlug = (slug: string): GameMeta | undefined =>

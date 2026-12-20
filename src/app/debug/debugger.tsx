@@ -25,6 +25,7 @@ import { Tuner } from './tuner';
 import { NotationKey, Rich } from './rich-text';
 import { Stage } from './stage';
 import { TinyAya } from './tiny-aya';
+import { Conversacion } from './conversacion';
 
 const PRESETS: readonly {
   readonly words: readonly string[];
@@ -577,6 +578,8 @@ export const Debugger = () => {
       />
 
       <TinyAya />
+
+      <Conversacion />
     </main>
   );
 };

@@ -196,6 +196,19 @@ Four follow-ups to ¡Adivina la palabra! for the same learners. Three are themed
 - Letters are always silent: no `speechSynthesis` call, even while another clip plays. Words and sentences speak, subject to the mute button. A click or submit commits the new text and starts playback after that commit, with the autoplay timer pattern; a click works while another clip plays.
 - Every letter clip's sounded timeline equals its `ALPHABET` sounds exactly; its sounded time is `holdMs` at any `VELOCIDAD`. `articulate`'s `sounds` option builds the clip from those phonemes as one stressed syllable (see [timing.md](timing.md)).
 
+## Habla con la logopeda — in preparation
+
+- Phase 1 only: pure rules and a `/debug` panel; no product route, catalogue entry or progress.
+- Rules: `src/lib/application/games/conversacion/index.ts` — `OPENING`, `QUESTIONS = 6`, `MAX_ANSWER = 120`, `Turn`, `ChatMessage`, `maxWordsFor`, `messagesFor`, `acceptLine`, `SAFE_LINES`, `safeLine`, `understood`; tested in `index.test.ts`.
+- `maxWordsFor(turns)`: last turn hinted → 5; last two turns both not hinted → 9; otherwise 7 (only the opening → 7).
+- `messagesFor(turns)`: one system message + the last 3 answered turns. System message exact text lives only in `index.ts`: lipreading game role, topic, word limit, stay in role, adapt and help; `{tema}` is the trimmed/cut topic and `{max}` is `maxWordsFor(turns)`.
+- `messagesFor`: the topic turn is one `user` message (its `OPENING` omitted); every other answered turn is assistant line + user answer; drop the first assistant line when the window starts on one so the first message after `system` is `user`; trim answers and cut them to `MAX_ANSWER`.
+- `acceptLine(raw, { previous, maxWords })`: join lines, strip markdown, quotes, emoji and a leading `Logopeda:`/`Asistente:`, collapse spaces; reject when empty, not ending in `?`, more than one `¿`, digits or characters outside Spanish letters and `.,;:¿?¡!`, fewer than 3 or more than `maxWords + 2` words, or equal to an earlier line ignoring case and accents.
+- `safeLine(previous)`: first of `SAFE_LINES` not used yet; reserve fallback after 3 rejected attempts.
+- `understood(turns)`: answered AI turns (opening excluded) with `hinted === false`.
+- `/debug` conversation panel `src/app/debug/conversacion.tsx`: manual chat and `Probar 10 charlas`; see `architecture.md`.
+- Worker `chat` request: `{ type: 'chat', messages, maxNewTokens }`, 48 tokens from `/debug`; see `architecture.md`.
+
 ## Audio
 
 One job. It may use the network in the MVP — decided, do not re-litigate.

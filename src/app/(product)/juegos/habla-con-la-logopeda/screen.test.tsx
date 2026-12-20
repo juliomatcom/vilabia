@@ -275,7 +275,7 @@ describe('Habla con la logopeda screen', () => {
       expect(request.messages[1]).toEqual({ role: 'user', content: 'Comida' });
     }
     expect(screen.getByText('La logopeda está pensando…')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Repetir' })).toBeDisabled();
+    expect(screen.queryByRole('img', { name: 'Es una pregunta' })).not.toBeInTheDocument();
     expect(screen.getByLabelText('Escribe tu respuesta')).toBeDisabled();
   });
 
@@ -314,12 +314,12 @@ describe('Habla con la logopeda screen', () => {
 
     const playing = screen.queryByRole('button', { name: 'Pausar' });
     if (playing !== null) fireEvent.click(playing);
-    expect(screen.getByRole('button', { name: 'Reproducir' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Repetir' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Repetir' }));
     act(() => jest.advanceTimersByTime(1));
     expect(screen.getByRole('button', { name: 'Pausar' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Pausar' }));
-    expect(screen.getByRole('button', { name: 'Reproducir' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Repetir' })).toBeInTheDocument();
   });
 
   it('keeps conversation on a model failure and retries the same turn', async () => {
@@ -452,21 +452,21 @@ describe('Habla con la logopeda screen', () => {
     });
 
     fireEvent.click(screen.getByRole('button', { name: 'Pausar' }));
-    expect(screen.getByRole('button', { name: 'Reproducir' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Repetir' })).toBeInTheDocument();
 
     const input = screen.getByLabelText('Escribe tu respuesta');
     const user = userEvent.setup();
     await user.click(input);
     await user.type(input, 'Mi comida favorita');
     expect(input).toHaveValue('Mi comida favorita');
-    expect(screen.getByRole('button', { name: 'Reproducir' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Repetir' })).toBeInTheDocument();
 
     await user.type(input, '{Enter}');
     await settle();
     expect(input).toHaveValue('');
     expect(screen.getByText('Mi comida favorita')).toBeInTheDocument();
     expect(worker.posted).toHaveLength(2);
-    expect(screen.getByRole('button', { name: 'Reproducir' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Repetir' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Pausar' })).not.toBeInTheDocument();
   });
 });

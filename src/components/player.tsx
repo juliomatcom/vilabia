@@ -11,6 +11,8 @@ export const Player = ({
   silencedLabel = 'Sin voz',
   muted,
   onMuteToggle,
+  idleIcon = <PlayIcon className="text-brand h-7 w-7 translate-x-0.5" />,
+  idleLabel = 'Reproducir',
   children,
 }: {
   readonly playing: boolean;
@@ -22,6 +24,8 @@ export const Player = ({
   readonly muted?: boolean;
   /** Present means the learner can mute; absent hides the toggle (no `speechSynthesis`). */
   readonly onMuteToggle?: () => void;
+  readonly idleIcon?: ReactNode;
+  readonly idleLabel?: string;
   readonly children: ReactNode;
 }) => {
   usePlaybackKeys(onToggle);
@@ -30,7 +34,7 @@ export const Player = ({
       <button
         type="button"
         onClick={onToggle}
-        aria-label={playing ? 'Pausar' : 'Reproducir'}
+        aria-label={playing ? 'Pausar' : idleLabel}
         aria-keyshortcuts="Space Enter"
         className="relative block min-h-72 w-full min-w-72 text-left"
       >
@@ -41,7 +45,7 @@ export const Player = ({
             playing ? 'pointer-events-none opacity-0' : 'cursor-pointer opacity-100'
           }`}
         >
-          <PlayIcon className="text-brand h-7 w-7 translate-x-0.5" />
+          {idleIcon}
         </span>
       </button>
       {onMuteToggle !== undefined ? (

@@ -82,5 +82,6 @@ describe('conversation session helpers', () => {
     );
     const six = [...five, { line: 'Muy bien.', hinted: false, kind: 'comment' as const }];
     expect(isFinished(answerLatest(six, 'Gracias'))).toBe(true);
+    expect(isFinished(answerLatest(six, '¿Y a ti?'))).toBe(false);
   });
 });

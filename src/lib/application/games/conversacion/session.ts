@@ -1,4 +1,4 @@
-import { OPENING, QUESTIONS, type Kind, type Turn } from './index';
+import { OPENING, QUESTIONS, isQuestion, type Kind, type Turn } from './index';
 
 export const TOPICS: readonly string[] = [
   'Comida',
@@ -47,5 +47,7 @@ export const hintTurn = (turns: readonly Turn[], index: number): readonly Turn[]
   return turns.map((turn, at) => (at === index ? { ...turn, hinted: true } : turn));
 };
 
-export const isFinished = (turns: readonly Turn[]): boolean =>
-  turns.length === QUESTIONS + 1 && turns.at(-1)?.answer !== undefined;
+export const isFinished = (turns: readonly Turn[]): boolean => {
+  const answer = turns.at(-1)?.answer;
+  return turns.length > QUESTIONS && answer !== undefined && !isQuestion(answer);
+};

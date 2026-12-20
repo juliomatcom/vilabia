@@ -1,7 +1,9 @@
 import type { Articulation } from '@/components/articulation';
 import { CLOSE_UP, Face } from '@/components/face';
+import { RefreshIcon } from '@/components/icons';
 import { Player } from '@/components/player';
 import type { Kind } from '@/lib/application/games/conversacion';
+import { ThinkingDots } from './thinking';
 
 const GAME_AIR_OPACITY = 0.35;
 
@@ -26,7 +28,7 @@ export const AvatarPanel = ({
 }) => {
   const toggle = () => {
     if (articulation.playing) articulation.pause();
-    else articulation.play();
+    else onRepeat();
   };
 
   return (
@@ -35,6 +37,8 @@ export const AvatarPanel = ({
         <Player
           playing={articulation.playing}
           onToggle={toggle}
+          idleIcon={<RefreshIcon className="h-8 w-8 text-brand" />}
+          idleLabel="Repetir"
           silenced={articulation.silenced}
           silencedLabel="Ahora mismo no hay voz"
           muted={muted}
@@ -52,7 +56,15 @@ export const AvatarPanel = ({
             />
           </div>
         </Player>
-        {latestKind === 'question' && (
+        {thinking && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute right-4 bottom-4 flex h-16 items-center rounded-full bg-surface px-5 text-2xl text-brand shadow-lg ring-2 ring-brand"
+          >
+            <ThinkingDots />
+          </span>
+        )}
+        {!thinking && latestKind === 'question' && (
           <span
             role="img"
             aria-label="Es una pregunta"
@@ -62,15 +74,6 @@ export const AvatarPanel = ({
           </span>
         )}
       </div>
-
-      <button
-        type="button"
-        onClick={onRepeat}
-        disabled={thinking}
-        className="min-h-11 cursor-pointer rounded-full bg-surface px-5 py-2 text-base font-bold text-ink shadow-sm ring-1 ring-edge hover:bg-panel focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        Repetir
-      </button>
 
       <label className="flex flex-col gap-1 text-sm">
         <span className="flex justify-between text-xs font-bold tracking-wide text-ink-soft">

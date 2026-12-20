@@ -206,6 +206,15 @@ A mucha gente le gusta el cine.
 - Update `wiki-llm/games.md`, `architecture.md`, `ui.md`, `index.md`.
 - `pnpm typecheck && pnpm lint && pnpm test && pnpm format:check && pnpm build` clean.
 
+## Phase 2 fixes — done
+
+Supersede 2.1, 2.5 and 2.6 where they differ. Current behaviour: `wiki-llm/games.md`.
+
+- The learner's question is always answered first, in place of the planned line.
+- Replay is a corner icon on the avatar, not a button below it.
+- Thinking shows as an animated bubble and in the avatar corner.
+- The chat is one card aligned with the top of the avatar; topics sit inside it.
+
 ## Out of scope
 
 Microphone, saved conversations, server AI, entry in `PROGRESO`.

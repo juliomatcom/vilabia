@@ -3,13 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useArticulation } from '@/components/articulation';
 import { useMuted } from '@/components/voice';
-import {
-  MAX_ANSWER,
-  QUESTIONS,
-  planKinds,
-  understood,
-  type Kind,
-} from '@/lib/application/games/conversacion';
+import { MAX_ANSWER, planKinds, understood, type Kind } from '@/lib/application/games/conversacion';
 import {
   DEFAULT_TEXT_SIZE,
   TEXT_SIZES,
@@ -27,6 +21,7 @@ import type { ConversationModel, GeneratedLine } from '@/components/sentence-mod
 import { LINKED_WORDS } from '../shared/round-player';
 import { AvatarPanel } from './avatar-panel';
 import { LearnerBubble, TherapistBubble } from './bubble';
+import { ThinkingBubble } from './thinking';
 import { TopicSuggestions } from './topics';
 
 const FONT_KEY = 'vilabia.conversacion.letra';
@@ -74,6 +69,8 @@ export const Chat = ({ conversation }: { readonly conversation: ConversationMode
   const lineId = `${chatId}:${turns.length - 1}`;
   const finished = isFinished(turns);
   const failure = conversation.failure;
+  const thinking = conversation.generating;
+  const opening = turns.length === 1 && latest?.answer === undefined;
 
   const articulation = useArticulation(latest?.line ?? '', {
     speed: velocidad,
@@ -104,8 +101,9 @@ export const Chat = ({ conversation }: { readonly conversation: ConversationMode
 
   useEffect(() => {
     const container = conversationRef.current;
-    if (container !== null) container.scrollTop = container.scrollHeight;
-  }, [lineId, revealed, fontSize]);
+    if (container === null) return;
+    container.scrollTop = opening ? 0 : container.scrollHeight;
+  }, [lineId, revealed, fontSize, opening, thinking]);
 
   const changeFontSize = (next: number) => {
     setFontSize(next);
@@ -169,13 +167,11 @@ export const Chat = ({ conversation }: { readonly conversation: ConversationMode
     setPlayKey((key) => key + 1);
   };
 
-  const showTopics = turns.length === 1 && turns[0]?.answer === undefined;
-  const thinking = conversation.generating;
   const smallDisabled = fontSize === TEXT_SIZES[0];
   const largeDisabled = fontSize === TEXT_SIZES[TEXT_SIZES.length - 1];
 
   return (
-    <div className="flex flex-1 flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:items-start">
+    <div className="flex flex-1 flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start">
       <AvatarPanel
         articulation={articulation}
         latestKind={latest?.kind}
@@ -187,35 +183,28 @@ export const Chat = ({ conversation }: { readonly conversation: ConversationMode
         onMutedChange={setMuted}
       />
 
-      <section className="flex min-w-0 flex-col gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              aria-label="Letra más pequeña"
-              title="Letra más pequeña"
-              onClick={() => changeFontSize(smallerTextSize(fontSize))}
-              disabled={smallDisabled}
-              className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full bg-surface text-lg font-black text-ink shadow-sm ring-1 ring-edge hover:bg-panel disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              A−
-            </button>
-            <button
-              type="button"
-              aria-label="Letra más grande"
-              title="Letra más grande"
-              onClick={() => changeFontSize(largerTextSize(fontSize))}
-              disabled={largeDisabled}
-              className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full bg-surface text-lg font-black text-ink shadow-sm ring-1 ring-edge hover:bg-panel disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              A+
-            </button>
-          </div>
-          {thinking && (
-            <p role="status" className="text-sm font-medium text-ink-soft">
-              La logopeda está pensando…
-            </p>
-          )}
+      <section className="flex h-[36rem] min-w-0 flex-col overflow-hidden rounded-4xl border border-edge bg-panel shadow-md">
+        <div className="flex items-center justify-end gap-2 border-b border-edge px-4 py-3">
+          <button
+            type="button"
+            aria-label="Letra más pequeña"
+            title="Letra más pequeña"
+            onClick={() => changeFontSize(smallerTextSize(fontSize))}
+            disabled={smallDisabled}
+            className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full bg-surface text-lg font-black text-ink shadow-sm ring-1 ring-edge hover:bg-panel disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            A−
+          </button>
+          <button
+            type="button"
+            aria-label="Letra más grande"
+            title="Letra más grande"
+            onClick={() => changeFontSize(largerTextSize(fontSize))}
+            disabled={largeDisabled}
+            className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full bg-surface text-lg font-black text-ink shadow-sm ring-1 ring-edge hover:bg-panel disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            A+
+          </button>
         </div>
 
         <div
@@ -223,7 +212,7 @@ export const Chat = ({ conversation }: { readonly conversation: ConversationMode
           role="log"
           aria-live="polite"
           aria-label="Conversación"
-          className="h-[24rem] overflow-y-auto rounded-4xl border border-edge bg-panel p-4 shadow-inner sm:h-[28rem]"
+          className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4"
         >
           <ol className="flex flex-col gap-3">
             {turns.map((turn, index) => (
@@ -241,12 +230,20 @@ export const Chat = ({ conversation }: { readonly conversation: ConversationMode
               </li>
             ))}
           </ol>
+          {thinking && <ThinkingBubble fontSize={fontSize} />}
+          {opening && (
+            <TopicSuggestions
+              fontSize={fontSize}
+              disabled={failure !== undefined}
+              onPick={submitAnswer}
+            />
+          )}
         </div>
 
         {finished ? (
-          <div className="flex flex-col items-center gap-3 rounded-3xl bg-surface p-5 text-center shadow-sm ring-1 ring-edge">
+          <div className="flex flex-col items-center gap-3 border-t border-edge bg-surface p-5 text-center">
             <p className="text-lg font-bold text-ink">
-              Entendiste {understood(turns)} de {QUESTIONS} sin pista
+              Entendiste {understood(turns)} de {turns.length - 1} sin pista
             </p>
             <button
               type="button"
@@ -261,7 +258,7 @@ export const Chat = ({ conversation }: { readonly conversation: ConversationMode
             {failure !== undefined && (
               <div
                 role="alert"
-                className="flex flex-wrap items-center gap-3 rounded-2xl border-l-8 border-warn-edge bg-warn px-4 py-3 text-sm text-warn-ink shadow-sm"
+                className="flex flex-wrap items-center gap-3 border-l-8 border-warn-edge bg-warn px-4 py-3 text-sm text-warn-ink"
               >
                 <p className="font-semibold">La logopeda no ha podido responder.</p>
                 <button
@@ -275,20 +272,12 @@ export const Chat = ({ conversation }: { readonly conversation: ConversationMode
               </div>
             )}
 
-            {showTopics && (
-              <TopicSuggestions
-                fontSize={fontSize}
-                disabled={thinking || failure !== undefined}
-                onPick={submitAnswer}
-              />
-            )}
-
             <form
               onSubmit={(event) => {
                 event.preventDefault();
                 submitAnswer(draft);
               }}
-              className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center"
+              className="flex flex-col items-stretch gap-2 border-t border-edge p-3 sm:flex-row sm:items-center"
             >
               <input
                 ref={inputRef}

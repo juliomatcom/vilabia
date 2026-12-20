@@ -208,6 +208,7 @@ Four follow-ups to ¡Adivina la palabra! for the same learners. Three are themed
 - `acceptLine` for `reply`: as a comment, from 2 words; a question after the answer is cut off. Reserve: `SAFE_REPLY_LINES`.
 - `isFinished`: the sixth line or later is answered and that answer is not a question; a final question still gets its reply.
 - `maxWordsFor(turns)`: last turn hinted → 5; last two turns both not hinted → 9; otherwise 7 (only the opening → 7).
+- Persona: `persona.ts` — Marina, forty, speech therapist born and living in Gijón; a fictional character, the only source for facts about herself. Anything not there, or not known: `REFUSAL` (`No puedo responderte a eso.`), which may repeat and is the only reserve reply. Asked whether she is real, she says she is an AI character.
 - System message exact text lives only in `index.ts`; `{tema}` = trimmed/cut topic, `{max}` = `maxWordsFor(turns)`, `{turno}` = the question block or the comment block with examples. It teaches the lipreading game, keeps the role and adapts difficulty.
 - `messagesFor(turns, kind)`: system message + the last 3 answered turns; the topic turn is one `user` message with `OPENING` omitted; every other answered turn is assistant line + user answer; drop a leading assistant line so the first message after `system` is `user`; answers trimmed and cut to `MAX_ANSWER`.
 - `acceptLine(raw, { previous, maxWords, kind })`: join lines, strip markdown, quotes, emoji and leading `Logopeda:`/`Asistente:`, collapse spaces. Question: ends `?`, at most one `¿`. Comment: rejects any `¿` or `?`, must end in `.` or `!` (missing final punctuation gets a `.`; other trailing punctuation rejects). Both: Spanish letters and `.,;:¿?¡!` only, 3 to `maxWords + 2` words, not equal to an earlier line ignoring case and accents.
@@ -224,7 +225,7 @@ Four follow-ups to ¡Adivina la palabra! for the same learners. Three are themed
 - While generating: a bubble with moving dots and `La logopeda está pensando…` where the next line will appear, and the same dots in the avatar's bottom-right corner in place of `?`. Failure: `La logopeda no ha podido responder.` + `Reintentar`, repeating the same turn and keeping the conversation. End after the sixth answer: `Entendiste N de M sin pista` (M = AI lines, 6 or more), every line visible, `Hablar de otra cosa` starts a new chat without reloading the model.
 - Engine: `src/components/sentence-model/conversation.ts` (`useConversation`) checks the device with `readBrowserFacts` + `blockers`, loads with percentage, runs the 3-attempt next line, stores failure and retries the same turn, terminates its worker on unmount. Worker requests `load`, `generate` and `chat`; `chat` sends `maxNewTokens: 48`.
 - One model in memory: `store.ts` exports `releaseSentenceModel()` (terminates its worker, returns to phase `idle`, keeps mode and ready sentences); the game calls it on entry.
-- `/debug` panel `src/app/debug/conversacion.tsx` shares the hook and rules: shows and copies each line's kind, manual chat and `Probar 10 charlas` with hints on turns 2 and 4; see `architecture.md`.
+- `/debug` panel `src/app/debug/conversacion.tsx` shares the hook and rules: shows and copies each line's kind, manual chat and `Probar 11 charlas` with hints on turns 2 and 4; see `architecture.md`.
 
 ## Audio
 

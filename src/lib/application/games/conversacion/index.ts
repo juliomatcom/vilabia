@@ -1,3 +1,5 @@
+import { PERSONA, REFUSAL } from './persona';
+
 export type Kind = 'question' | 'comment' | 'reply';
 
 export type Turn = {
@@ -31,11 +33,7 @@ export const SAFE_COMMENT_LINES: readonly string[] = [
   'Me gusta hablar contigo.',
 ];
 
-export const SAFE_REPLY_LINES: readonly string[] = [
-  'Buena pregunta, no lo sé.',
-  'Eso no lo sé.',
-  'No estoy segura.',
-];
+export const SAFE_REPLY_LINES: readonly string[] = [REFUSAL];
 
 const TURN_PROMPTS: Readonly<Record<Kind, string>> = {
   question: `Ahora te toca preguntar. Escribe una sola pregunta, de 3 a {max} palabras.
@@ -49,11 +47,14 @@ A mucha gente le gusta el cine.`,
   reply: `La persona te acaba de preguntar: {pregunta}
 Ahora te toca contestar. Responde a esa pregunta con una sola frase, de 2 a {max} palabras. No hagas ninguna pregunta.
 Ejemplos:
-Sí, me gusta mucho el cine.
-Mi comida favorita es la tortilla.`,
+Nací en Gijón, en Asturias.
+Sí, me gusta mucho nadar.
+${REFUSAL}`,
 };
 
 const SYSTEM_PROMPT = `Eres la logopeda de Vilabia. Hablas con una persona que está aprendiendo a leer los labios.
+
+${PERSONA}
 
 Cómo funciona el juego:
 - La persona no oye tu voz ni lee tu texto: solo ve moverse tus labios.
@@ -249,7 +250,9 @@ export const acceptLine = (
   const words = line.split(' ').length;
   if (words < (kind === 'reply' ? 2 : 3) || words > maxWords + 2) return undefined;
   const key = keyOf(line);
-  if (previous.some((earlier) => keyOf(earlier) === key)) return undefined;
+  if (key !== keyOf(REFUSAL) && previous.some((earlier) => keyOf(earlier) === key)) {
+    return undefined;
+  }
   return line;
 };
 

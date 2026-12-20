@@ -16,8 +16,11 @@ import {
   type Kind,
   type Turn,
 } from './index';
+import { PERSONA, REFUSAL } from './persona';
 
 const SYSTEM_HEAD = `Eres la logopeda de Vilabia. Hablas con una persona que está aprendiendo a leer los labios.
+
+${PERSONA}
 
 Cómo funciona el juego:
 - La persona no oye tu voz ni lee tu texto: solo ve moverse tus labios.
@@ -228,7 +231,8 @@ describe('replies to the learner', () => {
     expect(acceptLine('Me gusta Titanic. ¿Y a ti?', options)).toBe('Me gusta Titanic.');
     expect(acceptLine('Sí, mucho', options)).toBe('Sí, mucho.');
     expect(acceptLine('¿Y a ti cuál te gusta?', options)).toBeUndefined();
-    expect(safeLine([], 'reply')).toBe('Buena pregunta, no lo sé.');
+    expect(safeLine([REFUSAL], 'reply')).toBe(REFUSAL);
+    expect(acceptLine(REFUSAL, { ...options, previous: [REFUSAL], maxWords: 5 })).toBe(REFUSAL);
   });
 });
 

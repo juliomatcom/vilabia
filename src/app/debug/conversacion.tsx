@@ -82,6 +82,15 @@ const SCRIPTS: readonly (readonly string[])[] = [
   ],
   ['Me duele el oído', 'Desde ayer', 'Qué medicina tomo', 'Tengo miedo', 'Sí', 'No', 'Gracias'],
   ['Trabajo', 'El martes llueve', 'Verde', 'Soy profesora', 'De niños', 'Me cansa', 'Leer'],
+  [
+    'Háblame de ti',
+    '¿Dónde vives?',
+    '¿Tienes hijos?',
+    '¿Cuál es tu comida favorita?',
+    '¿Qué coche tienes?',
+    '¿Cómo se llama tu vecina?',
+    '¿Eres una persona real?',
+  ],
   ['asdfgh', 'jaja', 'Playa', 'En verano', 'Con mis hijos', 'Nadar', 'Sí'],
 ];
 
@@ -324,7 +333,7 @@ export const Conversacion = () => {
           disabled={!supported || busy}
           className="rounded border border-current/30 px-4 py-1.5 font-medium hover:bg-current/10 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          Probar 10 charlas
+          Probar {SCRIPTS.length} charlas
         </button>
         <button
           type="button"
@@ -438,7 +447,7 @@ export const Conversacion = () => {
       {result !== undefined && (
         <div className="flex flex-col gap-2 rounded border border-current/15 p-3 text-sm">
           <div className="flex items-start justify-between gap-2">
-            <h3 className="text-sm font-semibold">Resumen de las 10 charlas</h3>
+            <h3 className="text-sm font-semibold">Resumen de las {SCRIPTS.length} charlas</h3>
             <CopyButton
               label="Copiar resultado"
               title="Copiar el resumen y las transcripciones"

@@ -183,8 +183,8 @@ export const Chat = ({ conversation }: { readonly conversation: ConversationMode
         onMutedChange={setMuted}
       />
 
-      <section className="flex h-[36rem] min-w-0 flex-col overflow-hidden rounded-4xl border border-edge bg-panel shadow-md">
-        <div className="flex items-center justify-end gap-2 border-b border-edge px-4 py-3">
+      <section className="flex h-[36rem] min-w-0 flex-col overflow-hidden rounded-4xl border-2 border-brand bg-panel shadow-xl">
+        <div className="flex items-center justify-end gap-2 border-b border-edge bg-brand/20 px-4 py-3">
           <button
             type="button"
             aria-label="Letra más pequeña"

@@ -53,7 +53,7 @@ const ITEMS: readonly {
 export const Help = () => (
   <section
     aria-labelledby="logopeda-ayuda"
-    className="rounded-4xl border border-edge bg-panel p-6 text-ink shadow-md"
+    className="rounded-4xl border border-edge bg-panel/50 p-6 text-ink"
   >
     <h2 id="logopeda-ayuda" className="text-xl font-black">
       Cómo funciona

@@ -14,7 +14,7 @@ export const TherapistBubble = ({
   <div className="flex justify-start">
     <div
       style={{ fontSize }}
-      className="max-w-[85%] rounded-3xl rounded-bl-md bg-surface px-4 py-3 text-ink shadow-sm ring-1 ring-edge"
+      className="max-w-[85%] rounded-3xl rounded-bl-md bg-surface px-4 py-3 text-ink shadow-sm ring-1 ring-brand/50"
     >
       {visible ? (
         <p className="break-words">{line}</p>

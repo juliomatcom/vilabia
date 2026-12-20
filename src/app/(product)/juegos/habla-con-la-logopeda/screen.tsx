@@ -6,6 +6,7 @@ import { useConversation } from '@/components/sentence-model/conversation';
 import { setMuted } from '@/components/voice';
 import { GameHeading } from '../shared/game-heading';
 import { Chat } from './chat';
+import { Help } from './help';
 import { CheckingState, IncompatibleState, StartState } from './start-states';
 
 export const HablaConLaLogopedaScreen = () => {
@@ -29,7 +30,14 @@ export const HablaConLaLogopedaScreen = () => {
   const state = (() => {
     if (availability === 'checking') return <CheckingState />;
     if (availability === 'unsupported') return <IncompatibleState />;
-    if (started) return <Chat conversation={conversation} />;
+    if (started) {
+      return (
+        <>
+          <Chat conversation={conversation} />
+          <Help />
+        </>
+      );
+    }
     return <StartState conversation={conversation} onStart={() => setStarted(true)} />;
   })();
 

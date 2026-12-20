@@ -204,6 +204,7 @@ describe('Habla con la logopeda screen', () => {
     await settle();
     expect(screen.getByRole('log', { name: 'Conversación' })).toBeInTheDocument();
     expect(screen.getByText('Lee mis labios')).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Cómo funciona' })).toBeInTheDocument();
     expect(screen.queryByText('Hola, ¿de qué quieres hablar?')).not.toBeInTheDocument();
   });
 

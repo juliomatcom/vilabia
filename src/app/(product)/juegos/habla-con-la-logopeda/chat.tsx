@@ -171,7 +171,7 @@ export const Chat = ({ conversation }: { readonly conversation: ConversationMode
   const largeDisabled = fontSize === TEXT_SIZES[TEXT_SIZES.length - 1];
 
   return (
-    <div className="flex flex-1 flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start">
+    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start">
       <AvatarPanel
         articulation={articulation}
         latestKind={latest?.kind}

@@ -335,6 +335,30 @@ describe('Habla con la logopeda screen', () => {
     expect(screen.getByRole('button', { name: 'Repetir' })).toBeInTheDocument();
   });
 
+  it('says the latest line again in easier words without counting it as a hint', async () => {
+    const { worker } = await renderScreen();
+    await openChat(worker);
+    fireEvent.click(screen.getByRole('button', { name: 'Más fácil' }));
+    await settle();
+    expect(worker.posted).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: 'Más fácil' })).not.toBeInTheDocument();
+
+    await answer('Cine');
+    worker.emit({ type: 'result', raw: '¿Cuál es tu película favorita?', seconds: 1 });
+    await settle();
+    fireEvent.click(screen.getByRole('button', { name: 'Más fácil' }));
+    await settle();
+    expect(screen.getByText('La logopeda está pensando…')).toBeInTheDocument();
+    worker.emit({ type: 'result', raw: '¿Qué película te gusta?', seconds: 1 });
+    await settle();
+    expect(screen.queryByText('¿Qué película te gusta?')).not.toBeInTheDocument();
+
+    const hints = screen.getAllByRole('button', { name: 'Pista' });
+    expect(hints).toHaveLength(2);
+    fireEvent.click(hints[1]!);
+    expect(screen.getByText('¿Qué película te gusta?')).toBeInTheDocument();
+  });
+
   it('keeps conversation on a model failure and retries the same turn', async () => {
     const { worker } = await renderScreen();
     await openChat(worker);

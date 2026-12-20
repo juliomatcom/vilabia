@@ -1,15 +1,24 @@
+import { ChatIcon, LightbulbIcon } from '@/components/icons';
+
+const ICON = 'h-[1.2em] w-[1.2em] shrink-0';
+const ACTION =
+  'inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-4 py-2 font-bold text-ink shadow-sm hover:brightness-95 focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-50';
+
 export const TherapistBubble = ({
   line,
   visible,
   fontSize,
+  onEasier,
   onHint,
-  hintDisabled,
+  disabled,
 }: {
   readonly line: string;
   readonly visible: boolean;
   readonly fontSize: number;
+  /** Present only on the line the learner can still answer. */
+  readonly onEasier?: () => void;
   readonly onHint: () => void;
-  readonly hintDisabled: boolean;
+  readonly disabled: boolean;
 }) => (
   <div className="flex justify-start">
     <div
@@ -21,13 +30,26 @@ export const TherapistBubble = ({
       ) : (
         <div className="flex flex-wrap items-center gap-3">
           <span className="font-medium text-ink-soft">Lee mis labios</span>
+          {onEasier !== undefined && (
+            <button
+              type="button"
+              onClick={onEasier}
+              disabled={disabled}
+              style={{ fontSize: '0.8em' }}
+              className={`${ACTION} bg-card-3`}
+            >
+              <ChatIcon className={ICON} />
+              Más fácil
+            </button>
+          )}
           <button
             type="button"
             onClick={onHint}
-            disabled={hintDisabled}
+            disabled={disabled}
             style={{ fontSize: '0.8em' }}
-            className="min-h-11 min-w-11 cursor-pointer rounded-full bg-tile px-4 py-2 font-bold text-ink shadow-sm hover:brightness-95 focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-50"
+            className={`${ACTION} bg-tile`}
           >
+            <LightbulbIcon className={ICON} />
             Pista
           </button>
         </div>

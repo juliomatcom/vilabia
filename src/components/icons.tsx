@@ -187,7 +187,7 @@ export const PauseIcon = ({ className }: IconProps) => (
 export const RefreshIcon = ({ className }: IconProps) => (
   <svg viewBox="0 0 24 24" fill="none" className={className ?? base} aria-hidden="true">
     <path
-      d="M4 12a8 8 0 0 1 14-5.2M20 12a8 8 0 0 1-14 5.2M15.5 6h4.5V1.5M8.5 18H4v4.5"
+      d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8M21 3v5h-5"
       stroke="currentColor"
       strokeWidth={1.8}
       strokeLinecap="round"
@@ -274,6 +274,42 @@ export const WarningIcon = ({ className }: IconProps) => (
   <svg viewBox="0 0 24 24" fill="none" className={className ?? base} aria-hidden="true">
     <path
       d="M12 4 2.8 19.5h18.4L12 4ZM12 10v4.5M12 17h.01"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+export const SendIcon = ({ className }: IconProps) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className ?? base} aria-hidden="true">
+    <path
+      d="M4 12 20 4l-5 16-4-7zM11 13l9-9"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+export const DownloadIcon = ({ className }: IconProps) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className ?? base} aria-hidden="true">
+    <path
+      d="M12 4v11M7 10.5l5 5 5-5M5 20h14"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+export const ChatIcon = ({ className }: IconProps) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className ?? base} aria-hidden="true">
+    <path
+      d="M4 5h16v11H11l-5 4v-4H4zM8 9h8M8 12h5"
       stroke="currentColor"
       strokeWidth={1.8}
       strokeLinecap="round"

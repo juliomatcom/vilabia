@@ -25,14 +25,14 @@ const ITEMS: readonly {
     ),
   },
   {
+    title: 'Más fácil',
+    text: 'Te dice lo mismo con palabras más fáciles de leer. No cuenta como pista.',
+    sign: <span className={`${PILL} bg-card-3`}>Más fácil</span>,
+  },
+  {
     title: 'Pista',
     text: 'Te enseña lo que ha dicho. Esa frase no cuenta como entendida sin pista.',
     sign: <span className={`${PILL} bg-tile`}>Pista</span>,
-  },
-  {
-    title: '¿No la entiendes?',
-    text: 'Escribe «no entiendo» y te lo dirá de una forma más fácil.',
-    sign: <span className={`${PILL} bg-card-2`}>No entiendo</span>,
   },
   {
     title: 'Sonido',

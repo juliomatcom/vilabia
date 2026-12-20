@@ -7,6 +7,8 @@ export type Turn = {
   readonly hinted: boolean;
   readonly kind: Kind;
   readonly answer?: string;
+  /** Harder versions of `line` the learner asked to simplify, oldest first. */
+  readonly earlier?: readonly string[];
 };
 
 export type ChatMessage = {
@@ -15,6 +17,9 @@ export type ChatMessage = {
 };
 
 export const OPENING = 'Hola, ¿de qué quieres hablar?';
+export const EASY_OPENING = '¿Qué tema te gusta?';
+const EASY_WORDS = 5;
+const EASY_REQUEST = 'No te entiendo. Dímelo con palabras más fáciles.';
 export const QUESTIONS = 6;
 export const MAX_ANSWER = 120;
 
@@ -103,7 +108,7 @@ const SECOND_PERSON_QUESTION =
 export const maxWordsFor = (turns: readonly Turn[]): number => {
   const last = turns.at(-1);
   if (last === undefined) return 7;
-  if (last.hinted) return 5;
+  if (last.hinted || last.earlier !== undefined) return EASY_WORDS;
   const previous = turns.at(-2);
   if (previous !== undefined && !previous.hinted) return 9;
   return 7;
@@ -175,13 +180,17 @@ export const kindFor = (turns: readonly Turn[], plan: readonly Kind[]): Kind => 
 const answerOf = (turn: Turn | undefined): string =>
   (turn?.answer ?? '').trim().slice(0, MAX_ANSWER);
 
-const systemMessage = (turns: readonly Turn[], kind: Kind): ChatMessage => {
+const systemMessage = (
+  turns: readonly Turn[],
+  kind: Kind,
+  turnPrompt: string = TURN_PROMPTS[kind],
+): ChatMessage => {
   const topic = answerOf(turns[0]);
   const max = String(maxWordsFor(turns));
   const replacements: Readonly<Record<string, string>> = {
     tema: topic,
     max,
-    turno: TURN_PROMPTS[kind].replace(/\{(max|pregunta)\}/gu, (_, key: string) =>
+    turno: turnPrompt.replace(/\{(max|pregunta)\}/gu, (_, key: string) =>
       key === 'max' ? max : answerOf(turns.at(-1)),
     ),
   };
@@ -210,6 +219,24 @@ export const messagesFor = (turns: readonly Turn[], kind: Kind): readonly ChatMe
   return [systemMessage(turns, kind), ...(firstIsAssistant ? body.slice(1) : body)];
 };
 
+const EASIER_PROMPT = `La persona no ha entendido tu última frase. Dile lo mismo de otra forma, con menos palabras, más cortas y más fáciles de ver en los labios. Escribe una sola frase, de 2 a ${EASY_WORDS} palabras. {forma}
+Ejemplos:
+«¿Cuál es tu película favorita?» pasa a ser «¿Qué película te gusta?»
+«A mucha gente le encanta pasear por la playa.» pasa a ser «La playa gusta mucho.»`;
+
+const easierMessagesFor = (turns: readonly Turn[]): readonly ChatMessage[] => {
+  const last = turns.at(-1)!;
+  const form =
+    last.kind === 'question' ? 'Tiene que ser una pregunta.' : 'No puede ser una pregunta.';
+  const history = messagesFor(turns, last.kind).slice(1);
+  return [
+    systemMessage(turns, last.kind, EASIER_PROMPT.replace('{forma}', form)),
+    ...history,
+    { role: 'assistant', content: last.line },
+    { role: 'user', content: EASY_REQUEST },
+  ];
+};
+
 const cleanLine = (raw: string): string =>
   raw
     .split(/\r?\n/u)
@@ -226,6 +253,7 @@ export type AcceptLineOptions = {
   readonly previous: readonly string[];
   readonly maxWords: number;
   readonly kind: Kind;
+  readonly minWords?: number;
 };
 
 const finishesSentence = (line: string): boolean =>
@@ -233,7 +261,7 @@ const finishesSentence = (line: string): boolean =>
 
 export const acceptLine = (
   raw: string,
-  { previous, maxWords, kind }: AcceptLineOptions,
+  { previous, maxWords, kind, minWords = kind === 'reply' ? 2 : 3 }: AcceptLineOptions,
 ): string | undefined => {
   const whole = cleanLine(raw);
   const cleaned = kind === 'reply' ? whole.replace(/(\p{L}[.!])\s*¿.*$/u, '$1') : whole;
@@ -248,9 +276,10 @@ export const acceptLine = (
   const line = kind !== 'question' && !/[.!]$/u.test(cleaned) ? `${cleaned}.` : cleaned;
   if (!ALLOWED.test(line)) return undefined;
   const words = line.split(' ').length;
-  if (words < (kind === 'reply' ? 2 : 3) || words > maxWords + 2) return undefined;
+  if (words < minWords || words > maxWords + 2) return undefined;
   const key = keyOf(line);
-  if (key !== keyOf(REFUSAL) && previous.some((earlier) => keyOf(earlier) === key)) {
+  if (key === keyOf(REFUSAL)) return kind === 'reply' ? line : undefined;
+  if (previous.some((earlier) => keyOf(earlier) === key)) {
     return undefined;
   }
   return line;
@@ -270,3 +299,40 @@ export const safeLine = (previous: readonly string[], kind: Kind): string => {
 
 export const understood = (turns: readonly Turn[]): number =>
   turns.slice(1).filter((turn) => turn.answer !== undefined && !turn.hinted).length;
+
+const spokenLines = (turns: readonly Turn[]): readonly string[] =>
+  turns.flatMap((turn) => [...(turn.earlier ?? []), turn.line]);
+
+export type LineJob = {
+  readonly purpose: 'next' | 'easier';
+  readonly messages: readonly ChatMessage[];
+  readonly accept: AcceptLineOptions;
+  readonly fallback: string;
+};
+
+export const nextJob = (turns: readonly Turn[], plan: readonly Kind[]): LineJob => {
+  const kind = kindFor(turns, plan);
+  const previous = spokenLines(turns);
+  return {
+    purpose: 'next',
+    messages: messagesFor(turns, kind),
+    accept: { previous, maxWords: maxWordsFor(turns), kind },
+    fallback: safeLine(previous, kind),
+  };
+};
+
+/** Says the latest line again in simpler words. Falls back to the same line. */
+export const easierJob = (turns: readonly Turn[]): LineJob => {
+  const last = turns.at(-1)!;
+  return {
+    purpose: 'easier',
+    messages: easierMessagesFor(turns),
+    accept: {
+      previous: spokenLines(turns),
+      maxWords: Math.min(EASY_WORDS, last.line.split(' ').length),
+      minWords: 2,
+      kind: last.kind,
+    },
+    fallback: last.line,
+  };
+};

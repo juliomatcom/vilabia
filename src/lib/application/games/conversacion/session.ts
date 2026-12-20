@@ -56,6 +56,13 @@ export const appendLine = (
   { line, kind }: { readonly line: string; readonly kind: Kind },
 ): readonly Turn[] => [...turns, { line, kind, hinted: false }];
 
+export const simplifyLatest = (turns: readonly Turn[], line: string): readonly Turn[] => {
+  const last = turns.length - 1;
+  return turns.map((turn, index) =>
+    index === last ? { ...turn, line, earlier: [...(turn.earlier ?? []), turn.line] } : turn,
+  );
+};
+
 export const hintTurn = (turns: readonly Turn[], index: number): readonly Turn[] => {
   const latest = turns.length - 1;
   if (index !== latest || turns[index]?.answer !== undefined) return turns;

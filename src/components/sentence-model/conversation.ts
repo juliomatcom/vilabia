@@ -3,11 +3,10 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   acceptLine,
-  kindFor,
-  maxWordsFor,
-  messagesFor,
-  safeLine,
+  easierJob,
+  nextJob,
   type Kind,
+  type LineJob,
   type Turn,
 } from '@/lib/application/games/conversacion';
 import { blockers } from '@/lib/application/games/frases/qualify';
@@ -17,6 +16,7 @@ import type { TinyAyaRequest, TinyAyaResponse } from './tiny-aya-protocol';
 export type ConversationAvailability = 'checking' | 'supported' | 'unsupported';
 
 export type GeneratedLine = {
+  readonly purpose: LineJob['purpose'];
   readonly kind: Kind;
   readonly line: string;
   readonly reserve: boolean;
@@ -46,17 +46,13 @@ export type ConversationModel = {
     turns: readonly Turn[],
     plan: readonly Kind[],
   ) => Promise<GeneratedLine | undefined>;
+  readonly easierLine: (turns: readonly Turn[]) => Promise<GeneratedLine | undefined>;
   readonly retry: () => Promise<GeneratedLine | undefined>;
 };
 
 type Pending = {
   readonly expect: 'loaded' | 'result';
   readonly resolve: (response: TinyAyaResponse) => void;
-};
-
-type LineContext = {
-  readonly turns: readonly Turn[];
-  readonly plan: readonly Kind[];
 };
 
 const messageOf = (error: unknown): string =>
@@ -78,7 +74,7 @@ export const useConversation = (): ConversationModel => {
   const loadedRef = useRef(false);
   const loadPromiseRef = useRef<Promise<boolean> | null>(null);
   const failureRef = useRef<ConversationFailure | undefined>(undefined);
-  const pendingContextRef = useRef<LineContext | undefined>(undefined);
+  const pendingJobRef = useRef<LineJob | undefined>(undefined);
 
   const recordFailure = (next: ConversationFailure | undefined): void => {
     failureRef.current = next;
@@ -221,23 +217,18 @@ export const useConversation = (): ConversationModel => {
     return promise;
   };
 
-  const runLine = async (
-    turns: readonly Turn[],
-    plan: readonly Kind[],
-  ): Promise<GeneratedLine | undefined> => {
+  const runLine = async (job: LineJob): Promise<GeneratedLine | undefined> => {
     setGenerating(true);
     recordFailure(undefined);
     const loadedOk = await ensureLoaded();
     if (cancelledRef.current) return undefined;
     if (!loadedOk) {
-      pendingContextRef.current = { turns, plan };
+      pendingJobRef.current = job;
       setGenerating(false);
       return undefined;
     }
-    const kind = kindFor(turns, plan);
-    const maxWords = maxWordsFor(turns);
-    const messages = messagesFor(turns, kind);
-    const previous = turns.map((turn) => turn.line);
+    const { purpose, messages, accept, fallback } = job;
+    const { kind, maxWords } = accept;
     const raw: string[] = [];
     let seconds = 0;
     try {
@@ -247,7 +238,7 @@ export const useConversation = (): ConversationModel => {
         const response = await send(worker, { type: 'chat', messages, maxNewTokens: 48 }, 'result');
         if (cancelledRef.current) return undefined;
         if (response.type === 'error') {
-          pendingContextRef.current = { turns, plan };
+          pendingJobRef.current = job;
           recordFailure({ phase: 'turn', message: response.message });
           setGenerating(false);
           return undefined;
@@ -255,22 +246,21 @@ export const useConversation = (): ConversationModel => {
         if (response.type !== 'result') continue;
         raw.push(response.raw);
         seconds += response.seconds;
-        const line = acceptLine(response.raw, { previous, maxWords, kind });
+        const line = acceptLine(response.raw, accept);
         if (line !== undefined) {
-          pendingContextRef.current = undefined;
+          pendingJobRef.current = undefined;
           recordFailure(undefined);
           setGenerating(false);
-          return { kind, line, reserve: false, raw, attempts: attempt, seconds, maxWords };
+          return { purpose, kind, line, reserve: false, raw, attempts: attempt, seconds, maxWords };
         }
       }
-      const line = safeLine(previous, kind);
-      pendingContextRef.current = undefined;
+      pendingJobRef.current = undefined;
       recordFailure(undefined);
       setGenerating(false);
-      return { kind, line, reserve: true, raw, attempts: 3, seconds, maxWords };
+      return { purpose, kind, line: fallback, reserve: true, raw, attempts: 3, seconds, maxWords };
     } catch (cause) {
       if (cancelledRef.current) return undefined;
-      pendingContextRef.current = { turns, plan };
+      pendingJobRef.current = job;
       recordFailure({ phase: 'turn', message: messageOf(cause) });
       setGenerating(false);
       return undefined;
@@ -284,11 +274,14 @@ export const useConversation = (): ConversationModel => {
   const nextLine = async (
     turns: readonly Turn[],
     plan: readonly Kind[],
-  ): Promise<GeneratedLine | undefined> => runLine(turns, plan);
+  ): Promise<GeneratedLine | undefined> => runLine(nextJob(turns, plan));
+
+  const easierLine = async (turns: readonly Turn[]): Promise<GeneratedLine | undefined> =>
+    runLine(easierJob(turns));
 
   const retry = async (): Promise<GeneratedLine | undefined> => {
-    const context = pendingContextRef.current;
-    if (context !== undefined) return runLine(context.turns, context.plan);
+    const job = pendingJobRef.current;
+    if (job !== undefined) return runLine(job);
     if (failureRef.current?.phase === 'load') {
       await ensureLoaded();
       return undefined;
@@ -308,6 +301,7 @@ export const useConversation = (): ConversationModel => {
     failure,
     start,
     nextLine,
+    easierLine,
     retry,
   };
 };

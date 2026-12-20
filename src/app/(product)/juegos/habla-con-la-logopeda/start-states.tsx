@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { DownloadIcon, PlayIcon, RefreshIcon } from '@/components/icons';
 import type { ConversationModel } from '@/components/sentence-model/conversation';
 import { WarmUp } from './warm-up';
 
@@ -6,7 +7,7 @@ const CARD =
   'mx-auto flex w-full max-w-xl flex-col items-center gap-4 rounded-4xl bg-surface px-6 py-10 text-center text-ink shadow-md ring-1 ring-edge';
 
 const PRIMARY =
-  'inline-flex min-h-12 cursor-pointer items-center justify-center rounded-full bg-ink px-8 py-3 text-lg font-bold text-surface shadow-md hover:opacity-90 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-surface';
+  'inline-flex gap-2 min-h-12 cursor-pointer items-center justify-center rounded-full bg-ink px-8 py-3 text-lg font-bold text-surface shadow-md hover:opacity-90 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-surface';
 
 export const CheckingState = () => (
   <div className="flex flex-1 items-center justify-center py-16">
@@ -33,7 +34,7 @@ export const IncompatibleState = () => (
 const STEPS = [
   'Mira sus labios: te habla sin voz.',
   'Contéstale por escrito.',
-  '¿No la entiendes? Repite o pide una pista.',
+  '¿No la entiendes? Pídele que lo diga más fácil.',
 ];
 
 const LoadingBar = ({ progress }: { readonly progress: number }) => (
@@ -71,6 +72,7 @@ const StartAction = ({
   if (conversation.ready) {
     return (
       <button type="button" onClick={onStart} className={PRIMARY}>
+        <PlayIcon className="h-[1.2em] w-[1.2em] shrink-0" />
         Empezar
       </button>
     );
@@ -82,6 +84,7 @@ const StartAction = ({
           No se ha podido preparar a la logopeda.
         </p>
         <button type="button" onClick={() => void conversation.retry()} className={PRIMARY}>
+          <RefreshIcon className="h-[1.2em] w-[1.2em] shrink-0" />
           Reintentar
         </button>
       </>
@@ -93,6 +96,7 @@ const StartAction = ({
   return (
     <>
       <button type="button" onClick={() => void conversation.start()} className={PRIMARY}>
+        <DownloadIcon className="h-[1.2em] w-[1.2em] shrink-0" />
         Descargar
       </button>
       <p className="text-sm text-ink-soft">

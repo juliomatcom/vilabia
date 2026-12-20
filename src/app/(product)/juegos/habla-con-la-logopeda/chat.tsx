@@ -2,8 +2,15 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useArticulation } from '@/components/articulation';
+import { ChatIcon, RefreshIcon, SendIcon } from '@/components/icons';
 import { useMuted } from '@/components/voice';
-import { MAX_ANSWER, planKinds, understood, type Kind } from '@/lib/application/games/conversacion';
+import {
+  EASY_OPENING,
+  MAX_ANSWER,
+  planKinds,
+  understood,
+  type Kind,
+} from '@/lib/application/games/conversacion';
 import {
   DEFAULT_TEXT_SIZE,
   TEXT_SIZES,
@@ -14,6 +21,7 @@ import {
   isFinished,
   largerTextSize,
   parseTextSize,
+  simplifyLatest,
   smallerTextSize,
 } from '@/lib/application/games/conversacion/session';
 import { SMILE_SHAPE } from '@/lib/domain/mouth';
@@ -66,7 +74,7 @@ export const Chat = ({ conversation }: { readonly conversation: ConversationMode
   }
 
   const latest = turns.at(-1);
-  const lineId = `${chatId}:${turns.length - 1}`;
+  const lineId = `${chatId}:${turns.length - 1}:${latest?.line}`;
   const finished = isFinished(turns);
   const failure = conversation.failure;
   const thinking = conversation.generating;
@@ -116,7 +124,10 @@ export const Chat = ({ conversation }: { readonly conversation: ConversationMode
 
   const handleGenerated = (generated: GeneratedLine | undefined) => {
     if (!aliveRef.current || generated === undefined) return;
-    setTurns((current) => appendLine(current, generated));
+    const { purpose, line, reserve } = generated;
+    if (purpose === 'next') setTurns((current) => appendLine(current, generated));
+    else if (!reserve) setTurns((current) => simplifyLatest(current, line));
+    else articulation.reset();
     setPlayKey((key) => key + 1);
   };
 
@@ -138,6 +149,23 @@ export const Chat = ({ conversation }: { readonly conversation: ConversationMode
     if (isFinished(nextTurns)) return;
     void conversation.nextLine(nextTurns, plan).then(handleGenerated);
   };
+
+  const askEasier = () => {
+    if (thinking || failure !== undefined || latest === undefined || latest.answer !== undefined) {
+      return;
+    }
+    if (opening) {
+      setTurns(simplifyLatest(turns, EASY_OPENING));
+      setPlayKey((key) => key + 1);
+      return;
+    }
+    void conversation.easierLine(turns).then(handleGenerated);
+  };
+
+  const canAskEasier = (index: number): boolean =>
+    index === turns.length - 1 &&
+    turns[index]?.answer === undefined &&
+    !(index === 0 && turns[index]?.earlier !== undefined);
 
   const reveal = (index: number) => {
     if (finished) return;
@@ -222,7 +250,8 @@ export const Chat = ({ conversation }: { readonly conversation: ConversationMode
                   visible={finished || revealed.includes(index) || turn.hinted}
                   fontSize={fontSize}
                   onHint={() => reveal(index)}
-                  hintDisabled={finished}
+                  onEasier={canAskEasier(index) ? askEasier : undefined}
+                  disabled={finished || thinking}
                 />
                 {turn.answer !== undefined && (
                   <LearnerBubble text={turn.answer} fontSize={fontSize} />
@@ -248,8 +277,9 @@ export const Chat = ({ conversation }: { readonly conversation: ConversationMode
             <button
               type="button"
               onClick={newChat}
-              className="min-h-11 cursor-pointer rounded-full bg-brand px-6 py-2.5 font-bold text-white shadow-md hover:bg-brand-deep focus-visible:ring-2 focus-visible:ring-brand"
+              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-brand px-6 py-2.5 font-bold text-white shadow-md hover:bg-brand-deep focus-visible:ring-2 focus-visible:ring-brand"
             >
+              <ChatIcon className="h-[1.2em] w-[1.2em] shrink-0" />
               Hablar de otra cosa
             </button>
           </div>
@@ -265,8 +295,9 @@ export const Chat = ({ conversation }: { readonly conversation: ConversationMode
                   type="button"
                   onClick={retry}
                   disabled={thinking}
-                  className="min-h-11 cursor-pointer rounded-full bg-brand px-5 py-2 font-bold text-white shadow-sm hover:bg-brand-deep disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-brand px-5 py-2 font-bold text-white shadow-sm hover:bg-brand-deep disabled:cursor-not-allowed disabled:opacity-50"
                 >
+                  <RefreshIcon className="h-[1.2em] w-[1.2em] shrink-0" />
                   Reintentar
                 </button>
               </div>
@@ -295,8 +326,9 @@ export const Chat = ({ conversation }: { readonly conversation: ConversationMode
                 type="submit"
                 disabled={thinking || failure !== undefined || draft.trim().length === 0}
                 style={{ fontSize }}
-                className="min-h-11 cursor-pointer rounded-full bg-ink px-6 py-3 font-semibold text-surface shadow-md hover:opacity-90 focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-ink px-6 py-3 font-semibold text-surface shadow-md hover:opacity-90 focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-50"
               >
+                <SendIcon className="h-[1.2em] w-[1.2em] shrink-0" />
                 Enviar
               </button>
             </form>

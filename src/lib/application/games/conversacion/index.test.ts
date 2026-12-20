@@ -8,7 +8,9 @@ import {
   kindFor,
   maxWordsFor,
   messagesFor,
+  easierJob,
   isQuestion,
+  nextJob,
   notUnderstood,
   planKinds,
   safeLine,
@@ -233,6 +235,32 @@ describe('replies to the learner', () => {
     expect(acceptLine('¿Y a ti cuál te gusta?', options)).toBeUndefined();
     expect(safeLine([REFUSAL], 'reply')).toBe(REFUSAL);
     expect(acceptLine(REFUSAL, { ...options, previous: [REFUSAL], maxWords: 5 })).toBe(REFUSAL);
+  });
+});
+
+describe('easierJob', () => {
+  const turns = [opening('Cine'), ai('¿Cuál es tu película favorita de siempre?')];
+
+  it('asks for the same line in fewer words, keeping its kind', () => {
+    const job = easierJob(turns);
+    expect(job.purpose).toBe('easier');
+    expect(job.fallback).toBe('¿Cuál es tu película favorita de siempre?');
+    expect(job.messages[0]?.content).toContain('Tiene que ser una pregunta.');
+    expect(job.messages.slice(1).map(({ role }) => role)).toEqual(['user', 'assistant', 'user']);
+    expect(acceptLine('¿Qué película te gusta?', job.accept)).toBe('¿Qué película te gusta?');
+    expect(acceptLine('¿Vas mucho?', job.accept)).toBe('¿Vas mucho?');
+    expect(acceptLine('Me gusta el cine.', job.accept)).toBeUndefined();
+  });
+
+  it('never repeats a harder version and keeps the next line short', () => {
+    const simplified: readonly Turn[] = [
+      opening('Cine'),
+      { ...ai('¿Qué película te gusta?', 'Titanic'), earlier: ['¿Cuál es tu favorita?'] },
+    ];
+    const job = nextJob(simplified, ['question', 'question']);
+    expect(job.accept.previous).toContain('¿Cuál es tu favorita?');
+    expect(job.accept.maxWords).toBe(5);
+    expect(understood(simplified)).toBe(1);
   });
 });
 

@@ -213,6 +213,7 @@ Supersede 2.1, 2.5 and 2.6 where they differ. Current behaviour: `wiki-llm/games
 - The learner's question is always answered first, in place of the planned line.
 - Replay is a corner icon on the avatar, not a button below it.
 - Thinking shows as an animated bubble and in the avatar corner.
+- The start screen shows the therapist and three steps; a cached model loads on entry, before any click.
 - The chat is one card aligned with the top of the avatar; topics sit inside it.
 
 ## Out of scope

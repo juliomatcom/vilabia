@@ -82,11 +82,13 @@ const renderScreen = async ({
   return { ...rendered, worker };
 };
 
-const openChat = async (worker: FakeWorker, label = 'Descargar y empezar') => {
-  fireEvent.click(screen.getByRole('button', { name: label }));
+const openChat = async (worker: FakeWorker, { cached = false } = {}) => {
+  if (!cached) fireEvent.click(screen.getByRole('button', { name: 'Descargar' }));
   await settle();
   expect(worker.posted[0]).toEqual({ type: 'load' });
   worker.emit({ type: 'loaded', seconds: 1 });
+  await settle();
+  fireEvent.click(screen.getByRole('button', { name: 'Empezar' }));
   await settle();
 };
 
@@ -176,17 +178,15 @@ describe('Habla con la logopeda screen', () => {
   it('shows the start screen and downloads nothing before the click', async () => {
     const { worker } = await renderScreen();
 
-    expect(
-      screen.getByText('Lee los labios de la logopeda y contéstale por escrito.'),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Descargar y empezar' })).toBeInTheDocument();
+    expect(screen.getByText('Contéstale por escrito.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Descargar' })).toBeInTheDocument();
     expect(
       screen.getByText('La primera vez se descargan 2,3 GB. Después ya no hace falta.'),
     ).toBeInTheDocument();
     expect(createWorker).not.toHaveBeenCalled();
     expect(worker.posted).toHaveLength(0);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Descargar y empezar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Descargar' }));
     await settle();
     expect(worker.posted).toEqual([{ type: 'load' }]);
     expect(screen.getByRole('status')).toHaveTextContent('Preparando a la logopeda: 0 %');
@@ -199,14 +199,25 @@ describe('Habla con la logopeda screen', () => {
 
     worker.emit({ type: 'loaded', seconds: 1 });
     await settle();
+    expect(screen.queryByRole('log')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Empezar' }));
+    await settle();
     expect(screen.getByRole('log', { name: 'Conversación' })).toBeInTheDocument();
     expect(screen.getByText('Lee mis labios')).toBeInTheDocument();
     expect(screen.queryByText('Hola, ¿de qué quieres hablar?')).not.toBeInTheDocument();
   });
 
-  it('starts with Empezar when cached and keeps the model out of the download message', async () => {
-    await renderScreen({ facts: { ...SUPPORTED, modelCached: true } });
+  it('loads by itself on entry when cached and offers Empezar once ready', async () => {
+    const { worker } = await renderScreen({ facts: { ...SUPPORTED, modelCached: true } });
+    expect(worker.posted).toEqual([{ type: 'load' }]);
+    expect(screen.getByRole('progressbar')).toBeInTheDocument();
+    expect(screen.getByText('Hola')).toBeInTheDocument();
+    act(() => jest.advanceTimersByTime(2800));
+    expect(screen.getByText('Mamá')).toBeInTheDocument();
+    worker.emit({ type: 'loaded', seconds: 1 });
+    await settle();
     expect(screen.getByRole('button', { name: 'Empezar' })).toBeInTheDocument();
+    expect(screen.queryByText('Estoy diciendo')).not.toBeInTheDocument();
     expect(screen.queryByText(/2,3 GB/)).not.toBeInTheDocument();
   });
 
@@ -220,7 +231,7 @@ describe('Habla con la logopeda screen', () => {
     render(<HablaConLaLogopedaScreen />);
     await settle();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Descargar y empezar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Descargar' }));
     await settle();
     expect(first.posted).toEqual([{ type: 'load' }]);
 
@@ -236,13 +247,14 @@ describe('Habla con la logopeda screen', () => {
 
     second.emit({ type: 'loaded', seconds: 1 });
     await settle();
+    fireEvent.click(screen.getByRole('button', { name: 'Empezar' }));
     expect(screen.getByRole('log', { name: 'Conversación' })).toBeInTheDocument();
   });
 
   it('turns sound off on entry, shows topics and hints, and lowers the next word limit', async () => {
     setMuted(false);
     const { worker } = await renderScreen({ facts: { ...SUPPORTED, modelCached: true } });
-    await openChat(worker, 'Empezar');
+    await openChat(worker, { cached: true });
 
     expect(screen.getByRole('button', { name: 'Activar sonido' })).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Es una pregunta' })).toBeInTheDocument();

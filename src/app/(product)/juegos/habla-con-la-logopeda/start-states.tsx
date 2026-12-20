@@ -1,10 +1,12 @@
 import Link from 'next/link';
+import type { ConversationModel } from '@/components/sentence-model/conversation';
+import { WarmUp } from './warm-up';
 
 const CARD =
   'mx-auto flex w-full max-w-xl flex-col items-center gap-4 rounded-4xl bg-surface px-6 py-10 text-center text-ink shadow-md ring-1 ring-edge';
 
 const PRIMARY =
-  'inline-flex min-h-12 cursor-pointer items-center justify-center rounded-full bg-brand px-6 py-3 text-base font-bold text-white shadow-md hover:bg-brand-deep focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-surface';
+  'inline-flex min-h-12 cursor-pointer items-center justify-center rounded-full bg-ink px-8 py-3 text-lg font-bold text-surface shadow-md hover:opacity-90 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-surface';
 
 export const CheckingState = () => (
   <div className="flex flex-1 items-center justify-center py-16">
@@ -28,30 +30,14 @@ export const IncompatibleState = () => (
   </section>
 );
 
-export const StartState = ({
-  cached,
-  onStart,
-}: {
-  readonly cached: boolean;
-  readonly onStart: () => void;
-}) => (
-  <section className={CARD}>
-    <p className="text-base text-ink-soft">
-      Lee los labios de la logopeda y contéstale por escrito.
-    </p>
-    <button type="button" onClick={onStart} className={PRIMARY}>
-      {cached ? 'Empezar' : 'Descargar y empezar'}
-    </button>
-    {!cached && (
-      <p className="text-sm text-ink-soft">
-        La primera vez se descargan 2,3 GB. Después ya no hace falta.
-      </p>
-    )}
-  </section>
-);
+const STEPS = [
+  'Mira sus labios: te habla sin voz.',
+  'Contéstale por escrito.',
+  '¿No la entiendes? Repite o pide una pista.',
+];
 
-export const LoadingState = ({ progress }: { readonly progress: number }) => (
-  <section className={CARD}>
+const LoadingBar = ({ progress }: { readonly progress: number }) => (
+  <div className="flex w-full flex-col gap-2">
     <p role="status" className="text-base font-semibold text-ink">
       Preparando a la logopeda: {progress} %
     </p>
@@ -69,16 +55,80 @@ export const LoadingState = ({ progress }: { readonly progress: number }) => (
         style={{ width: `${progress}%` }}
       />
     </div>
-  </section>
+  </div>
 );
 
-export const LoadFailureState = ({ onRetry }: { readonly onRetry: () => void }) => (
-  <section className={CARD}>
-    <p role="alert" className="text-base font-semibold text-ink">
-      No se ha podido preparar a la logopeda.
-    </p>
-    <button type="button" onClick={onRetry} className={PRIMARY}>
-      Reintentar
-    </button>
+const isLoading = ({ ready, failure, loading, cached }: ConversationModel): boolean =>
+  !ready && failure === undefined && (loading || cached);
+
+const StartAction = ({
+  conversation,
+  onStart,
+}: {
+  readonly conversation: ConversationModel;
+  readonly onStart: () => void;
+}) => {
+  if (conversation.ready) {
+    return (
+      <button type="button" onClick={onStart} className={PRIMARY}>
+        Empezar
+      </button>
+    );
+  }
+  if (conversation.failure?.phase === 'load') {
+    return (
+      <>
+        <p role="alert" className="text-base font-semibold text-ink">
+          No se ha podido preparar a la logopeda.
+        </p>
+        <button type="button" onClick={() => void conversation.retry()} className={PRIMARY}>
+          Reintentar
+        </button>
+      </>
+    );
+  }
+  if (isLoading(conversation)) {
+    return <LoadingBar progress={conversation.progress} />;
+  }
+  return (
+    <>
+      <button type="button" onClick={() => void conversation.start()} className={PRIMARY}>
+        Descargar
+      </button>
+      <p className="text-sm text-ink-soft">
+        La primera vez se descargan 2,3 GB. Después ya no hace falta.
+      </p>
+    </>
+  );
+};
+
+export const StartState = ({
+  conversation,
+  onStart,
+}: {
+  readonly conversation: ConversationModel;
+  readonly onStart: () => void;
+}) => (
+  <section className="mx-auto grid w-full max-w-4xl overflow-hidden rounded-4xl bg-surface text-ink shadow-lg ring-1 ring-edge md:grid-cols-2">
+    <WarmUp active={isLoading(conversation)} />
+    <div className="flex flex-col justify-center gap-6 p-6 md:p-8">
+      <h2 className="text-2xl leading-tight font-black">¿Charlamos un rato?</h2>
+      <ol className="flex flex-col gap-4">
+        {STEPS.map((step, index) => (
+          <li key={step} className="flex items-center gap-4 text-lg leading-snug font-medium">
+            <span
+              aria-hidden="true"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-tile font-black"
+            >
+              {index + 1}
+            </span>
+            {step}
+          </li>
+        ))}
+      </ol>
+      <div className="flex min-h-24 flex-col items-start justify-center gap-3">
+        <StartAction conversation={conversation} onStart={onStart} />
+      </div>
+    </div>
   </section>
 );

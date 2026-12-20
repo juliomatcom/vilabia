@@ -1,35 +1,36 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { releaseSentenceModel } from '@/components/sentence-model/store';
 import { useConversation } from '@/components/sentence-model/conversation';
 import { setMuted } from '@/components/voice';
 import { GameHeading } from '../shared/game-heading';
 import { Chat } from './chat';
-import {
-  CheckingState,
-  IncompatibleState,
-  LoadFailureState,
-  LoadingState,
-  StartState,
-} from './start-states';
+import { CheckingState, IncompatibleState, StartState } from './start-states';
 
 export const HablaConLaLogopedaScreen = () => {
   const conversation = useConversation();
+  const [started, setStarted] = useState(false);
+  const { availability, cached } = conversation;
 
   useEffect(() => {
     setMuted(true);
     releaseSentenceModel();
   }, []);
 
+  const startRef = useRef(conversation.start);
+  useEffect(() => {
+    startRef.current = conversation.start;
+  });
+  useEffect(() => {
+    if (availability === 'supported' && cached) void startRef.current();
+  }, [availability, cached]);
+
   const state = (() => {
-    if (conversation.availability === 'checking') return <CheckingState />;
-    if (conversation.availability === 'unsupported') return <IncompatibleState />;
-    if (conversation.ready) return <Chat conversation={conversation} />;
-    if (conversation.failure?.phase === 'load')
-      return <LoadFailureState onRetry={() => void conversation.retry()} />;
-    if (conversation.loading) return <LoadingState progress={conversation.progress} />;
-    return <StartState cached={conversation.cached} onStart={() => void conversation.start()} />;
+    if (availability === 'checking') return <CheckingState />;
+    if (availability === 'unsupported') return <IncompatibleState />;
+    if (started) return <Chat conversation={conversation} />;
+    return <StartState conversation={conversation} onStart={() => setStarted(true)} />;
   })();
 
   return (

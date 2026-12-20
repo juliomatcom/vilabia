@@ -1,6 +1,8 @@
 import type { QualifyFacts } from '@/lib/application/games/frases/qualify';
 
 const MODEL_ID = 'tiny-aya-water-ONNX';
+// Largest file: small ones may be cached after an abandoned download.
+const WEIGHTS_FILE = 'model_q4f16.onnx_data';
 const MODEL_CACHE = 'transformers-cache';
 
 type Adapter = {
@@ -43,7 +45,7 @@ const modelCached = async (): Promise<boolean> => {
     // Transformers.js caches model files under env.cacheKey, default "transformers-cache".
     const cache = await caches.open(MODEL_CACHE);
     const keys = await cache.keys();
-    return keys.some((request) => request.url.includes(MODEL_ID));
+    return keys.some(({ url }) => url.includes(MODEL_ID) && url.endsWith(WEIGHTS_FILE));
   } catch {
     return false;
   }

@@ -9,6 +9,21 @@ export const TOPICS: readonly string[] = [
   'Películas',
 ];
 
+export const WARM_UP_WORDS: readonly string[] = [
+  'Hola',
+  'Mamá',
+  'Café',
+  'Luna',
+  'Familia',
+  'Pelota',
+  'Foto',
+  'Playa',
+  'Amigo',
+  'Uva',
+  'Paloma',
+  'Chocolate',
+];
+
 export const TEXT_SIZES: readonly number[] = [18, 20, 24, 28, 34];
 export const DEFAULT_TEXT_SIZE = 20;
 

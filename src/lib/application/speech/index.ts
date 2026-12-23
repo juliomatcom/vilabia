@@ -173,9 +173,14 @@ const RECORDED_PACES: Readonly<Record<string, Pace>> = {
 
 export const recordedPace = (name: string): Pace | undefined => RECORDED_PACES[name];
 
-// Above the two points a regional match adds: the avatar is a woman, so a woman's voice from
-// another country beats a man's from Spain.
-const GENDER_WEIGHT = 3.5;
+// The system voices sound robotic next to these: Chrome's own, Edge's neural ones and the
+// downloaded Apple ones.
+const NATURAL_VOICE = /^google |natural|neural|premium|enhanced|mejorada/iu;
+
+// Each weight outranks everything below it: the avatar is a woman, then a human-sounding voice,
+// then the region.
+const GENDER_WEIGHT = 16;
+const NATURAL_WEIGHT = 8;
 
 const clamp = (value: number, low: number, high: number): number =>
   Math.min(high, Math.max(low, value));
@@ -209,6 +214,7 @@ export const spanishVoices = (voices: readonly VoiceInfo[]): readonly VoiceInfo[
 const score = (voice: VoiceInfo, { lang, gender }: VoiceQuery): number =>
   (normalize(voice.lang) === normalize(lang) ? 4 : base(voice.lang) === base(lang) ? 2 : 0) +
   (gender !== undefined && genderOf(voice) === gender ? GENDER_WEIGHT : 0) +
+  (NATURAL_VOICE.test(voice.name) ? NATURAL_WEIGHT : 0) +
   (voice.localService ? 1 : 0);
 
 export const pickVoice = (voices: readonly VoiceInfo[], query: VoiceQuery): VoiceInfo | undefined =>

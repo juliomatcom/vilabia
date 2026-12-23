@@ -19,7 +19,8 @@ const EYE_Y = 223;
 const VIEW_W = 400;
 const VIEW_H = 440;
 
-export const CLOSE_UP = { x: 60, y: 108, size: 280 };
+/** Whole head, bun to collar, 4:5. */
+export const PORTRAIT = { x: 48, y: 8, width: 304, height: 380 };
 const GAZE_X = 6;
 const GAZE_Y = 3;
 const GAZE_REACH = 130;
@@ -171,7 +172,7 @@ export const Face = ({
   label?: string;
   className?: string;
   airOpacity?: number;
-  crop?: { x: number; y: number; size: number };
+  crop?: { x: number; y: number; width: number; height: number };
 }) => {
   const id = useId();
   const svgRef = useRef<SVGSVGElement>(null);
@@ -181,8 +182,8 @@ export const Face = ({
     idle,
     crop?.x ?? 0,
     crop?.y ?? 0,
-    crop?.size ?? VIEW_W,
-    crop?.size ?? VIEW_H,
+    crop?.width ?? VIEW_W,
+    crop?.height ?? VIEW_H,
   );
   const gaze = idle ? pointer : undefined;
   const skinId = `${id}-skin`;
@@ -198,7 +199,7 @@ export const Face = ({
       viewBox={
         crop === undefined
           ? `0 0 ${VIEW_W} ${VIEW_H}`
-          : `${crop.x} ${crop.y} ${crop.size} ${crop.size}`
+          : `${crop.x} ${crop.y} ${crop.width} ${crop.height}`
       }
       className={className ?? 'h-full w-full'}
       {...(label === undefined ? { 'aria-hidden': true } : { role: 'img', 'aria-label': label })}

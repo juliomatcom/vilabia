@@ -6,6 +6,7 @@ import {
 } from '@/lib/application/games/adivina/level';
 import { LARGAS_THEME, ROUNDS_PER_SESSION } from '@/lib/application/games/frases/shared';
 import { SYLLABLE_GROUPS, THEMES, type SyllableGroup } from '@/lib/domain/phrases';
+import { TOPICS } from '@/lib/domain/words/topics';
 
 export const PROGRESS_VERSION = 1 as const;
 
@@ -21,6 +22,7 @@ export const DIFFICULTY_VALUES: readonly number[] = [
 
 export const PROGRESS_GAMES = [
   'adivina-la-palabra',
+  'letra-a-letra',
   'frases-por-silaba',
   'que-frase-dijo',
   'ordena-la-frase',
@@ -55,6 +57,11 @@ export type TematicProgress = Readonly<
   Record<TematicSlug, Readonly<Record<string, ThemeProgress>>>
 >;
 
+export type PalabrasProgress = {
+  readonly temas: Readonly<Record<string, ThemeProgress>>;
+  readonly ultimo: string | null;
+};
+
 export type GameSettings = {
   readonly velocidad: number;
   readonly dificultad: number;
@@ -66,6 +73,7 @@ export type FreePlaySettings = {
 
 export type ProgressSettings = {
   readonly 'adivina-la-palabra': GameSettings;
+  readonly 'letra-a-letra': GameSettings;
   readonly 'frases-por-silaba': GameSettings;
   readonly 'que-frase-dijo': GameSettings;
   readonly 'ordena-la-frase': GameSettings;
@@ -79,6 +87,7 @@ export type ProgressData = {
   readonly version: typeof PROGRESS_VERSION;
   readonly adivina: AdivinaProgress;
   readonly silabas: SilabaProgress;
+  readonly palabras: PalabrasProgress;
   readonly temas: TematicProgress;
   readonly ultimoTema: UltimoTema;
   readonly ajustes: ProgressSettings;
@@ -94,6 +103,11 @@ export const THEMED_LEVEL_TOTAL = TEMATIC_THEMES.length * ROUNDS_PER_SESSION;
 
 const EMPTY_THEME: ThemeProgress = { level: 1, completed: false };
 
+const emptyPalabras = (): PalabrasProgress => ({
+  temas: Object.fromEntries(TOPICS.map((topic) => [topic.id, EMPTY_THEME])),
+  ultimo: null,
+});
+
 const isPlayGame = (game: ProgressGameSlug): game is PlayGameSlug => game !== 'juego-libre';
 
 const defaultGameSettings = (): GameSettings => ({
@@ -103,6 +117,7 @@ const defaultGameSettings = (): GameSettings => ({
 
 export const emptySettings = (): ProgressSettings => ({
   'adivina-la-palabra': defaultGameSettings(),
+  'letra-a-letra': defaultGameSettings(),
   'frases-por-silaba': defaultGameSettings(),
   'que-frase-dijo': defaultGameSettings(),
   'ordena-la-frase': defaultGameSettings(),
@@ -132,6 +147,7 @@ export const emptyProgress = (): ProgressData => ({
   version: PROGRESS_VERSION,
   adivina: { level: MIN_LEVEL, completed: false },
   silabas: { completed: [], current: null },
+  palabras: emptyPalabras(),
   temas: emptyTemas(),
   ultimoTema: emptyUltimoTema(),
   ajustes: emptySettings(),
@@ -167,6 +183,28 @@ const gameSettingsFrom = (raw: unknown): GameSettings => {
   return {
     velocidad: parseSpeed(entry?.velocidad),
     dificultad: parseDifficulty(entry?.dificultad),
+  };
+};
+
+const palabrasFrom = (raw: unknown): PalabrasProgress => {
+  const entry = isRecord(raw) ? raw : {};
+  const temas = isRecord(entry.temas) ? entry.temas : {};
+  const ultimo = entry.ultimo;
+  return {
+    temas: Object.fromEntries(
+      TOPICS.map(({ id, size }) => {
+        const saved = temas[id];
+        const theme = isRecord(saved) ? saved : undefined;
+        return [
+          id,
+          {
+            level: intInRange(theme?.level, 1, size) ?? EMPTY_THEME.level,
+            completed: theme?.completed === true,
+          },
+        ];
+      }),
+    ),
+    ultimo: TOPICS.some((topic) => topic.id === ultimo) ? (ultimo as string) : null,
   };
 };
 
@@ -212,6 +250,7 @@ export const parseProgress = (raw: unknown): ProgressData => {
   const ajustesRaw = isRecord(raw.ajustes) ? raw.ajustes : {};
   const ajustes = {
     'adivina-la-palabra': gameSettingsFrom(ajustesRaw['adivina-la-palabra']),
+    'letra-a-letra': gameSettingsFrom(ajustesRaw['letra-a-letra']),
     'frases-por-silaba': gameSettingsFrom(ajustesRaw['frases-por-silaba']),
     'que-frase-dijo': gameSettingsFrom(ajustesRaw['que-frase-dijo']),
     'ordena-la-frase': gameSettingsFrom(ajustesRaw['ordena-la-frase']),
@@ -227,6 +266,7 @@ export const parseProgress = (raw: unknown): ProgressData => {
     version: PROGRESS_VERSION,
     adivina: { level: adivinaLevel, completed: adivinaCompleted },
     silabas: { completed: silabasCompleted, current: silabasCurrent },
+    palabras: palabrasFrom(raw.palabras),
     temas,
     ultimoTema,
     ajustes,
@@ -345,6 +385,35 @@ export const advanceTema = (
   };
 };
 
+export const getPalabraProgress = (data: ProgressData, topic: string): ThemeProgress =>
+  data.palabras.temas[topic] ?? EMPTY_THEME;
+
+export const palabrasPassed = (data: ProgressData): number =>
+  TOPICS.reduce((total, { id, size }) => {
+    const { level, completed } = getPalabraProgress(data, id);
+    return total + (completed ? size : level - 1);
+  }, 0);
+
+export const PALABRAS_TOTAL = TOPICS.reduce((total, topic) => total + topic.size, 0);
+
+export const advancePalabra = (
+  data: ProgressData,
+  topic: string,
+  answeredLevel: number,
+): ProgressData => {
+  const size = TOPICS.find((candidate) => candidate.id === topic)?.size;
+  if (size === undefined || intInRange(answeredLevel, 1, size) === undefined) return data;
+  const previous = getPalabraProgress(data, topic);
+  const next: ThemeProgress =
+    answeredLevel >= size
+      ? { level: 1, completed: true }
+      : { ...previous, level: Math.max(previous.level, answeredLevel + 1) };
+  return {
+    ...data,
+    palabras: { temas: { ...data.palabras.temas, [topic]: next }, ultimo: topic },
+  };
+};
+
 export const setVelocidad = (
   data: ProgressData,
   game: ProgressGameSlug,
@@ -383,6 +452,7 @@ export const setDificultad = (
 export const hasProgress = (data: ProgressData): boolean => {
   if (data.adivina.level > MIN_LEVEL || data.adivina.completed) return true;
   if (data.silabas.completed.length > 0 || data.silabas.current !== null) return true;
+  if (data.palabras.ultimo !== null) return true;
   if (
     TEMATIC_GAMES.some((game) =>
       TEMATIC_THEMES.some((theme) => isThemeStarted(getThemeProgress(data, game, theme))),

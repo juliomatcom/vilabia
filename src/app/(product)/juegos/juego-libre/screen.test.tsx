@@ -93,6 +93,17 @@ describe('Juego libre screen', () => {
     expect(speak).toHaveBeenCalled();
   });
 
+  it('empties the field once the text is sent', () => {
+    render(<JuegoLibreScreen />);
+    const input = screen.getByRole('textbox', { name: 'Escribe una palabra o una frase' });
+    fireEvent.change(input, { target: { value: 'hola' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Decir' }));
+    act(() => jest.advanceTimersByTime(500));
+
+    expect(input).toHaveValue('');
+    expect(speak).toHaveBeenCalled();
+  });
+
   it('focuses the text field when play is pressed with no text yet', () => {
     render(<JuegoLibreScreen />);
     const input = screen.getByRole('textbox', { name: 'Escribe una palabra o una frase' });

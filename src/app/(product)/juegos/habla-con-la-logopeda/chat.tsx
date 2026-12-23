@@ -199,7 +199,7 @@ export const Chat = ({ conversation }: { readonly conversation: ConversationMode
   const largeDisabled = fontSize === TEXT_SIZES[TEXT_SIZES.length - 1];
 
   return (
-    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start">
+    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] lg:items-start">
       <AvatarPanel
         articulation={articulation}
         latestKind={latest?.kind}
@@ -211,7 +211,7 @@ export const Chat = ({ conversation }: { readonly conversation: ConversationMode
         onMutedChange={setMuted}
       />
 
-      <section className="flex h-[36rem] min-w-0 flex-col overflow-hidden rounded-4xl border-2 border-brand bg-panel shadow-xl">
+      <section className="flex h-[max(36rem,72vh)] min-w-0 flex-col overflow-hidden rounded-4xl border-2 border-brand bg-panel shadow-xl">
         <div className="flex items-center justify-end gap-2 border-b border-edge bg-brand/20 px-4 py-3">
           <button
             type="button"

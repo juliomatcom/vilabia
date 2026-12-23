@@ -20,6 +20,16 @@ export const GAMES: readonly GameMeta[] = [
     },
   },
   {
+    slug: 'letra-a-letra',
+    name: 'Letra a letra',
+    tagline: 'Lee una palabra en sus labios y escríbela entera. Cada pista descubre una letra.',
+    seo: {
+      title: 'Letra a letra — Lee los labios y escribe la palabra',
+      description:
+        'Ejercicio de lectura labial por temas: países, capitales, comida, animales, colores, familia, profesiones y más. Lee la palabra en los labios, escríbela y pide pistas letra a letra.',
+    },
+  },
+  {
     slug: 'frases-por-silaba',
     name: 'Frases por sílaba',
     tagline:

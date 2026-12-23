@@ -4,6 +4,7 @@ import { useSyncExternalStore } from 'react';
 import {
   EMPTY_PROGRESS,
   advanceAdivina,
+  advancePalabra,
   advanceTema,
   completeSilaba,
   openSilaba,
@@ -85,6 +86,10 @@ const update = (change: (current: ProgressData) => ProgressData): void => {
 
 export const recordAdivina = (level: number, correct: boolean): void => {
   update((current) => advanceAdivina(current, level, correct));
+};
+
+export const recordPalabra = (topic: string, level: number): void => {
+  update((current) => advancePalabra(current, topic, level));
 };
 
 export const recordSilabaOpened = (key: string): void => {

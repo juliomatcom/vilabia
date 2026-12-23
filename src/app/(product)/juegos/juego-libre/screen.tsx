@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useArticulation } from '@/components/articulation';
-import { CLOSE_UP, Face } from '@/components/face';
+import { AvatarStage, STAGE_WIDTH } from '@/components/avatar-stage';
 import { Player } from '@/components/player';
 import { recordVelocidad, useProgress } from '@/components/progress';
 import { useMuted } from '@/components/voice';
@@ -16,7 +16,6 @@ import { PictureBoard } from '../shared/picture-board';
 import { LINKED_WORDS } from '../shared/round-player';
 import { SettingsPanel } from '../shared/settings-panel';
 
-const GAME_AIR_OPACITY = 0.35;
 const EMPTY: Utterance = { kind: 'empty' };
 const TILES = ALPHABET.map(({ letter, sounds }) => ({
   id: letter,
@@ -73,6 +72,7 @@ export const JuegoLibreScreen = () => {
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     say(draft);
+    setDraft('');
   };
 
   const toggle = () => {
@@ -82,6 +82,7 @@ export const JuegoLibreScreen = () => {
         return;
       }
       say(draft);
+      setDraft('');
       return;
     }
     if (articulation.playing) {
@@ -92,7 +93,7 @@ export const JuegoLibreScreen = () => {
   };
 
   return (
-    <div className="flex flex-1 flex-col gap-8">
+    <div className="flex flex-1 flex-col gap-4">
       <GameHeading title="Juego libre" />
 
       <GameColumns
@@ -117,7 +118,7 @@ export const JuegoLibreScreen = () => {
         }
       >
         <div className="flex w-full flex-col items-center">
-          <div className="mx-auto w-full max-w-md">
+          <div className={STAGE_WIDTH}>
             <Player
               playing={articulation.playing}
               onToggle={toggle}
@@ -126,17 +127,11 @@ export const JuegoLibreScreen = () => {
               muted={muted}
               onMuteToggle={articulation.voice.supported ? () => setMuted(!muted) : undefined}
             >
-              <div className="aspect-square w-full overflow-hidden rounded-4xl border border-edge bg-[radial-gradient(125%_125%_at_50%_16%,var(--color-stage),var(--color-stage-edge))] shadow-md">
-                <Face
-                  shape={articulation.shape}
-                  airOpacity={GAME_AIR_OPACITY}
-                  alive
-                  speaking={articulation.playing}
-                  label={articulation.label}
-                  crop={CLOSE_UP}
-                  className="h-full w-full"
-                />
-              </div>
+              <AvatarStage
+                shape={articulation.shape}
+                speaking={articulation.playing}
+                label={articulation.label}
+              />
             </Player>
           </div>
 

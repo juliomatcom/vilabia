@@ -76,8 +76,8 @@ Anyone reviewing the numbers has to be told four things, or the corrections come
 ## The face
 
 - `src/components/face.tsx` — a vector face drawn in code, modelled on `assets/models/woman-animated.jpeg`. Head, hair with a wrapped bun, ears with gold studs, brows, eyes, nose, neck and shirt, with gradient shading and a dark outline.
-- `Face` takes optional `crop` (`{ x, y, size }`): renders `viewBox="${x} ${y} ${size} ${size}"`; absent keeps `0 0 400 440`. `CLOSE_UP = { x: 60, y: 108, size: 280 }` is exported from the same file and keeps the chin in frame with the mouth fully open.
-- Game stages render `Face` cropped to `CLOSE_UP`; `INICIO` and `/debug` keep the uncropped face.
+- `Face` takes optional `crop` (`{ x, y, width, height }`): renders that `viewBox`; absent keeps `0 0 400 440`. `PORTRAIT = { x: 48, y: 8, width: 304, height: 380 }` is exported from the same file: whole head, bun to collar, 4:5, chin in frame with the mouth fully open.
+- Game stages render `Face` cropped to `PORTRAIT` through `AvatarStage` (`src/components/avatar-stage.tsx`); `INICIO` and `/debug` keep the uncropped face.
 - Pointer-follow gaze maps the pointer into the active viewBox (origin + size), so it stays centred when cropped.
 - Symmetric parts (ears, brows, nostrils, hair strands, collar, cheek shading) are drawn once and mirrored by `BothSides`; edit the left side only.
 - The shadow under the chin is a gradient over the neck that fades downward. A solid band there read as a necklace.

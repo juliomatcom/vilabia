@@ -6,7 +6,7 @@ import { GameCard } from './game-card';
 export const metadata: Metadata = pageSeo({
   title: 'Juegos de lectura labial',
   description:
-    'Siete juegos gratis para practicar la lectura labial: palabras, sílabas, frases y conversaciones de cada día que articula un avatar animado, con dificultad progresiva y sin registro.',
+    'Ocho juegos gratis para practicar la lectura labial: palabras, sílabas, frases y conversaciones de cada día que articula un avatar animado, con dificultad progresiva y sin registro.',
   path: '/juegos',
 });
 

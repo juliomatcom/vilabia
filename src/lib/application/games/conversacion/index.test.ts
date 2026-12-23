@@ -5,6 +5,8 @@ import {
   SAFE_LINES,
   SAFE_COMMENT_LINES,
   acceptLine,
+  echoes,
+  SAFE_REPLY_LINES,
   kindFor,
   maxWordsFor,
   messagesFor,
@@ -18,7 +20,7 @@ import {
   type Kind,
   type Turn,
 } from './index';
-import { PERSONA, REFUSAL } from './persona';
+import { PERSONA } from './persona';
 
 const SYSTEM_HEAD = `Eres la logopeda de Vilabia. Hablas con una persona que está aprendiendo a leer los labios.
 
@@ -33,7 +35,9 @@ Cómo hablas:
 - Conversas con naturalidad: unas veces preguntas y otras comentas.
 - Usa palabras corrientes y fáciles de ver en los labios. Evita nombres propios raros, siglas, cifras y palabras extranjeras.
 - Usa español de España. Trata a la persona de tú, con cariño y sin infantilizarla.
-- Habla de lo que la persona acaba de decir. No repitas frases.
+- Habla de lo que la persona acaba de decir, y recuerda lo que te ha contado antes.
+- No repitas lo que dice la persona: di algo nuevo, tuyo.
+- No repitas frases.
 
 Cómo ayudas:
 - Si la persona te pregunta algo, contéstale antes que nada.
@@ -233,8 +237,32 @@ describe('replies to the learner', () => {
     expect(acceptLine('Me gusta Titanic. ¿Y a ti?', options)).toBe('Me gusta Titanic.');
     expect(acceptLine('Sí, mucho', options)).toBe('Sí, mucho.');
     expect(acceptLine('¿Y a ti cuál te gusta?', options)).toBeUndefined();
-    expect(safeLine([REFUSAL], 'reply')).toBe(REFUSAL);
-    expect(acceptLine(REFUSAL, { ...options, previous: [REFUSAL], maxWords: 5 })).toBe(REFUSAL);
+  });
+
+  it('never accepts a refusal and keeps varied reserve replies', () => {
+    const options = { previous: [], maxWords: 7, kind: 'reply' } as const;
+    expect(acceptLine('No puedo responderte a eso.', options)).toBeUndefined();
+    expect(safeLine([SAFE_REPLY_LINES[0]!], 'reply')).toBe(SAFE_REPLY_LINES[1]);
+    SAFE_REPLY_LINES.forEach((line) => expect(acceptLine(line, options)).toBe(line));
+  });
+});
+
+describe('a line that hands back what the learner wrote', () => {
+  it('is spotted whole, cut short or with words stuck on', () => {
+    expect(echoes('Me gusta la pizza.', 'me gusta la pizza')).toBe(true);
+    expect(echoes('La pizza.', 'me gusta la pizza')).toBe(true);
+    expect(echoes('¡A mí me gusta la pizza!', 'Me gusta la pizza')).toBe(true);
+    expect(echoes('¿Te gusta la pizza?', 'pizza')).toBe(false);
+    expect(echoes('A mí también me encanta.', 'me gusta la pizza')).toBe(false);
+  });
+
+  it('is rejected against any earlier answer', () => {
+    const job = nextJob(
+      [opening('Comida'), ai('¿Qué comes?', 'Me gusta mucho la pizza'), ai('¡Qué rica!', 'sí')],
+      ['question', 'comment', 'comment'],
+    );
+    expect(acceptLine('Me gusta mucho la pizza.', job.accept)).toBeUndefined();
+    expect(acceptLine('Yo prefiero la fabada.', job.accept)).toBe('Yo prefiero la fabada.');
   });
 });
 
@@ -337,7 +365,7 @@ describe('messagesFor', () => {
     ]);
   });
 
-  it('keeps only the last three answered turns', () => {
+  it('sends the whole chat, so the model remembers what it was told', () => {
     const turns = [
       opening('Música'),
       ai('¿Qué música te gusta?', 'El pop'),
@@ -345,28 +373,10 @@ describe('messagesFor', () => {
       ai('¿La pones muy alta?', 'A veces', false, 'comment'),
       ai('¿Con quién la escuchas?', 'Con mi hermana'),
     ];
-    const messages = messagesFor(turns, 'comment');
-    expect(messages.slice(1)).toEqual([
-      { role: 'user', content: 'Por la mañana' },
-      { role: 'assistant', content: '¿La pones muy alta?' },
-      { role: 'user', content: 'A veces' },
-      { role: 'assistant', content: '¿Con quién la escuchas?' },
-      { role: 'user', content: 'Con mi hermana' },
-    ]);
-  });
-
-  it('drops an assistant line when the window does not start on the topic', () => {
-    const turns = [
-      opening('Música'),
-      ai('¿Qué música te gusta?', 'El pop'),
-      ai('¿Cuándo la escuchas?', 'Por la mañana'),
-      ai('¿La pones muy alta?', 'A veces', false, 'comment'),
-      ai('¿Con quién la escuchas?', 'Con mi hermana'),
-    ];
-    const messages = messagesFor(turns, 'comment');
-    expect(messages[0]?.role).toBe('system');
-    expect(messages[1]?.role).toBe('user');
-    expect(messages.some((message) => message.content === '¿Cuándo la escuchas?')).toBe(false);
+    const messages = messagesFor(turns, 'comment').slice(1);
+    expect(messages).toHaveLength(9);
+    expect(messages[0]).toEqual({ role: 'user', content: 'Música' });
+    expect(messages[1]).toEqual({ role: 'assistant', content: '¿Qué música te gusta?' });
   });
 
   it('never starts the non-system messages on an assistant line', () => {
@@ -421,7 +431,7 @@ describe('acceptLine', () => {
 
   it('accepts a valid 3-word question and rejects lines that do not end in a question mark', () => {
     expect(acceptLine('¿Qué tal estás?', question)).toBe('¿Qué tal estás?');
-    expect(acceptLine('¿Qué tal estás? Gracias', question)).toBeUndefined();
+    expect(acceptLine('¿Qué tal estás? Gracias', question)).toBe('¿Qué tal estás?');
     expect(acceptLine('¿Qué tal estás!', question)).toBeUndefined();
   });
 
@@ -431,8 +441,8 @@ describe('acceptLine', () => {
     expect(acceptLine('😀', question)).toBeUndefined();
   });
 
-  it('rejects more than one opening question mark', () => {
-    expect(acceptLine('¿Qué tal estás? ¿Y tú?', question)).toBeUndefined();
+  it('keeps only the first of two questions', () => {
+    expect(acceptLine('¿Qué tal estás? ¿Y tú?', question)).toBe('¿Qué tal estás?');
     expect(acceptLine('¿Qué tal estás y qué haces?', question)).toBe('¿Qué tal estás y qué haces?');
   });
 
@@ -486,7 +496,7 @@ describe('acceptLine', () => {
   it('rejects questions and any question mark in a comment', () => {
     expect(acceptLine('¿Te gusta el cine?', comment)).toBeUndefined();
     expect(acceptLine('Te gusta el cine?', comment)).toBeUndefined();
-    expect(acceptLine('Me gusta el cine. ¿Y a ti?', comment)).toBeUndefined();
+    expect(acceptLine('Me gusta el cine. ¿Y a ti?', comment)).toBe('Me gusta el cine.');
     expect(acceptLine('Me gusta el cine,', comment)).toBeUndefined();
   });
 

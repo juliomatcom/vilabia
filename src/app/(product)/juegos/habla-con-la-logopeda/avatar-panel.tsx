@@ -1,11 +1,9 @@
 import type { Articulation } from '@/components/articulation';
-import { CLOSE_UP, Face } from '@/components/face';
+import { AvatarStage, STAGE_WIDTH } from '@/components/avatar-stage';
 import { RefreshIcon } from '@/components/icons';
 import { Player } from '@/components/player';
 import type { Kind } from '@/lib/application/games/conversacion';
 import { ThinkingDots } from './thinking';
-
-const GAME_AIR_OPACITY = 0.35;
 
 export const AvatarPanel = ({
   articulation,
@@ -32,7 +30,7 @@ export const AvatarPanel = ({
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col gap-4 lg:mx-0">
+    <div className={`${STAGE_WIDTH} flex flex-col gap-4`}>
       <div className="relative w-full">
         <Player
           playing={articulation.playing}
@@ -44,17 +42,11 @@ export const AvatarPanel = ({
           muted={muted}
           onMuteToggle={articulation.voice.supported ? () => onMutedChange(!muted) : undefined}
         >
-          <div className="aspect-square w-full overflow-hidden rounded-4xl border border-edge bg-[radial-gradient(125%_125%_at_50%_16%,var(--color-stage),var(--color-stage-edge))] shadow-md">
-            <Face
-              shape={articulation.shape}
-              airOpacity={GAME_AIR_OPACITY}
-              alive
-              speaking={articulation.playing}
-              label={articulation.label}
-              crop={CLOSE_UP}
-              className="h-full w-full"
-            />
-          </div>
+          <AvatarStage
+            shape={articulation.shape}
+            speaking={articulation.playing}
+            label={articulation.label}
+          />
         </Player>
         {thinking && (
           <span

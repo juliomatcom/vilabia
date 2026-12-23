@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
 import { SHAPES } from '@/lib/domain/mouth';
-import { CLOSE_UP, Face } from './face';
+import { PORTRAIT, Face } from './face';
 
 const svgOf = (container: HTMLElement): SVGSVGElement | null => container.querySelector('svg');
 
@@ -11,9 +11,9 @@ describe('Face', () => {
     expect(svgOf(container)).toHaveAttribute('viewBox', '0 0 400 440');
   });
 
-  it('crops to CLOSE_UP when given', () => {
-    const { container } = render(<Face shape={SHAPES.a} crop={CLOSE_UP} />);
+  it('crops to PORTRAIT when given', () => {
+    const { container } = render(<Face shape={SHAPES.a} crop={PORTRAIT} />);
 
-    expect(svgOf(container)).toHaveAttribute('viewBox', '60 108 280 280');
+    expect(svgOf(container)).toHaveAttribute('viewBox', '48 8 304 380');
   });
 });

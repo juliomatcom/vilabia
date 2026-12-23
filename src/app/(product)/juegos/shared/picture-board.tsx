@@ -11,15 +11,17 @@ export type PictureTile<Id extends string | number> = {
   readonly drawing: ReactNode;
 };
 
-type Density = 'pictures' | 'sounds';
+type Density = 'pictures' | 'compact' | 'sounds';
 
 const STRIP: Readonly<Record<Density, string>> = {
   pictures: 'gap-3 auto-cols-[6.5rem] sm:grid-cols-6 lg:grid-cols-2',
+  compact: 'gap-2 auto-cols-[6rem] sm:grid-cols-5 lg:grid-cols-2',
   sounds: 'gap-2 auto-cols-[4.25rem] grid-rows-2 sm:grid-cols-8 sm:grid-rows-none lg:grid-cols-4',
 };
 
 const TILE: Readonly<Record<Density, string>> = {
   pictures: 'pt-2.5 pb-2 text-sm leading-tight last:col-span-2 max-sm:last:px-6',
+  compact: 'py-1.5 text-xs leading-tight lg:last:odd:col-span-2',
   sounds: 'min-h-16 py-1 text-xl leading-none',
 };
 

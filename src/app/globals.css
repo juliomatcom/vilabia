@@ -89,6 +89,11 @@ body:has([data-game-page='adivina-la-palabra']) {
   --game: light-dark(#ffd05a, #6e5110);
 }
 
+[data-game='letra-a-letra'],
+body:has([data-game-page='letra-a-letra']) {
+  --game: light-dark(#ffb3b8, #84333c);
+}
+
 [data-game='frases-por-silaba'],
 body:has([data-game-page='frases-por-silaba']) {
   --game: light-dark(#8bd88f, #27613a);

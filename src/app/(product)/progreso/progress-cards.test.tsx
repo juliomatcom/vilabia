@@ -40,6 +40,7 @@ describe('ProgressCards', () => {
     const cards = [...container.querySelectorAll('[data-game]')];
     expect(cards.map((card) => card.getAttribute('data-game'))).toEqual([
       'adivina-la-palabra',
+      'letra-a-letra',
       'frases-por-silaba',
       'que-frase-dijo',
       'ordena-la-frase',
@@ -61,7 +62,8 @@ describe('ProgressCards', () => {
     );
     expect(screen.getByText('0 de 21 sonidos')).toBeInTheDocument();
     expect(screen.getAllByText('0 de 11 temas')).toHaveLength(3);
-    expect(screen.getAllByText('Dificultad: Media · Velocidad: x1')).toHaveLength(5);
+    expect(screen.getAllByText('Dificultad: Media · Velocidad: x1')).toHaveLength(6);
+    expect(screen.getByText('0 de 15 temas')).toBeInTheDocument();
     expect(screen.getByText('Velocidad: x1')).toBeInTheDocument();
     expect(screen.getByText('Sin niveles: juega cuando quieras.')).toBeInTheDocument();
 
@@ -168,7 +170,7 @@ describe('ProgressCards', () => {
     expect(localStorage.getItem('vilabia.frases.modo')).toBe('ai');
     expect(localStorage.getItem('vilabia-theme')).toBe('dark');
     expect(screen.getByText('Todavía no has empezado ningún juego.')).toBeInTheDocument();
-    expect(screen.getAllByText('Dificultad: Media · Velocidad: x1')).toHaveLength(5);
+    expect(screen.getAllByText('Dificultad: Media · Velocidad: x1')).toHaveLength(6);
     expect(screen.getByRole('button', { name: 'Reiniciar progreso' })).toBeDisabled();
   });
 });

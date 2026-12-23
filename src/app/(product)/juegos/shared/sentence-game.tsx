@@ -30,7 +30,7 @@ export const SentenceGameLayout = ({
   readonly credit?: string;
   readonly children: ReactNode;
 }) => (
-  <div className="flex flex-1 flex-col gap-8">
+  <div className="flex flex-1 flex-col gap-4">
     <GameHeading title={title}>
       <p className="max-w-xl text-base text-ink-soft">{instruction}</p>
     </GameHeading>

@@ -36,6 +36,22 @@ const FannedCards = () => (
   </div>
 );
 
+const HiddenWord = () => (
+  <div className="flex flex-col items-center gap-3">
+    <Lips shape={SHAPES.o} className="h-24 w-32" />
+    <div className="flex gap-1.5">
+      {['R', 'O', '', ''].map((letter, index) => (
+        <span
+          key={index}
+          className={`flex h-12 w-11 items-center justify-center rounded-xl text-xl font-black ${PAPER}`}
+        >
+          {letter}
+        </span>
+      ))}
+    </div>
+  </div>
+);
+
 const SyllableBubbles = () => (
   <div className="relative h-40 w-64">
     {(
@@ -167,6 +183,7 @@ const ConversationPreview = () => (
 
 const SCENES: Readonly<Record<string, ReactNode>> = {
   'adivina-la-palabra': <FannedCards />,
+  'letra-a-letra': <HiddenWord />,
   'frases-por-silaba': <SyllableBubbles />,
   'que-frase-dijo': <TalkingMouth />,
   'ordena-la-frase': <NumberedPath />,

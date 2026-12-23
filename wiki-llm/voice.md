@@ -40,9 +40,9 @@
 ## Choosing a voice
 
 - `langFor(dialect)` → `es-ES` under distinción, `es-419` under seseo, so voice and visemes agree.
-- `pickVoice` ranks gender above region, then exact language, then local over network: the avatar is a woman, so an `es-US` woman beats an `es-ES` man; between two women, Spain wins. An explicit name beats the ranking outright; that is how `/debug` pins one voice.
+- `pickVoice` ranks gender, then a human-sounding voice (`NATURAL_VOICE`: Chrome's `Google …`, Edge `Natural`, Apple `Premium`/`Enhanced`/`Mejorada`), then exact language, then local: the avatar is a woman and system voices sound robotic, so Chrome's `Google español de Estados Unidos` beats a local woman from Spain, and Edge's neural `es-ES` beats it. An explicit name beats the ranking outright; that is how `/debug` pins one voice.
 - Gender defaults to `mujer`; only `GÉNERO` changes it. The Web Speech API exposes no gender, so `genderOf` reads the given name out of the platform's voice label against a table in `src/lib/application/speech/`. An unlisted voice is unknown and ranks without the bonus — extend the table.
-- Chrome's own voices carry no given name (`UNNAMED_VOICES`, told apart by recorded pitch): `Google español` is a man, `Google español de Estados Unidos` a woman. Where they are the only ones (Linux), the voice is the US one, with seseo.
+- Chrome's own voices carry no given name (`UNNAMED_VOICES`, told apart by recorded pitch): `Google español` is a man, `Google español de Estados Unidos` a woman. The woman is the US one, so on Chrome the avatar's voice has seseo while the mouth keeps distinción; it is a network voice, so offline it plays silently.
 - No Spanish voice installed → nothing is spoken, and the clip plays silently.
 - Voices arrive asynchronously: `getVoices()` is empty on the first synchronous call in Chrome. `useVoices` re-reads on `voiceschanged`.
 
@@ -97,4 +97,4 @@
 - Chrome renders any `utterance.volume` below ~1 as silence, not a quieter voice. Treat volume as on/off only: callers that want a quieter voice cannot have one, and `DIFICULTAD` gates the game's voice instead of fading it. `/debug`'s volume slider inherits the same limitation.
 - `speechSynthesis` is absent in some environments (jsdom included). `browserSpeaker()` degrades to `SILENT_SPEAKER`, and `useVoice` reports `supported: false`.
 - A `Speaker` implementation must return a stable array from `voices()`. `useSyncExternalStore` loops forever on a fresh array per call.
-- Voice quality is the platform's, not ours. A network voice can lag by hundreds of milliseconds before `start`; prefer local voices, which is what the ranking does.
+- Voice quality is the platform's, not ours. A network voice can lag by hundreds of milliseconds before `start`; the mouth waits for it. The ranking still prefers a natural network voice over a robotic local one.

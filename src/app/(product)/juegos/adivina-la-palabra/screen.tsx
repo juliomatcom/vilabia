@@ -65,7 +65,7 @@ export const AdivinaScreen = () => {
   };
 
   return (
-    <div className="flex flex-1 flex-col gap-8">
+    <div className="flex flex-1 flex-col gap-4">
       <GameHeading title="¡Adivina la palabra!" />
 
       <div className="flex w-full flex-col items-start gap-6 lg:flex-row">

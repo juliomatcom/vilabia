@@ -9,6 +9,7 @@
 | Game                  | Slug                    | Status            | Shape                                                                                                    |
 | :-------------------- | :---------------------- | :---------------- | :------------------------------------------------------------------------------------------------------- |
 | ¡Adivina la palabra!  | `adivina-la-palabra`    | MVP, built        | Forced choice: avatar articulates a word, learner picks one of four.                                     |
+| Letra a letra         | `letra-a-letra`         | Built             | Open recall: read one themed word, type it whole; each hint uncovers a letter.                           |
 | Frases por sílaba     | `frases-por-silaba`     | Built             | Forced choice inside one sound group: pick the sentence said.                                            |
 | ¿Qué frase dijo?      | `que-frase-dijo`        | Built             | Forced choice: pick the sentence said among four of one theme.                                           |
 | Ordena la frase       | `ordena-la-frase`       | Built             | Arrange the shuffled words of the sentence said, in order.                                               |
@@ -30,14 +31,14 @@
 
 ## Progress
 
-- Pure model and actions in `src/lib/application/progress/index.ts`; `src/components/progress.ts` is the app-wide store (`useSyncExternalStore`, `localStorage` key `vilabia.progreso`, `version: 1`, `try`/`catch`, empty server snapshot, cross-tab `storage` listener, actions `recordAdivina`, `recordSilabaOpened`, `recordSilabaCompleted`, `recordTema`, `recordVelocidad`, `recordDificultad`, `resetProgress`).
-- Shape: `adivina { level: 1..25, completed }`, `silabas { completed: syllableKey[], current: syllableKey | null }`, `temas: { que-frase-dijo | ordena-la-frase | construye-la-frase → 10 THEMES + frases-largas → { level: 1..10, completed } }`, `ultimoTema` per themed game, and `ajustes` per game.
+- Pure model and actions in `src/lib/application/progress/index.ts`; `src/components/progress.ts` is the app-wide store (`useSyncExternalStore`, `localStorage` key `vilabia.progreso`, `version: 1`, `try`/`catch`, empty server snapshot, cross-tab `storage` listener, actions `recordAdivina`, `recordPalabra`, `recordSilabaOpened`, `recordSilabaCompleted`, `recordTema`, `recordVelocidad`, `recordDificultad`, `resetProgress`).
+- Shape: `adivina { level: 1..25, completed }`, `palabras { temas: topic → { level: 1..words, completed }, ultimo }`, `silabas { completed: syllableKey[], current: syllableKey | null }`, `temas: { que-frase-dijo | ordena-la-frase | construye-la-frase → 10 THEMES + frases-largas → { level: 1..10, completed } }`, `ultimoTema` per themed game, and `ajustes` per game.
 - Settings shape: `velocidad` 0.5–2.0 (default 1) and `dificultad` −5 / 0 / +5 (default 0) for each game; `juego-libre` has only `velocidad`. Saved on every change without a button, restored on entry, validated on read (invalid/out-of-range fields fall back to defaults), and deleted with `resetProgress`; sound/mute is not saved.
 - Validation normalizes to the full shape: corrupt JSON or wrong/missing version is empty progress; invalid or out-of-range individual fields fall back to defaults; never throws. Sound identity is `syllables.join('·')`, never the array index.
 - Only a correct answer records progress; a wrong answer, initial seed, theme change, model retry or model failure never changes or lowers it. `ultimoTema` updates only on a correct themed answer. Saved progress is read after mount (`useProgress` before `useSeededGame`).
 - Resume: each game seeds from its saved level/sound and settings when opened. Adivina holds the level on a miss, advances on a correct answer and stores `{ level: 25, completed: true }` after passing level 25. Frases por sílaba stores the last opened sound and each completed sound group. Themed games resume at the saved level for that game and theme, dealing fresh sentences (`level` option in `createQueFrase`/`createOrdena`); a correct level 10 stores `{ level: 1, completed: true }`, and `completed` is never lost. AI-generated sentences count the same as prepared ones.
-- Level bars: Adivina measures levels passed of 25 (`Nivel n de 25`); Frases por sílaba measures recognised sentences of the current sound (`Sonido n de 21 · Frase k de m`); each themed game measures passed levels of the current theme of 10 (`Frase k de 10`, 100% when finished). A correct answer raises the bar immediately, a wrong one does not lower it, and a new session/theme restores its saved start. Juego libre has no bar.
-- `PROGRESO` cards measure differently from in-game bars: Adivina levels passed of 25; Frases por sílaba completed sounds of 21; themed games completed themes of 11 (bar max 110, adding 10 per completed theme plus passed levels of partial themes; text adds the last played partial theme `label: nivel n de 10`).
+- Level bars: Adivina measures levels passed of 25 (`Nivel n de 25`); Frases por sílaba measures recognised sentences of the current sound (`Sonido n de 21 · Frase k de m`); each themed game measures passed levels of the current theme of 10 (`Frase k de 10`, 100% when finished). A correct answer raises the bar immediately, a wrong one does not lower it, and a new session/theme restores its saved start. Letra a letra measures words written of the current topic (`Palabra k de n · tema`). Juego libre has no bar.
+- `PROGRESO` cards measure differently from in-game bars: Adivina levels passed of 25; Letra a letra completed topics of 15 (bar max = every word of every topic); Frases por sílaba completed sounds of 21; themed games completed themes of 11 (bar max 110, adding 10 per completed theme plus passed levels of partial themes; text adds the last played partial theme `label: nivel n de 10`).
 - Juego libre stores no progress, only its speed setting. `resetProgress` removes only `vilabia.progreso`.
 
 ## ¡Adivina la palabra! — MVP
@@ -102,6 +103,21 @@
 - Difícil pairs inside one viseme row: `mata` / `pata` / `bata`.
 - Prohibit `DIFICULTAD` from pushing a sub-25 level onto pure homophenes. The level 25 exemption is not transferable — `drawRound` clamps the offset level to 1–25 before deciding whether homophenes are allowed.
 - `DIFICULTAD` also gates the voice: audible at Fácil and Media, silent at Difícil (`offset >= DIFFICULTY_RANGE.hardest` → `voice.enabled: false`). A fade was the intent but Chrome renders any fractional utterance volume as silence, so it is on/off, not a dial. Audio is a permanent affordance up to Media; at Difícil the mouth carries the round. No second voice-only control; the player's mute is the only manual switch.
+
+## Letra a letra
+
+- Topics: `src/lib/domain/words/topics.json` — `{ id, label, words }`: Países, Capitales, Frutas, Animales, Días de la semana, Números, Meses, Colores, Comida, El cuerpo, Ropa, La casa, Familia, Profesiones, Transportes. `topics.ts` exports `TOPICS` with each topic's session `size`.
+- Números is drawn, not listed: `spellNumber` (`numbers.ts`) spells 0–1000; a session is ten random distinct numbers, three from 0–20, three from 21–99, four from 100–1000, in that order. A new draw on every entry, resuming at the saved position. The answer may be words or figures.
+- Word order inside a listed topic is the difficulty curve: authored easiest first, never shuffled. Agent-drafted, not yet reviewed by the speech therapist.
+- Rules: `src/lib/application/games/letras/index.ts` — `createRound`, `hint`, `submit`, `advance`, `slotsOf`, `isRight`.
+- Round: the avatar says one word; no options. The learner types it whole; `Comprobar` or Enter checks.
+- `isRight` ignores capitals, accents and punctuation; `ñ` stays distinct.
+- `Pista` uncovers one more letter from the left. No slots before the first hint; a space between two words is a gap that costs no hint; disabled once every letter shows.
+- Wrong: same word, `No es esa. Mírala otra vez.`, the field keeps the text selected. Right: `¡Muy bien!`, the next word after 1.8 s with an empty field.
+- Field, `Comprobar` and `Pista` are disabled until the word has been played once.
+- Last word of a topic → finished panel; `Volver a empezar` restarts the topic.
+- Same shell as the sentence games (`useRoundPlayer`, `RoundStage`); `VELOCIDAD`, `DIFICULTAD` and exaggeration along the topic (`phraseExaggeration`) as there.
+- Resumes the last topic answered (`palabras.ultimo`) at its saved word; a topic picked but never answered is not saved.
 
 ## Sentence games — shared rules
 
@@ -205,14 +221,15 @@ Four follow-ups to ¡Adivina la palabra! for the same learners. Three are themed
 - `notUnderstood(answer)`, ignoring case and accents: the answer contains `no entiendo`, `no te entiendo`, `no te he entendido`, `no lo entiendo` or `no he entendido`, or is exactly `repite` or `otra vez`.
 - `kindFor(turns, plan)`: the planned kind for the next line; when the last answer is `notUnderstood`, repeats the kind of the last line (`comment` after a `reply`). Otherwise, when `isQuestion(answer)`, `reply`: the therapist answers the learner's question before anything else, in place of the planned line.
 - `isQuestion(answer)`: any `¿`/`?`, or a question start without marks (`qué medicina tomo`, `cual es tu…`, `te gusta…`, `y tú`). Exclamations (`Qué rico`) are not questions. `¿Qué?`, `¿Cómo?` and `¿Puedes repetir?` count as `notUnderstood`.
-- `acceptLine` for `reply`: as a comment, from 2 words; a question after the answer is cut off. Reserve: `SAFE_REPLY_LINES`.
+- `acceptLine` for `reply`: as a comment, from 2 words; a question after the answer is cut off. Reserve: `SAFE_REPLY_LINES` (three different `no lo sé` lines).
 - `isFinished`: the sixth line or later is answered and that answer is not a question; a final question still gets its reply.
 - `maxWordsFor(turns)`: last turn hinted → 5; last two turns both not hinted → 9; otherwise 7 (only the opening → 7).
 - `Más fácil`, before `Pista`, only on the latest unanswered line: `easierJob` asks for the same line in simpler words (2–5, kind kept). The new line replaces it in the same bubble, stays hidden and plays; `Turn.earlier` keeps the harder versions. Not a hint and not a turn; the next line is capped at 5 words. After 3 rejected attempts the same line plays again. The opening uses the fixed `EASY_OPENING` once, without the model.
-- Persona: `persona.ts` — Marina, forty, speech therapist born and living in Gijón; a fictional character, the only source for facts about herself. Anything not there, or not known: `REFUSAL` (`No puedo responderte a eso.`), which may repeat and is the only reserve reply. Asked whether she is real, she says she is an AI character.
+- Persona: `persona.ts` — Marina, forty, speech therapist born and living in Gijón; a fictional character. She always answers: unlisted facts about herself get a plain answer that fits her life; what she does not know she says so and comments on the topic. Asked whether she is real, she says she is an AI character.
 - System message exact text lives only in `index.ts`; `{tema}` = trimmed/cut topic, `{max}` = `maxWordsFor(turns)`, `{turno}` = the question block or the comment block with examples. It teaches the lipreading game, keeps the role and adapts difficulty.
-- `messagesFor(turns, kind)`: system message + the last 3 answered turns; the topic turn is one `user` message with `OPENING` omitted; every other answered turn is assistant line + user answer; drop a leading assistant line so the first message after `system` is `user`; answers trimmed and cut to `MAX_ANSWER`.
-- `acceptLine(raw, { previous, maxWords, kind })`: join lines, strip markdown, quotes, emoji and leading `Logopeda:`/`Asistente:`, collapse spaces. Question: ends `?`, at most one `¿`. Comment: rejects any `¿` or `?`, must end in `.` or `!` (missing final punctuation gets a `.`; other trailing punctuation rejects). Both: Spanish letters and `.,;:¿?¡!` only, 3 to `maxWords + 2` words, not equal to an earlier line ignoring case and accents.
+- `messagesFor(turns, kind)`: system message + every answered turn, so the model remembers the whole chat; the topic turn is one `user` message with `OPENING` omitted; every other answered turn is assistant line + user answer; answers trimmed and cut to `MAX_ANSWER`.
+- `acceptLine(raw, { previous, maxWords, kind, heard })`: try the whole output, then each of its sentences; the first that passes wins. Clean: join lines, strip markdown, quotes, emoji and leading `Logopeda:`/`Asistente:`, collapse spaces. Question: ends `?`, at most one `¿`. Comment: rejects any `¿` or `?`, must end in `.` or `!` (missing final punctuation gets a `.`; other trailing punctuation rejects). Both: Spanish letters and `.,;:¿?¡!` only, 3 to `maxWords + 2` words, not equal to an earlier line ignoring case and accents, never `no puedo responder/contestar`, never an echo of any answer (`heard`).
+- `echoes(line, answer)`: the line is a run of the answer's words, or contains a whole answer of 3+ words.
 - `safeLine(previous, kind)`: first unused line of `SAFE_LINES` (questions) or `SAFE_COMMENT_LINES` (`Te entiendo muy bien.`, `Gracias por contármelo.`, `Me gusta hablar contigo.`); reserve fallback after 3 rejected attempts.
 - `understood(turns)`: answered AI turns (opening excluded) with `hinted === false`.
 - `session.ts`: `TOPICS` (`Comida`, `Familia`, `Animales`, `Vacaciones`, `Música`, `Películas`), `TEXT_SIZES` 18/20/24/28/34 px, default 20, `parseTextSize`/`smallerTextSize`/`largerTextSize`, `initialTurns`, `answerLatest`, `appendLine`, `hintTurn`, `isFinished`; tested in `session.test.ts`.

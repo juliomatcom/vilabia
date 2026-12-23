@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useArticulation } from '@/components/articulation';
-import { CLOSE_UP, Face } from '@/components/face';
+import { Face, PORTRAIT } from '@/components/face';
 import { WARM_UP_WORDS } from '@/lib/application/games/conversacion/session';
 import { SMILE_SHAPE } from '@/lib/domain/mouth';
 
@@ -32,12 +32,12 @@ export const WarmUp = ({ active }: { readonly active: boolean }) => {
   }, [active, index]);
 
   return (
-    <div className="relative aspect-square overflow-hidden bg-[radial-gradient(125%_125%_at_50%_16%,var(--color-stage),var(--color-stage-edge))]">
+    <div className="relative aspect-[4/5] overflow-hidden bg-[radial-gradient(125%_125%_at_50%_16%,var(--color-stage),var(--color-stage-edge))]">
       <Face
         shape={articulation.shape}
         alive
         speaking={articulation.playing}
-        crop={CLOSE_UP}
+        crop={PORTRAIT}
         className="h-full w-full"
       />
       {active && (

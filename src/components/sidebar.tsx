@@ -38,7 +38,7 @@ export const Sidebar = () => {
   const [open, setOpen] = useState(false);
 
   return (
-    <nav className="bg-surface ring-edge/60 flex shrink-0 flex-col gap-4 rounded-3xl p-4 shadow-lg ring-1 md:sticky md:top-6 md:h-fit md:w-64 md:gap-6 md:p-5">
+    <nav className="bg-surface ring-edge/60 flex shrink-0 flex-col gap-4 rounded-3xl p-4 shadow-lg ring-1 md:sticky md:top-6 md:h-fit md:w-52 md:gap-6 md:p-4">
       <div className="flex items-center justify-between">
         <Wordmark />
         <button

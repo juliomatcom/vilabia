@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useArticulation, type Articulation } from '@/components/articulation';
-import { CLOSE_UP, Face } from '@/components/face';
+import { AvatarStage, STAGE_WIDTH } from '@/components/avatar-stage';
 import { Player } from '@/components/player';
 import { useMuted } from '@/components/voice';
 import { DIFFICULTY_RANGE } from '@/lib/application/games/adivina/level';
@@ -13,8 +13,6 @@ import { SMILE_SHAPE } from '@/lib/domain/mouth';
 const AUTOPLAY_DELAY_MS = 1000;
 const NATURAL_SPEED = 1;
 export const LINKED_WORDS = 0;
-const GAME_AIR_OPACITY = 0.35;
-
 const noSubscription = () => () => {};
 
 // The first round must render identically on the server and on the client's hydration
@@ -138,7 +136,7 @@ export const RoundStage = ({
   const { articulation, muted, setMuted, toggle, revealed } = player;
   return (
     <>
-      <div className="mx-auto w-full max-w-md">
+      <div className={STAGE_WIDTH}>
         <Player
           playing={articulation.playing}
           onToggle={toggle}
@@ -147,17 +145,11 @@ export const RoundStage = ({
           muted={muted}
           onMuteToggle={articulation.voice.supported ? () => setMuted(!muted) : undefined}
         >
-          <div className="aspect-square w-full overflow-hidden rounded-4xl border border-edge bg-[radial-gradient(125%_125%_at_50%_16%,var(--color-stage),var(--color-stage-edge))] shadow-md">
-            <Face
-              shape={articulation.shape}
-              airOpacity={GAME_AIR_OPACITY}
-              alive
-              speaking={articulation.playing}
-              label={articulation.label}
-              crop={CLOSE_UP}
-              className="h-full w-full"
-            />
-          </div>
+          <AvatarStage
+            shape={articulation.shape}
+            speaking={articulation.playing}
+            label={articulation.label}
+          />
         </Player>
       </div>
 

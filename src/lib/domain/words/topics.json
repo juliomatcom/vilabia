@@ -1,0 +1,275 @@
+[
+  {
+    "id": "paises",
+    "label": "Países",
+    "words": [
+      "Cuba",
+      "Perú",
+      "China",
+      "Italia",
+      "España",
+      "Japón",
+      "México",
+      "Brasil",
+      "Francia",
+      "Portugal",
+      "Alemania",
+      "Colombia",
+      "Marruecos",
+      "Argentina"
+    ]
+  },
+  {
+    "id": "capitales",
+    "label": "Capitales",
+    "words": [
+      "Roma",
+      "Lima",
+      "París",
+      "Madrid",
+      "Berlín",
+      "Lisboa",
+      "Viena",
+      "Londres",
+      "Atenas",
+      "Bogotá",
+      "Bruselas",
+      "Varsovia",
+      "Buenos Aires"
+    ]
+  },
+  {
+    "id": "frutas",
+    "label": "Frutas",
+    "words": [
+      "uva",
+      "pera",
+      "piña",
+      "mango",
+      "melón",
+      "fresa",
+      "limón",
+      "manzana",
+      "plátano",
+      "sandía",
+      "naranja",
+      "cereza",
+      "mandarina",
+      "melocotón"
+    ]
+  },
+  {
+    "id": "animales",
+    "label": "Animales",
+    "words": [
+      "pato",
+      "vaca",
+      "gato",
+      "oso",
+      "mono",
+      "perro",
+      "lobo",
+      "pez",
+      "león",
+      "rana",
+      "tigre",
+      "conejo",
+      "caballo",
+      "gallina",
+      "elefante",
+      "tortuga",
+      "mariposa",
+      "cocodrilo"
+    ]
+  },
+  {
+    "id": "dias",
+    "label": "Días de la semana",
+    "words": ["lunes", "martes", "sábado", "domingo", "viernes", "jueves", "miércoles"]
+  },
+  {
+    "id": "numeros",
+    "label": "Números",
+    "words": []
+  },
+  {
+    "id": "meses",
+    "label": "Meses",
+    "words": [
+      "mayo",
+      "abril",
+      "enero",
+      "marzo",
+      "junio",
+      "julio",
+      "agosto",
+      "febrero",
+      "octubre",
+      "noviembre",
+      "diciembre",
+      "septiembre"
+    ]
+  },
+  {
+    "id": "colores",
+    "label": "Colores",
+    "words": [
+      "rojo",
+      "azul",
+      "rosa",
+      "verde",
+      "negro",
+      "blanco",
+      "gris",
+      "marrón",
+      "morado",
+      "naranja",
+      "amarillo",
+      "violeta"
+    ]
+  },
+  {
+    "id": "comida",
+    "label": "Comida",
+    "words": [
+      "pan",
+      "sopa",
+      "huevo",
+      "queso",
+      "leche",
+      "arroz",
+      "pasta",
+      "pollo",
+      "carne",
+      "jamón",
+      "yogur",
+      "pescado",
+      "tortilla",
+      "ensalada",
+      "chocolate"
+    ]
+  },
+  {
+    "id": "cuerpo",
+    "label": "El cuerpo",
+    "words": [
+      "boca",
+      "mano",
+      "pie",
+      "ojo",
+      "pelo",
+      "nariz",
+      "dedo",
+      "brazo",
+      "pierna",
+      "oreja",
+      "cuello",
+      "hombro",
+      "espalda",
+      "rodilla",
+      "corazón"
+    ]
+  },
+  {
+    "id": "ropa",
+    "label": "Ropa",
+    "words": [
+      "bota",
+      "gorro",
+      "falda",
+      "abrigo",
+      "camisa",
+      "zapato",
+      "pijama",
+      "vestido",
+      "bufanda",
+      "chaqueta",
+      "pantalón",
+      "camiseta",
+      "guantes",
+      "calcetín"
+    ]
+  },
+  {
+    "id": "casa",
+    "label": "La casa",
+    "words": [
+      "mesa",
+      "cama",
+      "sofá",
+      "baño",
+      "silla",
+      "puerta",
+      "cocina",
+      "espejo",
+      "ventana",
+      "armario",
+      "nevera",
+      "salón",
+      "lámpara",
+      "escalera",
+      "habitación"
+    ]
+  },
+  {
+    "id": "familia",
+    "label": "Familia",
+    "words": [
+      "mamá",
+      "papá",
+      "hijo",
+      "abuelo",
+      "abuela",
+      "hermano",
+      "tío",
+      "primo",
+      "madre",
+      "padre",
+      "nieto",
+      "marido",
+      "sobrino",
+      "cuñado"
+    ]
+  },
+  {
+    "id": "profesiones",
+    "label": "Profesiones",
+    "words": [
+      "médico",
+      "pintor",
+      "piloto",
+      "maestro",
+      "bombero",
+      "policía",
+      "cocinero",
+      "dentista",
+      "camarero",
+      "abogado",
+      "enfermera",
+      "granjero",
+      "peluquera",
+      "carpintero",
+      "fontanero"
+    ]
+  },
+  {
+    "id": "transportes",
+    "label": "Transportes",
+    "words": [
+      "moto",
+      "coche",
+      "tren",
+      "barco",
+      "avión",
+      "taxi",
+      "metro",
+      "camión",
+      "autobús",
+      "cohete",
+      "tranvía",
+      "patinete",
+      "bicicleta",
+      "helicóptero"
+    ]
+  }
+]

@@ -9,7 +9,9 @@ import { GAMES } from '@/lib/application/games';
 import { MAX_LEVEL } from '@/lib/application/games/adivina/level';
 import { LARGAS_THEME, ROUNDS_PER_SESSION } from '@/lib/application/games/frases/shared';
 import { SYLLABLE_GROUPS, THEMES } from '@/lib/domain/phrases';
+import { TOPICS } from '@/lib/domain/words/topics';
 import {
+  PALABRAS_TOTAL,
   PROGRESS_GAMES,
   TEMATIC_GAMES,
   TEMATIC_THEMES,
@@ -19,6 +21,8 @@ import {
   getThemeProgress,
   hasProgress,
   isThemeStarted,
+  getPalabraProgress,
+  palabrasPassed,
   themedLevelsPassed,
   type ProgressData,
   type TematicSlug,
@@ -48,6 +52,14 @@ const progressFor = (data: ProgressData, slug: string): Omit<LevelBarProps, 'nam
       max: MAX_LEVEL,
     };
   }
+  if (slug === 'letra-a-letra') {
+    const completed = TOPICS.filter(({ id }) => getPalabraProgress(data, id).completed).length;
+    return {
+      label: `${completed} de ${TOPICS.length} temas`,
+      value: palabrasPassed(data),
+      max: PALABRAS_TOTAL,
+    };
+  }
   if (slug === 'frases-por-silaba') {
     const completed = data.silabas.completed.length;
     return {
@@ -73,6 +85,7 @@ const progressFor = (data: ProgressData, slug: string): Omit<LevelBarProps, 'nam
 
 const startedFor = (data: ProgressData, slug: string): boolean => {
   if (slug === 'adivina-la-palabra') return data.adivina.level > 1 || data.adivina.completed;
+  if (slug === 'letra-a-letra') return data.palabras.ultimo !== null;
   if (slug === 'frases-por-silaba') {
     return data.silabas.completed.length > 0 || data.silabas.current !== null;
   }
@@ -84,7 +97,12 @@ const settingsFor = (data: ProgressData, slug: string): string => {
   if (slug === 'juego-libre') {
     return `Velocidad: ${formatSpeed(data.ajustes['juego-libre'].velocidad)}`;
   }
-  if (slug === 'adivina-la-palabra' || slug === 'frases-por-silaba' || isTematic(slug)) {
+  if (
+    slug === 'adivina-la-palabra' ||
+    slug === 'letra-a-letra' ||
+    slug === 'frases-por-silaba' ||
+    isTematic(slug)
+  ) {
     const settings = data.ajustes[slug];
     return `Dificultad: ${DIFFICULTY_LABELS[settings.dificultad] ?? 'Media'} · Velocidad: ${formatSpeed(settings.velocidad)}`;
   }

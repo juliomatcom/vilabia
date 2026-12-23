@@ -45,7 +45,8 @@ describe('pickVoice', () => {
   });
 
   it('prefers a local voice over a network one at the same language', () => {
-    expect(pickVoice([GOOGLE, MONICA], { lang: 'es-ES' })).toBe(MONICA);
+    const network = voice('Voz en red', 'es-ES', false);
+    expect(pickVoice([network, MONICA], { lang: 'es-ES' })).toBe(MONICA);
   });
 
   it('falls back to any Spanish voice when the exact language is missing', () => {
@@ -89,6 +90,15 @@ describe('genderOf', () => {
 });
 
 describe('pickVoice by gender', () => {
+  it('takes a human-sounding woman over the robotic system voice from Spain', () => {
+    const system = voice('Microsoft Helena - Spanish (Spain)', 'es-ES');
+    const chrome = voice('Google español de Estados Unidos', 'es-US', false);
+    const neural = voice('Microsoft Elvira Online (Natural) - Spanish (Spain)', 'es-ES', false);
+    const query = { lang: 'es-ES', gender: 'mujer' } as const;
+    expect(pickVoice([system, GOOGLE, chrome], query)).toBe(chrome);
+    expect(pickVoice([system, chrome, neural], query)).toBe(neural);
+  });
+
   it('prefers the requested gender at the same language', () => {
     expect(pickVoice([JORGE, MONICA], { lang: 'es-ES', gender: 'mujer' })).toBe(MONICA);
     expect(pickVoice([MONICA, JORGE], { lang: 'es-ES', gender: 'hombre' })).toBe(JORGE);
